@@ -7,11 +7,12 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(
   request: Request,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
+    const { userId } = await params;
     const user = await db.query.users.findFirst({
-      where: eq(users.id, params.userId)
+      where: eq(users.id, userId)
     });
 
     return Response.json(

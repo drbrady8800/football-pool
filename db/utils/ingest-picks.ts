@@ -103,7 +103,7 @@ function processCFPPicks(
 
 export async function ingestPicks({ year, csvContent }: { year: number, csvContent: string }) {
   // Parse CSV content
-  const records = parse(csvContent, {
+  const records: Record<string, string>[] = parse(csvContent, {
     columns: true,
     skip_empty_lines: true,
   });

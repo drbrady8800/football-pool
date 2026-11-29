@@ -9,9 +9,10 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(
   request: Request,
-  { params }: { params: { gameId: string } }
+  { params }: { params: Promise<{ gameId: string }> }
 ) {
   try {
+    const { gameId } = await params;
     const { searchParams } = new URL(request.url);
     const yearParam = searchParams.get('year');
     const year = yearParam ? parseInt(yearParam, 10) : getBowlYear();
@@ -24,7 +25,7 @@ export async function GET(
     }
     
     const game = await db.query.games.findFirst({
-      where: and(eq(games.id, params.gameId), eq(games.season, year)),
+      where: and(eq(games.id, gameId), eq(games.season, year)),
       with: {
         homeTeam: true,
         awayTeam: true

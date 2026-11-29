@@ -38,9 +38,9 @@ function LoadingState() {
 export default function PersonPage({
   params,
 }: {
-  params: { userId: string };
+  params: Promise<{ userId: string }>;
 }) {
-  const userId = params.userId;
+  const { userId } = React.use(params);
   const { year } = useYear();
   const { data: picksData = [], isLoading: picksLoading } = usePicks({ userId, year });
   const { data: standingsData = [], isLoading: standingsLoading } = useStandings(year);
