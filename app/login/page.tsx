@@ -15,7 +15,7 @@ export default function LoginPage() {
         <CardHeader>
           <CardTitle className="text-2xl">Login</CardTitle>
           <CardDescription>
-            This demo uses GitHub for authentication.
+            Sign in with GitHub to continue.
           </CardDescription>
         </CardHeader>
         <CardFooter>

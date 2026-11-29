@@ -4,7 +4,6 @@ import { DesktopNav, MobileNav } from '@/components/navigation';
 import { YearSelector } from '@/components/year-selector';
 
 import { Analytics } from '@vercel/analytics/react';
-import { User } from './user';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 export default function DashboardLayout({

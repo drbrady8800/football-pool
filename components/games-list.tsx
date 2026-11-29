@@ -2,7 +2,7 @@
 import React from 'react';
 import { GameWithTeams } from '@/db/types';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import CarderHeaderWithLink from '@/components/card-header-link';
+import CardHeaderWithLink from '@/components/card-header-link';
 import { InfoGameCard, GameCardSkeleton, PickableGameCard } from '@/components/game-card';
 import ScorePredictionForm from '@/components/score-prediction-form';
 
@@ -57,7 +57,7 @@ export default function GamesList({
     <div className="w-full mx-auto space-y-8">
       <Card>
         {href ? (
-          <CarderHeaderWithLink title={title} href={href} />
+          <CardHeaderWithLink title={title} href={href} />
         ) : (
           <CardHeader>
             <CardTitle>{title}</CardTitle>

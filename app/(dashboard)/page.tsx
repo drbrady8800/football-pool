@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-import CarderHeaderWithLink from "@/components/card-header-link";
+import CardHeaderWithLink from "@/components/card-header-link";
 import GamesList from "@/components/games-list";
 import Leaderboard from "@/components/leaderboard";
 import PointsTrend from "@/components/points-trend";
@@ -46,7 +46,7 @@ export default function HomePage() {
   return (
     <>
       <Card>
-        <CarderHeaderWithLink title="Leaderboard" href="/leaderboard" />
+        <CardHeaderWithLink title="Leaderboard" href="/leaderboard" />
         <CardContent className="flex flex-col gap-4">
           <Leaderboard userCount={5} />
           <Separator />
@@ -73,9 +73,9 @@ export default function HomePage() {
         </CardContent>
       </Card>
       <Card>
-        <CarderHeaderWithLink title="Points Trend" href="/trends" />
+        <CardHeaderWithLink title="Points Trend" href="/trends" />
         <CardContent>
-          <PointsTrend miniture={true} />
+          <PointsTrend miniature={true} />
         </CardContent>
       </Card>
       <GamesList games={games} isLoading={loading} isInitialized={initialized} title="Today's Games" href="/games"/>

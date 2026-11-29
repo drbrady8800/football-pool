@@ -5,17 +5,17 @@ import { useRouter } from "next/navigation";
 import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
 
-interface CarderHeaderWithLinkProps {
+interface CardHeaderWithLinkProps {
   title: string;
   description?: string;
   href: string;
 }
 
-export default function CarderHeaderWithLink({ 
+export default function CardHeaderWithLink({ 
   title,
   description,
   href,
-}: CarderHeaderWithLinkProps) {
+}: CardHeaderWithLinkProps) {
   const router = useRouter();
 
   return (
