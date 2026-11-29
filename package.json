@@ -6,6 +6,8 @@
     "start": "next start",
     "deploy": "node -r ts-node/register migrations.ts",
     "prettier": "prettier . --write",
+    "test": "node --conditions=react-server --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
     "db:run": "./scripts/docker-db.sh",
     "db:generate": "drizzle-kit generate --dialect postgresql",
     "db:migrate": "drizzle-kit migrate"
@@ -69,6 +71,7 @@
     "@types/pg": "^8.11.10",
     "drizzle-kit": "^0.22.8",
     "pg": "^8.13.1",
-    "shadcn": "^2.1.8"
+    "shadcn": "^2.1.8",
+    "tsx": "^4.23.15"
   }
 }
