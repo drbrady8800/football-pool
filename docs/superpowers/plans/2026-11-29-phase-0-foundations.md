@@ -19,6 +19,7 @@
 - `lib/scoring.ts` must be "usable both server and client": no imports from `db/` except `import type`, no `server-only`, no `process.env`.
 - Out of scope here: the logic in `middleware.ts` (1.1; Task 3 only renames it to `proxy.ts`), write-route auth (Phase 1), migrations or schema (Phase 2), early-winner bug in `transformGameData` (3.2), `query-provider.tsx` defaults (wait for live scores), compact cards (4.3).
 - Code style per `package.json`: 2 spaces, no trailing commas. Do not run `npm run prettier`; it rewrites the whole repo.
+- Frontend work (anything that changes components, pages or styles) starts by invoking the `frontend-design` skill (owner, 2026-11-29). In this phase it guides fidelity and any new UI element (error states, alerts); it is not license to restyle existing screens, which Phase 4 does.
 - Never print or commit values from `.env.local`.
 - Every task ends with `npx tsc --noEmit` exiting 0 (it does today). After Task 3 run `npm run build` first; it generates the route types.
 - Use Node 26 from Task 3 on (`nvm use`); this machine's non-interactive shells default to Node 20.
