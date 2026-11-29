@@ -44,6 +44,7 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 ## Phase 1 — Auth (everyone signs in) — *list: "Auth"* — **L**
 - **Today:** `middleware.ts:59-60` returns `NextResponse.next()` first → nothing protected; `/api/*` bypasses auth (:95-97); `isPublicPath` bug makes `/` public via `pathname === '/'` inside `.some` (:78-79). `lib/auth.ts:4-11` GitHub-only, no callbacks, no `isAdmin` on session. `users` table (`id,name,email unique,isAdmin`) has no link to an auth identity; users are only created by CSV ingest.
 - **Unprotected writes:** POST/PUT `/api/games`, POST/PUT `/api/teams`, POST `/api/picks` (**wipes the season's picks**, `ingest-picks.ts:247-250`), `/admin` page.
+- **Linking (owner, 2026-11-29, replaces email matching below):** players sign up with any email; on first sign-in they choose their player from the unclaimed list or enter a new name (one atomic claim per player). Google sign-in yes, Apple no, no magic links. No separate "not in the pool" screen. Admins come from `ADMIN_EMAILS` (verified emails only).
 - **Strategy (decided: Clerk, free tier):** replace NextAuth with `@clerk/nextjs` (remove `lib/auth.ts`, `app/api/auth/[...nextauth]`, GitHub env vars). Use `clerkMiddleware` in `middleware.ts` (fixes the early return and the `isPublicPath` bug); `<SignIn/>`/`<UserButton/>` replace `/login` and the unused `user.tsx`. Enable Clerk email+password plus optional Google/Apple; **no magic links** (owner preference). Link Clerk user → pool user by email: on first sign-in (Clerk webhook or lazy lookup in `requireUser()`), match `users.email` (CSV-created) and store `clerkUserId` on `users` (new column). Admin = `users.isAdmin` (or Clerk `publicMetadata.role`). `requireUser()` / `requireAdmin()` helpers in every write route; guard `/admin`. Can install via the Vercel Marketplace Clerk integration to auto-provision env vars.
 
 ---
@@ -61,6 +62,12 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 ### 2.3 No duplicate picks — *list: "Don't duplicate picks in ingestion"* — **M**
 - **Today:** no unique constraint on (user_id, game_id). Ingest deletes the whole season then bulk inserts **without a transaction** (`ingest-picks.ts:247-266`). Dupes can come from: same Name twice in CSV; regular-game lookup (:189-194) **not filtered by season** (can match last year's game); two "X vs Y" columns resolving to the same game.
 - **Strategy:** migration adding unique index `(user_id, game_id)` (dedupe existing rows first); season filter in lookup; dedupe by name with a warning; wrap in a transaction; switch to `onConflictDoUpdate` per user so CSV and site picks (Phase 6) coexist instead of wipe-and-replace. Return an ingest report (rows, skipped, warnings) to the admin UI.
+
+### 2.5 Merge players (admin) — *owner request 2026-11-29* — **M**
+- Admin maps a sign-in or new player to an existing player; one merge function also cleans up duplicate names (trim, case). See Phase 1 for linking.
+
+### 2.6 Season history — *owner request 2026-11-29* — **M**
+- Per-season points and rank for each player, on their page, plus a My history link.
 
 ### 2.4 Users per season — **S/M** (*my addition*)
 - `api/users` doesn't filter by season and `users` has no season → every user appears in every year. Derive "participants in season X" from picks, or add a `season_participants` table.
@@ -169,6 +176,13 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 
 ---
 
+## Phase 8 — Email receipts — *owner request 2026-11-29; only with a free service* — **M**
+- Send each player a receipt of their picks (and tiebreaker) once picks lock, and when they save changes before lock. Depends on Phase 6 (picks on the site) and Phase 1 (verified email).
+- **Free options checked 2026-11-29:** Resend free tier (3,000/month, 100/day, 3 domains) but it only sends to others from a domain the owner verifies; `resend.dev` sends only to the account owner. Brevo free ~300/day (confirm on its pricing page; sender rules for addresses without an owned domain unverified). Gmail SMTP with an app password on an account with 2-Step Verification (~500/day, unverified) works without a domain, from that Gmail address. A domain is the same one Clerk production needs, so buying it settles both; until then pick Gmail SMTP or leave receipts off.
+- Send from one server module behind an `EMAIL_PROVIDER` env var so the choice can change; a failed send never blocks saving a pick; no secret reaches the client. Plan after Phase 6 lands.
+
+---
+
 ## Item → section index (owner's original list)
 | Original item | Section | Effort |
 |---|---|---|
@@ -198,6 +212,14 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 | Add point value to games | 2.2 | M |
 
 ## Owner decisions (2026-11-29)
+- **Frontend-design skill** is required for all frontend work.
+- **Old data:** 2024/2025 scores are not repaired (owner: it is a local DB).
+- **Names:** all player names are trimmed; `Curtis` and `Curtis ` are one person and are merged. (2.4)
+- **Account mapping:** admins can map a sign-in or new player to an existing player (merge), and each player sees their history across seasons. (1, 2.5, 2.6)
+- **Site beats CSV:** picks made on the site are never overwritten by a CSV upload. (2.3, 6)
+- **Trend chart:** five highlighted players, "CFP only" shows season totals; no bottom tab bar for now; one game card everywhere. (7.4, 4.x)
+- **Domain:** owner is buying one (used by Clerk production and email).
+- **Email receipts of picks:** a Phase 8, only if a free service works.
 - **Sign-in:** Clerk free tier. No magic links; not everyone has Google → email+password, social optional. (Phase 1)
 - **Pick lock:** every pick locks before the first bowl kicks off. (Phase 6)
 - **Visibility:** others' picks hidden until lock. Enforce server-side in `GET /api/picks` (not just UI). (Phase 6, 7.6, 7.7)
