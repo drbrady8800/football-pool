@@ -189,7 +189,7 @@ npm audit fix
 ```bash
 npm run build && npm run typecheck && npm test
 sh .baseline/capture.sh .baseline/upgraded && diff -ru .baseline/before .baseline/upgraded   # no output
-npx drizzle-kit check && npx drizzle-kit generate --dialect postgresql   # "No schema changes", no new files
+npx drizzle-kit check && npx drizzle-kit generate   # "No schema changes", no new files
 npm run db:migrate   # local DB; no-op
 ```
 
