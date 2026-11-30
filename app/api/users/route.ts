@@ -1,4 +1,5 @@
 import db from "@/db/db";
+import { errorMessage } from "@/lib/server/error-message";
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,7 @@ export async function GET() {
     return Response.json(
       { 
         error: 'Getting users failed',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: errorMessage(error)
       },
       { status: 500 }
     );

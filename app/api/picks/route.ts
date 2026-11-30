@@ -4,6 +4,7 @@ import { eq, and } from "drizzle-orm";
 import db from "@/db/db";
 import picks from "@/db/schema/picks";
 import { ingestPicks } from "@/db/utils/ingest-picks";
+import { errorMessage } from "@/lib/server/error-message";
 import { getBowlYear } from "@/lib/utils";
 
 export const dynamic = 'force-dynamic';
@@ -57,7 +58,7 @@ export async function GET(request: NextRequest) {
     return Response.json(
       { 
         error: 'Pick ingestion failed',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: errorMessage(error)
       },
       { status: 500 }
     );
@@ -103,7 +104,7 @@ export async function POST(request: Request) {
     return Response.json(
       { 
         error: 'Pick ingestion failed',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: errorMessage(error)
       },
       { status: 500 }
     );

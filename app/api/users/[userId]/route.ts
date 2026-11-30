@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 
 import db from "@/db/db";
 import users from "@/db/schema/users";
+import { errorMessage } from "@/lib/server/error-message";
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,7 @@ export async function GET(
     return Response.json(
       { 
         error: 'Getting user failed',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: errorMessage(error)
       },
       { status: 500 }
     );

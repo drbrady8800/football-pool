@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import db from "@/db/db";
 import games from "@/db/schema/games";
 import { ingestGames, updateGames } from "@/db/utils/ingest-games";
+import { errorMessage } from "@/lib/server/error-message";
 import { getBowlYear } from "@/lib/utils";
 
 export const dynamic = 'force-dynamic';
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
     return Response.json(
       { 
         error: 'Getting games failed',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: errorMessage(error)
       },
       { status: 500 }
     );
@@ -70,7 +71,7 @@ export async function POST(request: Request) {
     return Response.json(
       { 
         error: 'Game ingestion failed',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: errorMessage(error)
       },
       { status: 500 }
     );
@@ -102,7 +103,7 @@ export async function PUT(request: Request) {
     return Response.json(
       { 
         error: 'Game ingestion failed',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: errorMessage(error)
       },
       { status: 500 }
     );
