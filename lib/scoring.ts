@@ -74,9 +74,11 @@ export function getTiebreakResults(
     userId: p.userId,
     difference: Math.abs((Number(p.score) || 0) - actualTotal)
   }));
-  const closest = Math.min(...withDiff.map((p) => p.difference));
+  // Ascending by difference: when a user has several guesses, the worst one is applied last and wins.
+  const ordered = [...withDiff].sort((a, b) => a.difference - b.difference);
+  const closest = ordered[0]?.difference;
   const results: Record<string, TiebreakResult> = {};
-  for (const { userId, difference } of withDiff) {
+  for (const { userId, difference } of ordered) {
     let points = 0;
     if (difference === closest) points = TIEBREAK_MAX_POINTS;
     else if (difference <= 5) points = 3;
@@ -114,7 +116,10 @@ export function computeStandings(
   data: SeasonScoringData,
   options: { numGames?: number; hypothetical?: Hypothetical } = {}
 ): Standing[] {
-  const { numGames, hypothetical } = options;
+  const { hypothetical } = options;
+  // Anything that is not a positive number means no limit.
+  const numGames =
+    typeof options.numGames === "number" && options.numGames > 0 ? options.numGames : undefined;
   const { users, games, picks, scorePredictions } = data;
 
   const completed = games.filter((g) => g.isComplete);
