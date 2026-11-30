@@ -37,7 +37,7 @@ export default function StatsPage() {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 gap-24">
-        <CardTitle className="flex-shrink-0">Standings Over Time</CardTitle>
+        <CardTitle className="shrink-0">Standings Over Time</CardTitle>
         <MultiSelect
           className="max-w-[700px] hidden md:block"
           placeholder="Select players..."

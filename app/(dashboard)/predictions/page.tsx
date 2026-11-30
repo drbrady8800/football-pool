@@ -133,7 +133,7 @@ export default function PredictionsPage() {
           onPredictionSelect={handlePredictionSelect}
           onScorePrediction={handleScorePrediction}
         />
-        <Card className="flex-shrink-0">
+        <Card className="shrink-0">
           <CardHeader>
             <CardTitle>Predicted Standings</CardTitle>
           </CardHeader>

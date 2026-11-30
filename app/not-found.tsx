@@ -5,7 +5,7 @@ import { Ghost, Home, AlertCircle } from "lucide-react";
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-b from-background to-muted p-4">
+    <div className="min-h-screen w-full flex items-center justify-center bg-linear-to-b/srgb from-background to-muted p-4">
       <Card className="w-full max-w-md shadow-lg">
         <CardContent className="pt-6">
           <div className="flex flex-col items-center text-center space-y-6">

@@ -17,9 +17,9 @@ import { isLastPlace, isFirstPlace } from '@/lib/utils';
 function LoadingState() {
   return (
     <Card>
-      <CardHeader className="flex md:flex-row flex-col gap-4 md:items-center justify-between">
+      <CardHeader className="flex md:flex-row flex-col gap-4 space-y-0 md:items-center justify-between">
         <Skeleton className="h-8 w-48" /> {/* Name */}
-        <div className='flex md:flex-row flex-col gap-4'>
+        <div className='mt-1.5 flex md:flex-row flex-col gap-4'>
           <Skeleton className="h-6 w-20" /> {/* Points Badge */}
           <Skeleton className="h-6 w-24" /> {/* Max Points Badge */}
         </div>
@@ -99,7 +99,7 @@ export default function PersonPage({
     <div className="w-full mx-auto px-4 space-y-8">
       <Card>
       <CardHeader>
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           {/* Title row */}
           <div className="flex flex-row items-center justify-between">
             <div className="flex flex-row items-center gap-4">

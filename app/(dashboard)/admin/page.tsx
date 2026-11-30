@@ -100,7 +100,7 @@ export default function AdminPage() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4 align-center">
         <h2 className="text-lg font-semibold">Teams</h2>
-        <div className="flex flex-grow gap-4 align-center">
+        <div className="flex grow gap-4 align-center">
           <LoadingButton 
             action={handleIngestTeams}
             text="Ingest Teams"
@@ -113,7 +113,7 @@ export default function AdminPage() {
           />
         </div>
         <h2 className="text-lg font-semibold">Games</h2>
-        <div className="flex flex-grow gap-4 align-center">
+        <div className="flex grow gap-4 align-center">
           <LoadingButton 
             action={handleIngestGames}
             text="Ingest Games"
@@ -126,7 +126,7 @@ export default function AdminPage() {
           />
         </div>
         <h2 className="text-lg font-semibold">Picks</h2>
-        <div className="flex flex-grow gap-4 align-center">
+        <div className="flex grow gap-4 align-center">
           <Input 
             type="file" 
             accept=".csv" 

@@ -13,7 +13,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex justify-center items-start md:items-center p-8">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
+          <CardTitle className="text-2xl leading-8">Login</CardTitle>
           <CardDescription>
             Sign in with GitHub to continue.
           </CardDescription>

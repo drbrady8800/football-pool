@@ -316,7 +316,7 @@ export function PlayerGameCard({
       forceIncorrectPick={forceIncorrectPick}
       status={status}
       selectedTeamId={selectedWinningTeam.id}
-      className="max-w-2xl transform transition-all duration-300 hover:shadow-lg cursor-pointer group"
+      className="max-w-2xl isolate transition-all duration-300 hover:shadow-lg cursor-pointer group"
       onClick={() => router.push(`/games/${game.id}`)}
     />
   );
@@ -337,7 +337,7 @@ export function InfoGameCard({
   return (
     <BaseGameCard
       game={game}
-      className={`${isHeader ? '' : 'max-w-2xl transform transition-all duration-300 hover:shadow-lg cursor-pointer group'}`}
+      className={`${isHeader ? '' : 'max-w-2xl isolate transition-all duration-300 hover:shadow-lg cursor-pointer group'}`}
       onClick={!isHeader ? () => router.push(`/games/${game.id}`) : undefined}
     />
   );
