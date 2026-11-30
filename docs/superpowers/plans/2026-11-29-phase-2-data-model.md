@@ -922,7 +922,7 @@ SELECT lower(btrim(name)), count(*), count(clerk_user_id) FROM users GROUP BY 1 
 ## Open questions for the owner
 
 1. ~~Repair the Duke's Mayo Bowl?~~ Owner, 2026-11-29: no ("this is a local db so no need to fix old scores"). Final 2024 and 2025 points stay as they are; `closed` keeps sync from touching them.
-2. **Is the Preview environment's `POSTGRES_URL` the production database?** Unresolved. Recommended: give previews their own Neon branch. The plan assumes they share it and stays safe either way.
+2. ~~Preview database?~~ Checked 2026-11-29 in Vercel: `POSTGRES_URL` is one entry for Production, Preview and Development, so **a preview build migrates production** unless Neon preview branching is on for the integration (Vercel → Storage → football-pool; not visible from the CLI). Owner turns it on, or nothing from this branch is pushed. Production read through its own API: 36 users, none with email or admin, one name with a trailing space, 2024 and 2025 complete, no finished game without a winner (the Duke's Mayo gap is local only).
 3. ~~`Curtis` / `Curtis `?~~ Owner, 2026-11-29: the same person; trimmed and merged by the migration.
 4. ~~CSV or site pick?~~ Owner, 2026-11-29: the site pick wins.
 5. **Who fills in `2026.ts` after Dec 6?** Recommended: send the bracket and bowl list to Claude as a small follow-up; `npm test` catches typos. Assumed: not part of this phase.
