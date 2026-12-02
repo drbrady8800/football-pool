@@ -4,8 +4,11 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
+import { safeReturnPath } from "@/lib/access";
+
 function JoinLink({ from }: { from?: string }) {
-  const href = from ? `/welcome?from=${encodeURIComponent(from)}` : "/welcome";
+  const back = safeReturnPath(from);
+  const href = back === "/" ? "/welcome" : `/welcome?from=${encodeURIComponent(back)}`;
   return (
     <Link
       href={href}

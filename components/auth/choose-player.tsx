@@ -49,13 +49,14 @@ export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
   const hasList = players.length > 0;
 
   const [filter, setFilter] = useState("");
-  const [choice, setChoice] = useState<string | null>(hasList ? null : NEW);
+  const [choice, setChoice] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
   const chosen = choice === NEW ? null : players.find((p) => p.id === choice) ?? null;
   const typedName = newName.trim();
-  const isNew = choice === NEW;
+  // With no one left to claim (also after a refresh empties the list), only the name field is offered.
+  const isNew = !hasList || choice === NEW;
   const query = filter.trim().toLowerCase();
   const shown = query ? players.filter((p) => p.name.toLowerCase().includes(query)) : players;
 
@@ -74,7 +75,7 @@ export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
       const name = "playerId" in request ? players.find((p) => p.id === request.playerId)?.name ?? "that player" : "";
       setMessage(messageFor(error, name));
       if (error instanceof ApiError && (error.code === "taken" || error.code === "unknown_player")) {
-        setChoice(hasList ? null : NEW);
+        setChoice(null);
         router.refresh();
       }
       if (error instanceof ApiError && (error.code === "name_empty" || error.code === "name_taken")) {
@@ -91,7 +92,7 @@ export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (claim.isPending || choice === null) return;
+    if (claim.isPending) return;
     if (isNew) {
       if (!typedName) {
         setMessage(ENTER_NAME);
@@ -199,7 +200,7 @@ export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
         )}
         <Button
           type="submit"
-          disabled={choice === null || claim.isPending}
+          disabled={(!isNew && !chosen) || claim.isPending}
           className="h-11 w-full bg-pen text-base text-white hover:bg-pen/90 focus-visible:ring-pen lg:w-auto lg:px-6"
         >
           {claim.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}

@@ -1,10 +1,14 @@
 "use client";
 
-import { SignInButton, UserButton } from "@clerk/nextjs";
+import { UserButton } from "@clerk/nextjs";
 import { ListChecks } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { safeReturnPath } from "@/lib/access";
 
 const avatar = { elements: { avatarBox: { width: "2rem", height: "2rem" } } };
 
@@ -27,11 +31,27 @@ export function HeaderUserButton({ playerId }: { playerId: string | null }) {
   );
 }
 
-// Clerk sends the visitor to /sign-in with the current URL to come back to.
+function SignInLink({ from }: { from?: string }) {
+  const back = safeReturnPath(from);
+  const href = back === "/" ? "/sign-in" : `/sign-in?redirect_url=${encodeURIComponent(back)}`;
+  return (
+    <Button asChild className="h-11 sm:h-10">
+      <Link href={href}>Sign in</Link>
+    </Button>
+  );
+}
+
+function SignInLinkHere() {
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  return <SignInLink from={`${pathname}${search ? `?${search}` : ""}`} />;
+}
+
+// A plain link, so it works before the page hydrates; it comes back here after signing in.
 export function HeaderSignInButton() {
   return (
-    <SignInButton>
-      <Button className="h-10">Sign in</Button>
-    </SignInButton>
+    <Suspense fallback={<SignInLink />}>
+      <SignInLinkHere />
+    </Suspense>
   );
 }

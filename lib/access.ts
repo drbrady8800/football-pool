@@ -81,18 +81,25 @@ export function decideAccess(viewer: Viewer, needs: "player" | "admin"): AccessD
   return { ok: true, user: viewer.user };
 }
 
-// Where to go after choosing a player: a path on this site, never another
-// origin, and never back to the welcome or sign-in pages.
+// Where to return to after signing in or choosing a player: a path on this
+// site, never another origin, and never the welcome or sign-in pages. The
+// normalised result is what gets checked, since dot segments can turn a
+// harmless-looking input into "//host".
+const RETURN_BASE = "http://pool.invalid";
+const isSameSitePath = (path: string) =>
+  path.startsWith("/") && !path.startsWith("//") && !/[\\\u0000-\u001f\u007f]/.test(path);
+
 export function safeReturnPath(from: string | null | undefined): string {
-  if (!from || !from.startsWith("/") || from.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(from)) return "/";
-  const base = "http://pool.invalid";
-  let url: URL;
+  if (!from || !isSameSitePath(from)) return "/";
+  let out: string;
   try {
-    url = new URL(from, base);
+    const url = new URL(from, RETURN_BASE);
+    if (url.origin !== RETURN_BASE) return "/";
+    out = `${url.pathname}${url.search}${url.hash}`;
+    if (!isSameSitePath(out) || new URL(out, RETURN_BASE).origin !== RETURN_BASE) return "/";
+    if (/^\/(welcome|sign-in)(\/|$)/.test(new URL(out, RETURN_BASE).pathname)) return "/";
   } catch {
     return "/";
   }
-  if (url.origin !== base) return "/";
-  if (/^\/(welcome|sign-in)(\/|$)/.test(url.pathname)) return "/";
-  return `${url.pathname}${url.search}${url.hash}`;
+  return out;
 }

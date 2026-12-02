@@ -80,13 +80,22 @@ test("admin list: the address being checked is matched in any case too", () => {
   assert.ok(a.isAdminEmail(" BOSS@x.com ", "boss@x.com"));
 });
 
-test("safeReturnPath keeps same-site paths and drops everything else", () => {
+test("safeReturnPath keeps same-site paths exactly", () => {
+  assert.equal(a.safeReturnPath("/games?year=2025"), "/games?year=2025");
   assert.equal(a.safeReturnPath("/leaderboard?year=2024"), "/leaderboard?year=2024");
   assert.equal(a.safeReturnPath("/games/7#top"), "/games/7#top");
-  for (const bad of [null, undefined, "", "leaderboard", "//evil.com", "/\\evil.com", "/\tevil.com", "https://evil.com",
-    "/welcome", "/welcome?from=/x", "/sign-in/factor-one", "/%2F%2Fevil.com/../x"]) {
+  assert.equal(a.safeReturnPath("/%2F%2Fevil.com/../x"), "/x");
+});
+
+test("safeReturnPath sends everything else home", () => {
+  for (const bad of [null, undefined, "", "leaderboard", "//evil.com", "/\\evil.com", "/\\\\evil.com", "/\tevil.com",
+    "https://evil.com", "javascript:alert(1)", "/.//evil.com", "/a/..//evil.com", "/%2e//evil.com", "/%2E%2E//evil.com",
+    "/%5C%5Cevil.com", "/%2F%2Fevil.com", "/welcome", "/welcome?from=/x", "/sign-in/factor-one", "/./welcome"]) {
     const result = a.safeReturnPath(bad);
-    assert.ok(result === "/" || (result.startsWith("/") && !result.startsWith("//")), String(bad));
-    if (bad !== "/%2F%2Fevil.com/../x") assert.equal(result, "/", String(bad));
+    assert.ok(result === "/" || (result.startsWith("/") && !result.startsWith("//") && !result.includes("\\")), String(bad));
+    if (bad !== "/%5C%5Cevil.com" && bad !== "/%2F%2Fevil.com") assert.equal(result, "/", String(bad));
   }
+  // Encoded slashes stay encoded: a harmless same-site path, never an off-site URL.
+  assert.equal(a.safeReturnPath("/%5C%5Cevil.com"), "/%5C%5Cevil.com");
+  assert.equal(a.safeReturnPath("/%2F%2Fevil.com"), "/%2F%2Fevil.com");
 });
