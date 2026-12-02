@@ -41,7 +41,7 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 
 ---
 
-## Phase 1 — Auth (everyone signs in) — *list: "Auth"* — **L**
+## Phase 1 — Auth (sign in to take part; results public) — *list: "Auth"* — **L**
 - **Today:** `middleware.ts:59-60` returns `NextResponse.next()` first → nothing protected; `/api/*` bypasses auth (:95-97); `isPublicPath` bug makes `/` public via `pathname === '/'` inside `.some` (:78-79). `lib/auth.ts:4-11` GitHub-only, no callbacks, no `isAdmin` on session. `users` table (`id,name,email unique,isAdmin`) has no link to an auth identity; users are only created by CSV ingest.
 - **Unprotected writes:** POST/PUT `/api/games`, POST/PUT `/api/teams`, POST `/api/picks` (**wipes the season's picks**, `ingest-picks.ts:247-250`), `/admin` page.
 - **Linking (owner, 2026-11-29, replaces email matching below):** players sign up with any email; on first sign-in they choose their player from the unclaimed list or enter a new name (one atomic claim per player). Google sign-in yes, Apple no, no magic links. No separate "not in the pool" screen. Admins come from `ADMIN_EMAILS` (verified emails only).
