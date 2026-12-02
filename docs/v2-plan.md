@@ -79,6 +79,7 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 ### 3.1 Select year — *list: "Select year - games only shown per year"* — **S/M**
 - **Today:** mostly works: `?year=` via `lib/contexts/year-context.tsx:21-31`, default `getBowlYear()` (`lib/utils.ts:12-19`), selector `components/year-selector.tsx` in `layout.tsx:26`. Gaps: users not per-season (2.4); `standings` POST uses body `yearParam` without `parseInt` (:217); seasons need `teamsByYear` code edits; regular-game pick lookup ignores season (2.3).
 - **Strategy:** fix those gaps; make year a prominent, persistent control (keep in URL; consider remembering last choice); all query keys include season.
+- **Owner, 2026-12-02: the selected year sticks.** A year picked in the top bar stays selected on every page the person reaches next: nav and in-page links, breadcrumbs, sign-in/sign-up and their return, Google sign-in, sign-out, `/welcome`, the admin gate and any other redirect. The URL's `?year=` stays the source of truth (shareable), and the last choice is remembered for the tab so a redirect that drops the query cannot reset it. Done in the Phase 2 plan, Task 11.
 
 ### 3.2 Auto-update scores on visit — *list: "Auto game update when someone logs on" + "Auto update on visit" (duplicates)* — **M**
 - **Today:** `updateGames` (`ingest-games.ts:154-216`) via `PUT /api/games` (`app/api/games/route.ts:80-110`), only from admin button. Unauthenticated. N+1 queries per game.

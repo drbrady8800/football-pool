@@ -905,6 +905,29 @@ SELECT lower(btrim(name)), count(*), count(clerk_user_id) FROM users GROUP BY 1 
 
 ---
 
+### Task 11: The selected year sticks across pages and redirects (owner, 2026-12-02; spec 3.1)
+
+Today the year lives only in `?year=` (`lib/contexts/year-context.tsx`); any link or redirect without it falls back to `getBowlYear()`. Owner: "when you select a year in the top bar … that is kept as the year for all pages through redirects."
+
+**Files:**
+- Create: `lib/year.ts` (pure, no imports except `import type`), `tests/year.test.ts`
+- Modify: `lib/contexts/year-context.tsx`, `components/year-selector.tsx`, and every internal link, `router.push`/`replace` and redirect target in `app/` and `components/` (nav, breadcrumbs, cards, leaderboard rows, `/welcome` and its return, header Sign in, admin, the history and merge UI from Tasks 8–9)
+
+**Interfaces:**
+- Produces: `parseYear(raw: string | null | undefined, currentYear: number): number | null` — an integer string from 2024 to `currentYear` inclusive, else null (`"abc"`, `"2023"`, `"2025.5"`, `" 2025"`, out of range → null).
+- Produces: `resolveYear(urlRaw: string | null, storedRaw: string | null, currentYear: number): { year: number; fixUrl: boolean }` — valid URL year wins (`fixUrl` false); else a valid stored year (`fixUrl` true when it differs from `currentYear`); else `currentYear` (`fixUrl` false).
+- Produces: `withYear(href: string, year: number): string` — internal hrefs only (start with a single `/`): sets or replaces `year`, keeps the path, other query params and `#hash`; anything else (`//x`, `https://…`, `mailto:`) unchanged.
+- Produces: `useYearHref(): (href: string) => string` from the year context, and `YEAR_STORAGE_KEY = "fp:year"`.
+
+- [ ] **Step 1: Tests** in `tests/year.test.ts`: the `parseYear` cases above; `resolveYear` URL beats stored, invalid URL falls to stored, invalid stored falls to current, stored equal to current gives `fixUrl` false; `withYear("/games", 2024)` → `/games?year=2024`; `withYear("/leaderboard/abc?tab=x#history", 2024)` → `/leaderboard/abc?tab=x&year=2024#history`; an existing `year=2025` is replaced, not duplicated; `"//evil.com"` and `"https://x.com/a"` unchanged.
+- [ ] **Step 2: Implement `lib/year.ts`**, run the tests.
+- [ ] **Step 3: Provider.** `YearProvider` uses `resolveYear(searchParams.get("year"), sessionStorage[YEAR_STORAGE_KEY], getBowlYear())`; `setYear` writes sessionStorage then pushes `?year=`; when `fixUrl`, `router.replace` the current path with the stored year (once, no loop, no scroll). A valid URL year (shared link, back/forward) also updates storage. Read storage only on the client (no hydration mismatch: render the URL/current year first, then correct in an effect). sessionStorage is per tab, so a new tab or a new visit starts at the current season.
+- [ ] **Step 4: Links and redirects.** Every internal link and navigation goes through `useYearHref()` (or `withYear` where a hook cannot run). Server redirects (`redirect()` in layouts/pages, Clerk `afterSignOutUrl`) may stay bare: the provider restores the year from storage on arrival. `signInHref`/`safeReturnPath` already keep the query; check the returned URL still has `year`.
+- [ ] **Step 5: Verify** in the browser (playwright-cli) at 375 and 1280px with 2024 selected: click every nav item, breadcrumb, a game card, a leaderboard row, a player's history season, then back → 2024 everywhere and the selector shows 2024; Sign in from the header and return (2024); sign out (lands on `/` with 2024); open `/admin` as a non-admin and `/welcome` while linked (redirects keep 2024); a fresh tab opens on the current season; `?year=abc` and `?year=1999` load the current/stored season without a console error.
+- [ ] **Step 6: Commit** — `git add -A && git commit -m "feat: keep the selected year across pages and redirects"`
+
+---
+
 ## Found while planning, left for later phases
 
 - Anything that writes results or picks (3.2's sync, Phase 6's pick form) calls `revalidateTag(seasonTag(season), { expire: 0 })`; Phase 6 also writes `source: 'site'` → 3.2, 6
