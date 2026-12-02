@@ -18,15 +18,15 @@ import { ingestPicks } from '@/lib/api/picks';
 import { PlayersSection } from '@/components/admin/players-section';
 import { useAdminMutation } from '@/lib/api/hooks/use-admin';
 
-interface LoadingButtonProps {
+interface LoadingButtonProps<T extends { message: string }> {
   season: number;
-  action: () => Promise<string>;
+  action: () => Promise<T>;
   text: string;
   loadingText?: string;
   disabled?: boolean;
 }
 
-const LoadingButton = ({ season, action, text, loadingText, disabled = false }: LoadingButtonProps) => {
+const LoadingButton = <T extends { message: string }>({ season, action, text, loadingText, disabled = false }: LoadingButtonProps<T>) => {
   const { mutate, isPending } = useAdminMutation(season, action);
 
   return (

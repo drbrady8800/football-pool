@@ -1,211 +1,72 @@
-import { eq, and, or, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 import db from '@/db/db';
 import games from '@/db/schema/games';
-import picks from '@/db/schema/picks';
 import teams from '@/db/schema/teams';
-import { teamsByYear } from '@/db/consts'
-import { parseDate } from '@/lib/utils';
-import { Game } from '@/db/types';
+import { scoreSeasonPicks } from '@/db/utils/score-season-picks';
+import { requireSeasonConfig } from '@/config/seasons';
+import type { GameSyncReport } from '@/lib/admin-report';
+import { planGameSync } from '@/lib/game-sync';
 import { fetchPostseasonGames } from '@/lib/server/cfbd';
 
-// One game as returned by the CFBD client
-type GameApiResponse = Awaited<ReturnType<typeof fetchPostseasonGames>>[number];
-
-interface GameApiTransformed {
-  name: string;
-  homeTeamId: string;
-  awayTeamId: string;
-  gameDate: Date;
-  winningTeamId: string | null;
-  homeTeamScore: number;
-  awayTeamScore: number;
-  isComplete: boolean;
-  season: number;
-}
-
-// Modify the team lookup function to be more efficient
-async function getTeamId(teamName: string): Promise<string> {
-  const result = await db.select({ id: teams.id })
-    .from(teams)
-    .where(eq(teams.name, teamName))
-    .limit(1);
-  
-  if (!result.length) {
-    throw new Error(`Team not found: ${teamName}`);
-  }
-  
-  return result[0].id;
-}
-
-
-// Function to transform API data to match our schema
-async function transformGameData(apiGame: GameApiResponse) {
-  // Get team IDs concurrently
-  const [homeTeamId, awayTeamId] = await Promise.all([
-    getTeamId(apiGame.homeTeam),
-    getTeamId(apiGame.awayTeam)
-  ]);
-
-  // Determine winning team
-  let winningTeamId = null;
-  if (apiGame.homePoints > apiGame.awayPoints) {
-    winningTeamId = homeTeamId;
-  } else if (apiGame.homePoints < apiGame.awayPoints) {
-    winningTeamId = awayTeamId;
-  }
-
-  // Parse the date string into a proper Date object
-  const gameDate = parseDate(apiGame.startDate);
-
-  return {
-    name: apiGame.notes,
-    homeTeamId,
-    awayTeamId,
-    gameDate,
-    winningTeamId,
-    homeTeamScore: apiGame.homePoints,
-    awayTeamScore: apiGame.awayPoints,
-    isComplete: apiGame.completed,
-    season: apiGame.season,
-  };
-}
-
-async function getExistingGame(homeTeamId: string, awayTeamId: string, gameDate: Date, name: string): Promise<Game | null> {
-  const [existingGame] = await db
-    .select()
-    .from(games)
-    .where(
-      or(
-        and(
-          eq(games.homeTeamId, homeTeamId),
-          eq(games.awayTeamId, awayTeamId),
-        ),
-        and(
-          eq(games.name, name),
-          eq(games.gameDate, gameDate)
-        )
-      )
-    )
-    .limit(1);
-
-  return existingGame;
-}
-
-export async function ingestGames({ year }: {year: number }): Promise<string> {
-  if (!(String(year) in teamsByYear)) {
-    return `No teams found for year ${year}`;
-  }
-
-  // Fetch games from the API
+// Fetches CFBD first, then plans, writes and rescores in one transaction, so a
+// winner never lands without its picks' points.
+async function syncGames(year: number, insert: boolean): Promise<GameSyncReport> {
+  const config = requireSeasonConfig(year);
   const apiGames = await fetchPostseasonGames(year);
-  const teamsForGivenYear = teamsByYear[String(year) as keyof typeof teamsByYear];
-  
-  // Filter relevant games
-  const apiTeamsFiltered = apiGames.filter(game => 
-    teamsForGivenYear.includes(game.homeTeam) && 
-    teamsForGivenYear.includes(game.awayTeam)
-  );
 
-  // Process games in smaller batches
-  const batchSize = 10;
-  let insertedCount = 0;
-  let skippedCount = 0;
-
-  for (let i = 0; i < apiTeamsFiltered.length; i += batchSize) {
-    const batch = apiTeamsFiltered.slice(i, i + batchSize);
-    const transformedGames = await Promise.all(batch.map(transformGameData));
-    
-    // Filter out existing games
-    const newGames = [];
-    for (const game of transformedGames) {
-      const exists = await getExistingGame(game.homeTeamId, game.awayTeamId, game.gameDate, game.name);
-      if (!exists) {
-        newGames.push(game);
-      } else {
-        skippedCount++;
-      }
-    }
-
-    // Insert new games
-    if (newGames.length > 0) {
-      await db.insert(games).values(newGames);
-      insertedCount += newGames.length;
-    }
-  }
-
-  return `Operation complete: ${insertedCount} games inserted, ${skippedCount} games skipped`;
-}
-
-async function updatePicksPoints(apiGame: GameApiTransformed, dbGame: Game): Promise<void> {
-  const pointsValue = dbGame.pointValue;
-  // If the game has a winner, update related picks
-  if (apiGame.winningTeamId !== null) {
-    await db
-      .update(picks)
-      .set({ 
-        pointsEarned: sql`CASE WHEN winning_team_id = ${apiGame.winningTeamId} THEN ${pointsValue} ELSE 0 END` 
+  return db.transaction(async (tx) => {
+    const teamRows = await tx.select({ id: teams.id, name: teams.name }).from(teams);
+    const dbGames = await tx
+      .select({
+        id: games.id,
+        season: games.season,
+        name: games.name,
+        gameDate: games.gameDate,
+        homeTeamId: games.homeTeamId,
+        awayTeamId: games.awayTeamId,
+        winningTeamId: games.winningTeamId,
+        homeTeamScore: games.homeTeamScore,
+        awayTeamScore: games.awayTeamScore,
+        isComplete: games.isComplete,
+        cfpSlot: games.cfpSlot,
+        pointValue: games.pointValue
       })
-      .where(eq(picks.gameId, dbGame.id));
-  }
+      .from(games)
+      .where(eq(games.season, year));
+
+    const plan = planGameSync({
+      config,
+      teamIds: new Map(teamRows.map((t) => [t.name, t.id])),
+      dbGames,
+      apiGames,
+      insert
+    });
+
+    for (const { id, set } of plan.updates) {
+      await tx.update(games).set(set).where(eq(games.id, id));
+    }
+    if (plan.inserts.length > 0) {
+      await tx.insert(games).values(plan.inserts);
+    }
+    await scoreSeasonPicks(tx, year, { onlyUnscored: config.closed });
+
+    const inserted = plan.inserts.length;
+    const updated = plan.updates.length;
+    return {
+      message: `${inserted} games added, ${updated} updated, ${plan.unchanged} unchanged`,
+      warnings: plan.warnings,
+      inserted,
+      updated,
+      unchanged: plan.unchanged
+    };
+  });
 }
 
-export async function updateGames({ year }: {year: number }): Promise<string> {
-  if (!(String(year) in teamsByYear)) {
-    return `No teams found for year ${year}`;
-  }
+export function ingestGames({ year }: { year: number }): Promise<GameSyncReport> {
+  return syncGames(year, true);
+}
 
-  // Fetch games from the API
-  const apiGames = await fetchPostseasonGames(year);
-  const teamsForGivenYear = teamsByYear[String(year) as keyof typeof teamsByYear];
-  
-  // Filter relevant games
-  const apiTeamsFiltered = apiGames.filter(game => 
-    teamsForGivenYear.includes(game.homeTeam) && 
-    teamsForGivenYear.includes(game.awayTeam)
-  );
-
-
-  // Process games in smaller batches
-  const batchSize = 10;
-  let foundCount = 0;
-  let changedCount = 0;
-
-  for (let i = 0; i < apiTeamsFiltered.length; i += batchSize) {
-    const batch = apiTeamsFiltered.slice(i, i + batchSize);
-    const transformedGames = await Promise.all(batch.map(transformGameData));
-    
-    for (const game of transformedGames) {
-      // Find matching game either by teams+date or by name
-      const currentGame = await getExistingGame(game.homeTeamId, game.awayTeamId, game.gameDate, game.name);
-
-      if (currentGame) {
-        foundCount++;
-        
-        // Check if any fields are actually different
-        const hasChanges = Object.keys(game).some(key => {
-          const k = key as keyof typeof game;
-          // Special handling for date comparison
-          if (k === 'gameDate') {
-            const date1 = new Date(game[k]);
-            const date2 = new Date(currentGame[k]);
-            return date1.toISOString().split('T')[0] !== date2.toISOString().split('T')[0];
-          }
-          return game[k] !== currentGame[k];
-        });
-
-        if (hasChanges) {
-          await db
-            .update(games)
-            .set(game)
-            .where(eq(games.id, currentGame.id));
-          changedCount++;
-        }
-
-        await updatePicksPoints(game, currentGame);
-      }
-    }
-  }
-
-  return `Operation complete: ${foundCount} games found, ${changedCount} ${changedCount === 1 ? 'game' : 'games'} had changes`;
+export function updateGames({ year }: { year: number }): Promise<GameSyncReport> {
+  return syncGames(year, false);
 }

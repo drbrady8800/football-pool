@@ -1,15 +1,18 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { invalidateSeason } from '@/lib/api/query-keys';
 import { toast } from '@/hooks/use-toast';
 
-export function useAdminMutation(season: number, mutationFn: () => Promise<string>) {
+export function useAdminMutation<T extends { message: string }>(
+  season: number,
+  mutationFn: () => Promise<T>
+): UseMutationResult<T, Error, void> {
   const queryClient = useQueryClient();
-  return useMutation<string, Error, void>({
+  return useMutation<T, Error, void>({
     mutationFn,
     onSuccess: (result) => {
       toast({
         title: "Success",
-        description: result,
+        description: result.message,
         variant: "success"
       });
       return invalidateSeason(queryClient, season);

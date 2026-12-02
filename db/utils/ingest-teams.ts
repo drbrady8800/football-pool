@@ -59,20 +59,23 @@ export async function ingestTeams(year: number): Promise<string> {
   return `Successfully inserted ${transformedTeams.length} teams!`;
 }
 
+// Updates teams by name and adds CFBD teams the table does not have yet (a new
+// season can bring new FBS teams; ingestTeams only fills an empty table).
 export async function updateTeams(year: number): Promise<string> {
-  // Fetch teams from the API
-  const apiTeams = await fetchTeams(year);
+  const apiTeams = (await fetchTeams(year)).map(transformTeamData);
 
-  // Transform teams
-  const transformedTeams = apiTeams.map(transformTeamData);
-
-  // Update each team
-  for (const team of transformedTeams) {
-    await db
-      .update(teams)
-      .set(team)
-      .where(eq(teams.name, team.name));
-  }
-
-  return `Successfully updated ${transformedTeams.length} teams`;
+  return db.transaction(async (tx) => {
+    const existing = new Set((await tx.select({ name: teams.name }).from(teams)).map((t) => t.name));
+    const added = new Map(apiTeams.filter((t) => !existing.has(t.name)).map((t) => [t.name, t]));
+    let updated = 0;
+    for (const team of apiTeams) {
+      if (!existing.has(team.name)) continue;
+      await tx.update(teams).set(team).where(eq(teams.name, team.name));
+      updated++;
+    }
+    if (added.size > 0) {
+      await tx.insert(teams).values([...added.values()]);
+    }
+    return `${updated} teams updated, ${added.size} added`;
+  });
 }

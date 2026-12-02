@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import db from "@/db/db";
 import games from "@/db/schema/games";
 import { ingestGames, updateGames } from "@/db/utils/ingest-games";
+import { NoSeasonConfigError } from "@/config/seasons";
 import { errorMessage } from "@/lib/server/error-message";
 import { withAdmin, withPublic } from "@/lib/server/viewer";
 import { getBowlYear } from "@/lib/utils";
@@ -60,14 +61,18 @@ export const POST = withAdmin(async (request: Request) => {
       );
     }
     
-    const message = await ingestGames({ year: year });
+    const report = await ingestGames({ year: year });
 
+    // message stays top-level for an admin tab loaded before this deploy
     return Response.json(
-      { message },
+      { message: report.message, report },
       { status: 200 }
     );
 
   } catch (error) {
+    if (error instanceof NoSeasonConfigError) {
+      return Response.json({ error: error.message }, { status: 400 });
+    }
     console.error('Error during game ingestion:', error);
     return Response.json(
       { 
@@ -92,14 +97,18 @@ export const PUT = withAdmin(async (request: Request) => {
       );
     }
     
-    const message = await updateGames({ year: year });
+    const report = await updateGames({ year: year });
 
+    // message stays top-level for an admin tab loaded before this deploy
     return Response.json(
-      { message },
+      { message: report.message, report },
       { status: 200 }
     );
 
   } catch (error) {
+    if (error instanceof NoSeasonConfigError) {
+      return Response.json({ error: error.message }, { status: 400 });
+    }
     console.error('Error during game ingestion:', error);
     return Response.json(
       { 

@@ -1,4 +1,5 @@
 import { type PickWithGameTeamUser } from '@/db/types';
+import { type AdminReport } from '@/lib/admin-report';
 import { apiFetch } from '@/lib/api/client';
 
 interface FetchPicksOptions {
@@ -17,7 +18,7 @@ export async function getPicks(options: FetchPicksOptions): Promise<PickWithGame
   return data.picks;
 }
 
-export async function ingestPicks(file: File, year?: number): Promise<string> {
+export async function ingestPicks(file: File, year?: number): Promise<AdminReport> {
   const formData = new FormData();
   formData.append('file', file);
 
@@ -27,5 +28,5 @@ export async function ingestPicks(file: File, year?: number): Promise<string> {
     body: formData,
     errorMessage: 'Failed to ingest picks'
   });
-  return data.message;
+  return { message: data.message, warnings: [] };
 }
