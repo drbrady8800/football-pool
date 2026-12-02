@@ -1,0 +1,32 @@
+import { type QueryClient } from "@tanstack/react-query";
+
+export const queryKeys = {
+  games: {
+    list: (season: number) => ["games", season] as const,
+    detail: (season: number, gameId: string) => ["games", season, gameId] as const
+  },
+  picks: {
+    list: (season: number, filters: { gameId?: string; userId?: string }) =>
+      ["picks", season, filters] as const
+  },
+  standings: {
+    list: (season: number, numGames?: number) =>
+      ["standings", season, "list", numGames ?? null] as const,
+    chart: (season: number) => ["standings", season, "chart"] as const,
+    hypothetical: (season: number, winners: Record<string, string>, totalScore?: number) =>
+      ["standings", season, "hypothetical", winners, totalScore ?? null] as const
+  },
+  users: {
+    list: () => ["users"] as const,
+    detail: (userId: string) => ["users", userId] as const
+  }
+};
+
+export async function invalidateSeason(client: QueryClient, season: number): Promise<void> {
+  await Promise.all([
+    client.invalidateQueries({ queryKey: queryKeys.games.list(season) }),
+    client.invalidateQueries({ queryKey: ["picks", season] }),
+    client.invalidateQueries({ queryKey: ["standings", season] }),
+    client.invalidateQueries({ queryKey: queryKeys.users.list() })
+  ]);
+}

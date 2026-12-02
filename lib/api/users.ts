@@ -1,38 +1,18 @@
 import { type User } from '@/db/types';
-import { getApiUrl } from '@/lib/utils';
+import { apiFetch } from '@/lib/api/client';
 
 export async function getUsers(): Promise<User[]> {
-  const url = `${getApiUrl()}/users`;
-  
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+  const data = await apiFetch<{ users: User[] }>('/users', {
+    errorMessage: 'Failed to fetch users',
+    fixedMessage: true
   });
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch users');
-  }
-
-  const data = await response.json();
-  return data["users"];
+  return data.users;
 }
 
 export async function getUserById(userId: string): Promise<User> {
-  const url = `${getApiUrl()}/users/${userId}`;
-  
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+  const data = await apiFetch<{ user: User }>(`/users/${userId}`, {
+    errorMessage: 'Failed to fetch user',
+    fixedMessage: true
   });
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch user');
-  }
-
-  const data = await response.json();
-  return data["user"];
+  return data.user;
 }
