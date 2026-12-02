@@ -1,11 +1,14 @@
 import db from "@/db/db";
+import { publicUserColumns } from "@/db/types";
 import { errorMessage } from "@/lib/server/error-message";
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const users = await db.query.users.findMany();
+    const users = await db.query.users.findMany({
+      columns: publicUserColumns
+    });
 
     return Response.json(
       { users },

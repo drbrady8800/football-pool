@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 
 import db from "@/db/db";
 import users from "@/db/schema/users";
+import { publicUserColumns } from "@/db/types";
 import { errorMessage } from "@/lib/server/error-message";
 
 export const dynamic = 'force-dynamic';
@@ -13,6 +14,7 @@ export async function GET(
   try {
     const { userId } = await params;
     const user = await db.query.users.findFirst({
+      columns: publicUserColumns,
       where: eq(users.id, userId)
     });
 

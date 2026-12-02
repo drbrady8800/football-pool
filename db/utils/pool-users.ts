@@ -1,0 +1,152 @@
+import "server-only";
+
+import { and, eq, isNull, max, sql } from "drizzle-orm";
+
+import db from "@/db/db";
+import picks from "@/db/schema/picks";
+import users from "@/db/schema/users";
+import type { PlayerRow, PoolUser } from "@/lib/access";
+
+export type LinkValues = { clerkUserId: string; email: string | null; isAdmin: boolean };
+export type ClaimResult = "ok" | "already_linked" | "taken" | "name_taken" | "email_taken";
+export type AdminPlayer = {
+  id: string;
+  name: string;
+  email: string | null;
+  isAdmin: boolean;
+  linked: boolean;
+  lastSeason: number | null;
+};
+
+const poolUserColumns = {
+  id: users.id,
+  name: users.name,
+  email: users.email,
+  isAdmin: users.isAdmin,
+  clerkUserId: users.clerkUserId
+};
+
+// Each player's latest season with picks, joined onto users.
+function lastSeasons() {
+  return db
+    .select({ userId: picks.userId, lastSeason: max(picks.season).as("last_season") })
+    .from(picks)
+    .groupBy(picks.userId)
+    .as("last_seasons");
+}
+
+// Callers pass verifiedPrimaryEmail(...) output; an empty string is no address.
+function linkColumns(values: LinkValues) {
+  return {
+    clerkUserId: values.clerkUserId,
+    email: values.email === "" ? null : values.email,
+    isAdmin: values.isAdmin
+  };
+}
+
+// Drizzle wraps the pg error in error.cause, so walk the chain. Returns the
+// claim code for a unique violation on a link column, or null to rethrow.
+export function uniqueViolationResult(error: unknown): ClaimResult | null {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
+    const { code, constraint, cause } = current as { code?: unknown; constraint?: unknown; cause?: unknown };
+    if (code === "23505") {
+      if (constraint === "users_clerk_user_id_unique") return "already_linked";
+      if (constraint === "users_email_unique") return "email_taken";
+      return null;
+    }
+    current = cause;
+  }
+  return null;
+}
+
+function mapUniqueViolation(error: unknown): ClaimResult {
+  const result = uniqueViolationResult(error);
+  if (result === null) throw error;
+  return result;
+}
+
+export async function findPoolUserByClerkId(clerkUserId: string): Promise<PoolUser | undefined> {
+  const rows = await db.select(poolUserColumns).from(users).where(eq(users.clerkUserId, clerkUserId)).limit(1);
+  return rows[0];
+}
+
+export async function listPlayerRows(): Promise<PlayerRow[]> {
+  const seasons = lastSeasons();
+  return db
+    .select({ id: users.id, name: users.name, clerkUserId: users.clerkUserId, lastSeason: seasons.lastSeason })
+    .from(users)
+    .leftJoin(seasons, eq(seasons.userId, users.id));
+}
+
+// One statement: only an unlinked row can be claimed, and email and is_admin
+// are always overwritten so nothing is inherited from an earlier owner.
+export async function claimPlayer(playerId: string, values: LinkValues): Promise<ClaimResult> {
+  try {
+    const rows = await db
+      .update(users)
+      .set(linkColumns(values))
+      .where(and(eq(users.id, playerId), isNull(users.clerkUserId)))
+      .returning({ id: users.id });
+    return rows.length === 1 ? "ok" : "taken";
+  } catch (error) {
+    return mapUniqueViolation(error);
+  }
+}
+
+// Names already have duplicates, so no unique index is possible: the advisory
+// lock serialises creators so the name check and insert cannot interleave.
+export async function createPlayer(name: string, values: LinkValues): Promise<ClaimResult> {
+  const trimmed = name.trim();
+  try {
+    return await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('create-player'))`);
+      const clash = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(sql`lower(trim(${users.name})) = lower(${trimmed}::text)`)
+        .limit(1);
+      if (clash.length > 0) return "name_taken";
+      await tx.insert(users).values({ name: trimmed, ...linkColumns(values) });
+      return "ok";
+    });
+  } catch (error) {
+    return mapUniqueViolation(error);
+  }
+}
+
+// Only promotes the row as it was read: if it was unlinked or its email changed
+// since, nothing happens.
+export async function promoteToAdmin(user: PoolUser): Promise<void> {
+  await db
+    .update(users)
+    .set({ isAdmin: true })
+    .where(
+      and(
+        eq(users.id, user.id),
+        sql`${users.clerkUserId} is not distinct from ${user.clerkUserId}`,
+        sql`${users.email} is not distinct from ${user.email}`
+      )
+    );
+}
+
+// The only read that returns email and admin status: admin pages only.
+export async function listAdminPlayers(): Promise<AdminPlayer[]> {
+  const seasons = lastSeasons();
+  const rows = await db
+    .select({ ...poolUserColumns, lastSeason: seasons.lastSeason })
+    .from(users)
+    .leftJoin(seasons, eq(seasons.userId, users.id))
+    .orderBy(sql`lower(trim(${users.name}))`, users.id);
+  return rows.map(({ clerkUserId, ...row }) => ({ ...row, linked: clerkUserId !== null }));
+}
+
+// Frees the row for a new claimant: no account, no address, not an admin.
+export async function unlinkPlayer(id: string): Promise<boolean> {
+  const rows = await db
+    .update(users)
+    .set({ clerkUserId: null, email: null, isAdmin: false })
+    .where(eq(users.id, id))
+    .returning({ id: users.id });
+  return rows.length === 1;
+}

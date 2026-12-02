@@ -3,6 +3,7 @@ import { eq, and } from "drizzle-orm";
 
 import db from "@/db/db";
 import picks from "@/db/schema/picks";
+import { publicUserColumns } from "@/db/types";
 import { ingestPicks } from "@/db/utils/ingest-picks";
 import { errorMessage } from "@/lib/server/error-message";
 import { getBowlYear } from "@/lib/utils";
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
         },
         winningTeam: true,
         losingTeam: true,
-        user: true,
+        user: { columns: publicUserColumns },
       },
     });
     

@@ -20,5 +20,7 @@ export type ScorePrediction = InferSelectModel<typeof scorePredictions>;
 // Teams
 export type Team = InferSelectModel<typeof teams>;
 
-// Users
-export type User = InferSelectModel<typeof users>;
+// Users: only these columns are ever sent to the client; email, admin status
+// and the Clerk link stay on the server.
+export const publicUserColumns = { id: true, name: true } as const;
+export type User = { [K in keyof typeof publicUserColumns]: InferSelectModel<typeof users>[K] };
