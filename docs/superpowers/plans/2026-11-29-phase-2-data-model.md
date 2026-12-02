@@ -345,7 +345,7 @@ END $$;
 | `p2_twin` | insert a second 2025 row named like the championship with no picks | succeeds; the row with 32 picks has slot 11, the twin null |
 | `p2_season` | set one pick's `season` to 2024 where its game is 2025 | fails with the season message; `\d games` unchanged |
 | `p2_rename` | rename the 2025 Peach semifinal to drop "Peach Bowl" | fails "2025 has 10 of 11"; nothing changed |
-| `p2_conflict` | give `Curtis` a pick on a game `Curtis ` also picked, and a 2025 score of 99 | succeeds; the kept row's pick and score 37 stay; the two dropped rows are in `detail` |
+| `p2_conflict` | give `Curtis` a 2025 score of 99, and move one of `Curtis`'s picks onto a game `Curtis ` also picked (counts stay 32/33, so `Curtis ` is kept) | succeeds; the kept row's pick and score 37 stay; the two dropped rows are in `detail` |
 | `p2_case` | insert player `OWEN ` without picks | succeeds; merged into `Owen`, name unchanged |
 | `p2_account` | link `Curtis` (clerk id, email, admin), set `is_admin` on the unlinked `Curtis ` row too | succeeds; the kept row has that clerk id, email and admin. Repeat with the linked row non-admin → the kept row is not admin |
 | `p2_linked` | link both Curtis rows | fails with the unlink message; nothing changed |
