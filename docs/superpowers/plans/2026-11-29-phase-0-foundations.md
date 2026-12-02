@@ -35,7 +35,7 @@ Anything else that differs from the Task 1 baseline is a bug in this work.
 4. Hypothetical standings ignore predictions for games that are already complete (today: counted twice), and `totalPicks` there counts every predicted game.
 5. `/predictions` stops looping. Its effect depends on the mutation object, which changes on every call, so one click re-fires it indefinitely. The list also stops flashing a skeleton on each click.
 6. Hypothetical standings without a predicted total use the real championship total once that game is complete (today: no tiebreak points, so the projection falls below the leaderboard). A `null` total counts as missing.
-7. `POST /api/standings` answers 200 where the old code crashed with 500: no predictions, game ids that are not UUIDs, or no counted picks.
+7. `POST /api/standings` answers 200 where the old code crashed with 500: no predictions, game ids that are not UUIDs, or no counted picks. `GET /api/standings/all` returns `[]` instead of crashing when a finished championship has no counted rows; `numGames` is read with `Number()` (only positive numbers limit).
 
 ## Review Focus
 
