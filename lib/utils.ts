@@ -2,7 +2,6 @@ import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
 import { type Standing } from "@/lib/types"
-import { type PickWithGameTeamUser } from "@/db/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -46,37 +45,4 @@ export function getApiUrl(): string {
     baseUrl = `https://${baseUrl}`;
   }
   return baseUrl ? `${baseUrl}/api` : 'http://localhost:3000/api';
-}
-
-export const getGamePointValue = (gameName: string | null): number => {
-  if (!gameName) return 1;
-  
-  if (gameName.includes('National Championship')) {
-    return 4;
-  } else if (gameName.includes('Semifinal')) {
-    return 3;
-  } else if (gameName.includes('Quarterfinal')) {
-    return 2;
-  }
-  return 1;
-}; 
-
-export const getMaxPoints = ({ currentPoints, picks, eliminatedTeamIds }: { currentPoints: number, picks: PickWithGameTeamUser[], eliminatedTeamIds: string[] }): number => {
-  if (!picks || !eliminatedTeamIds) return currentPoints;
-  let maxPoints = currentPoints;
-  // Add 4 points for the National Championship score tiebreaker if it hasn't been played yet
-  if (eliminatedTeamIds.length < 11) {
-    maxPoints += 4;
-  }
-  for (const pick of picks) {
-    if (!pick.game) {
-      continue;
-    }
-    const gameName = pick.game.name;
-    const gamePointValue = getGamePointValue(gameName);
-    if (!eliminatedTeamIds.includes(pick.winningTeam.id)) {
-      maxPoints += gamePointValue;
-    }
-  }
-  return maxPoints;
 }

@@ -6,21 +6,12 @@ import games from "@/db/schema/games";
 import picks from "@/db/schema/picks";
 import users from "@/db/schema/users";
 import teams from "@/db/schema/teams";
-import { calculatePredictionPoints } from "@/db/utils/get-prediction-points";
+import { loadSeasonScoringData } from "@/db/utils/load-season";
+import { getChampionshipTotal, getTiebreakResults } from "@/lib/scoring";
 import { getBowlYear } from "@/lib/utils";
 import { type StandingChartColumn } from "@/lib/types";
 
 export const dynamic = 'force-dynamic';
-
-type GameResult = {
-  gameId: number;
-  gameName: string;
-  isChampionship: boolean;
-  gameDate: Date;
-  userId: string;
-  name: string;
-  cumulativePoints: number;
-};
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -75,7 +66,7 @@ export async function GET(request: Request) {
     let currentGame: string | null = null;
     let currentStanding: StandingChartColumn | null = null;
 
-    results.forEach((row: GameResult) => {
+    results.forEach((row) => {
       if (currentGame !== row.gameName) {
         if (currentStanding) {
           gameStandings.push(currentStanding);
@@ -97,17 +88,21 @@ export async function GET(request: Request) {
     }
     
     // Then handle prediction points
-    const predictionPoints = await calculatePredictionPoints(season);
-    if (Object.keys(predictionPoints).length > 0) {
-      const championshipGame = gameStandings[gameStandings.length - 1];
+    const data = await loadSeasonScoringData(season);
+    const championshipTotal = getChampionshipTotal(data.games);
+    const lastStanding = gameStandings.at(-1);
+    if (championshipTotal !== null && lastStanding) {
+      const tiebreak = getTiebreakResults(data.scorePredictions, championshipTotal);
       const scoreStanding: StandingChartColumn = {
         game: 'Tie Breaker',
       };
-      for (const userId in predictionPoints) {
-        const totalPoints = Number(championshipGame[userId]) + predictionPoints[userId];
-        scoreStanding[userId] = totalPoints;
+      for (const userId in tiebreak) {
+        if (!(userId in lastStanding)) continue;
+        scoreStanding[userId] = Number(lastStanding[userId]) + tiebreak[userId].points;
       }
-      gameStandings.push(scoreStanding);
+      if (Object.keys(tiebreak).length > 0) {
+        gameStandings.push(scoreStanding);
+      }
     }
 
     return Response.json(gameStandings);

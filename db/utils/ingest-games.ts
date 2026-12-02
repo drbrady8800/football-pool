@@ -5,7 +5,8 @@ import games from '@/db/schema/games';
 import picks from '@/db/schema/picks';
 import teams from '@/db/schema/teams';
 import { teamsByYear } from '@/db/consts'
-import { parseDate, getGamePointValue } from '@/lib/utils';
+import { getGamePointValue } from '@/lib/scoring';
+import { parseDate } from '@/lib/utils';
 import { Game } from '@/db/types';
 import { fetchPostseasonGames } from '@/lib/server/cfbd';
 

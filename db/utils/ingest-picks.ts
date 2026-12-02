@@ -131,7 +131,7 @@ export async function ingestPicks({ year, csvContent }: { year: number, csvConte
   }
 
   // Pre-fetch all teams for efficient lookups
-  const allTeams = await db.select().from(teams).where();
+  const allTeams = await db.select().from(teams);
   const teamMap = new Map<string, string>(allTeams.map((team: Team) => [team.name.toLowerCase(), team.id]));
 
   // Fetch CFP games ordered by start time
