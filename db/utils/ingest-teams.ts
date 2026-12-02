@@ -1,10 +1,9 @@
 import { count, eq } from 'drizzle-orm';
-import fetch from 'node-fetch';
 
 import db from '@/db/db';
 import teams from '@/db/schema/teams';
 
-import { fetchTeams } from '@/lib/api/external';
+import { fetchTeams } from '@/lib/server/cfbd';
 
 interface VenueLocation {
   venue_id: number;
@@ -23,7 +22,7 @@ interface VenueLocation {
   dome: boolean;
 }
 
-// Import the type from external module
+// One team as returned by the CFBD client
 type TeamApiResponse = Awaited<ReturnType<typeof fetchTeams>>[number];
 
 // Function to transform API data to match our schema

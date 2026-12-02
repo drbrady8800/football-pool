@@ -15,11 +15,12 @@ import { type PickWithGameTeamUser } from '@/db/types';
 export default function GameIdPage({
   params,
 }: {
-  params: { gameId: string };
+  params: Promise<{ gameId: string }>;
 }) {
+  const { gameId } = React.use(params)
   const { year } = useYear()
-  const { data: game, isLoading: gameLoading } = useGameById(params.gameId, year)
-  const { data: picks = [], isLoading: picksLoading } = usePicks({ gameId: params.gameId, year })
+  const { data: game, isLoading: gameLoading } = useGameById(gameId, year)
+  const { data: picks = [], isLoading: picksLoading } = usePicks({ gameId, year })
   
   const loading = gameLoading || picksLoading;
 
@@ -208,7 +209,7 @@ export default function GameIdPage({
                     >
                       <span className="flex items-center justify-between">
                         <span className="truncate">{pick.user.name}</span>
-                        <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 transition-all group-hover:opacity-100 group-hover:translate-x-0 flex-shrink-0" />
+                        <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 transition-all group-hover:opacity-100 group-hover:translate-x-0 shrink-0" />
                       </span>
                     </Link>
                   ))}

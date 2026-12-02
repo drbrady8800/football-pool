@@ -2,7 +2,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { capitalize } from 'lodash';
 
 import {
   Breadcrumb,
@@ -16,6 +15,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useYear } from '@/lib/contexts/year-context';
 import { useGameById } from '@/lib/api/hooks/use-games';
 import { useUserById } from '@/lib/api/hooks/use-users';
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
 function GameBreadcrumb({ gameId }: { gameId: string }) {
   const { year } = useYear();

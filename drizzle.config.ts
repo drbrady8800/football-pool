@@ -2,7 +2,7 @@ import { defineConfig } from 'drizzle-kit';
 import * as dotenv from 'dotenv';
 
 // Load the .env.local file
-dotenv.config({ path: '.env.local' });
+dotenv.config({ path: '.env.local', quiet: true });
 
 export default defineConfig({
   schema: './db/schema/*.ts',

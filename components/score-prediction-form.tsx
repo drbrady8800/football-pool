@@ -73,13 +73,13 @@ const ScorePredictionForm = ({
   return (
     <Card className="mt-4">
       <CardHeader>
-        <CardTitle className='text-xl'>Score Tie Breaker</CardTitle>
+        <CardTitle className='text-xl leading-7'>Score Tie Breaker</CardTitle>
       </CardHeader>
       <CardContent className="pt-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex-1">
-            <Label htmlFor="homeScore" className="text-sm font-medium">
-              {game.homeTeam.name} Score
+            <Label htmlFor="homeScore" className="text-sm leading-5 font-medium">
+              {game.homeTeam?.name ?? 'TBD'} Score
             </Label>
             <Input
               id="homeScore"
@@ -93,8 +93,8 @@ const ScorePredictionForm = ({
             />
           </div>
           <div className="flex-1">
-            <Label htmlFor="awayScore" className="text-sm font-medium">
-              {game.awayTeam.name} Score
+            <Label htmlFor="awayScore" className="text-sm leading-5 font-medium">
+              {game.awayTeam?.name ?? 'TBD'} Score
             </Label>
             <Input
               id="awayScore"

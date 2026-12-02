@@ -90,7 +90,7 @@ async function authMiddleware(request: NextRequest) {
   return NextResponse.redirect(url)
 }
  
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   // Handle API routes
   if (request.nextUrl.pathname.startsWith('/api')) {
     return apiMiddleware(request)
@@ -103,6 +103,5 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/((?!_next/static|_next/image|favicon.ico).*)',
-  ],
-  runtime: 'nodejs'
+  ]
 }

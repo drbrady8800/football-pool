@@ -1,4 +1,3 @@
-import fetch from 'node-fetch';
 import { eq, and, or, sql } from 'drizzle-orm';
 
 import db from '@/db/db';
@@ -6,11 +5,12 @@ import games from '@/db/schema/games';
 import picks from '@/db/schema/picks';
 import teams from '@/db/schema/teams';
 import { teamsByYear } from '@/db/consts'
-import { parseDate, getGamePointValue } from '@/lib/utils';
+import { getGamePointValue } from '@/lib/scoring';
+import { parseDate } from '@/lib/utils';
 import { Game } from '@/db/types';
-import { fetchPostseasonGames } from '@/lib/api/external';
+import { fetchPostseasonGames } from '@/lib/server/cfbd';
 
-// Import the type from external module
+// One game as returned by the CFBD client
 type GameApiResponse = Awaited<ReturnType<typeof fetchPostseasonGames>>[number];
 
 interface GameApiTransformed {

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football Pool v2.0 Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1410;--panel:#152019;--panel2:#1c2a21;--line:#2a3b30;--text:#e8efe9;--mute:#9db0a3;--accent:#f5b83d;--green:#4ade80;--red:#f87171;--blue:#7cc4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+header{padding:28px 20px 18px;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.04) 79px 80px),linear-gradient(180deg,#183324,#0d1410);border-bottom:1px solid var(--line)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1{font:700 34px/1.1 Oswald,sans-serif;letter-spacing:.5px;margin:0 0 6px;text-transform:uppercase}
+h1 span{color:var(--accent)}
+.sub{color:var(--mute);margin:0}
+nav.tabs{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+nav.tabs button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 13px Inter;cursor:pointer}
+nav.tabs button.on{background:var(--accent);color:#1a1200;border-color:var(--accent)}
+nav.tabs .badge{background:var(--red);color:#fff;border-radius:999px;padding:0 7px;margin-left:6px;font-size:11px}
+main{padding:22px 0 60px}
+.view{display:none}.view.on{display:block}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:22px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px}
+.rule b{display:block;font:600 12px Oswald;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters input{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:6px 10px;font:600 12px Inter;cursor:pointer}
+.chip.on{color:var(--text);border-color:var(--accent)}
+.phase{margin:22px 0 8px;display:flex;align-items:baseline;gap:10px}
+.phase h2{font:700 20px Oswald;text-transform:uppercase;letter-spacing:.5px;margin:0}
+.phase .n{color:var(--accent);font:700 20px Oswald}
+.phase small{color:var(--mute)}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+.item summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.item summary::-webkit-details-marker{display:none}
+.item summary .id{font:600 13px Oswald;color:var(--mute);width:30px;flex:none}
+.item summary .t{flex:1;font-weight:600}
+.item summary .orig{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.eff{font:700 11px Inter;border-radius:5px;padding:3px 7px;flex:none}
+.eff.S{background:#14361f;color:var(--green)}.eff.M{background:#3a2f10;color:var(--accent)}.eff.L{background:#3d1717;color:var(--red)}.eff.D{background:#1a2b3d;color:var(--blue)}
+.dec{font:600 11px Inter;color:#1a1200;background:var(--accent);border-radius:5px;padding:3px 7px;flex:none}
+.done{accent-color:var(--green);width:17px;height:17px;flex:none}
+.item.isdone .t{text-decoration:line-through;color:var(--mute)}
+.body{padding:0 14px 14px 54px;font-size:14px;border-top:1px solid var(--line)}
+.body dl{display:grid;grid-template-columns:80px 1fr;gap:6px 12px;margin:12px 0 0}
+.body dt{color:var(--mute);font:600 11px Oswald;letter-spacing:1px;text-transform:uppercase;padding-top:2px}
+.body dd{margin:0}
+code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:12.5px;color:#cfe3d4}
+.warn{color:var(--red);font-weight:600}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.q.answered{border-color:#2f6b45}
+.q h3{margin:0 0 4px;font-size:16px}
+.q .ctx{color:var(--mute);font-size:13.5px;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.opt:hover{border-color:#456a52}
+.opt input{margin-top:3px;accent-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:#2a2614}
+.opt .rec{color:var(--accent);font-size:12px;font-weight:600;margin-left:6px}
+.opt small{display:block;color:var(--mute)}
+textarea{width:100%;margin-top:10px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit;min-height:44px;resize:vertical}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
+.btn{background:var(--accent);color:#1a1200;border:0;border-radius:8px;padding:10px 16px;font:700 14px Inter;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.status{color:var(--mute);font-size:13px}
+pre#out{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;display:none}
+.progress{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:14px;max-width:360px}
+.progress i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.ptext{color:var(--mute);font-size:12.5px;margin-top:4px}
+.findings li{margin:6px 0}
+@media(max-width:600px){h1{font-size:26px}.body{padding-left:14px}.body dl{grid-template-columns:1fr}.body dt{padding-top:6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Football Pool <span>v2.0</span> Plan</h1>
+  <p class="sub">28 to-dos → 27 work items in 8 phases. Generated 2026-11-29 from read-only code exploration. Source of truth: <code>docs/v2-plan.md</code></p>
+  <div class="progress"><i id="pbar"></i></div><div class="ptext" id="ptext"></div>
+  <nav class="tabs">
+    <button data-v="decisions" class="on">Decisions <span class="badge" id="qbadge"></span></button>
+    <button data-v="plan">Plan</button>
+    <button data-v="findings">Key findings</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="view on" id="v-decisions">
+    <p class="status">Answers save in this browser. When you're done, press <b>Copy decisions</b> and paste into the next Claude session (or into <code>docs/v2-plan.md</code>).</p>
+    <div id="qs"></div>
+    <div class="bar"><button class="btn" id="copy">Copy decisions</button><button class="btn ghost" id="show">Show markdown</button><span class="status" id="cstatus"></span></div>
+    <pre id="out"></pre>
+  </section>
+
+  <section class="view" id="v-plan">
+    <div class="rules">
+      <div class="rule"><b>Approach</b>Build it as a v2.0. Clean up freely, test lightly, check in the browser with playwright-cli.</div>
+      <div class="rule"><b>Feel</b>Seamless, easy to understand, exciting. Design for mobile first.</div>
+      <div class="rule"><b>Decided</b>Everyone signs in. Players pick on the site, and the CSV upload stays as an admin backup.</div>
+      <div class="rule"><b>Out of scope</b>Comparing picks to Vegas odds (leave room for it).</div>
+    </div>
+    <div class="filters">
+      <input id="search" placeholder="Filter items…">
+      <span class="chip on" data-e="all">All</span><span class="chip" data-e="S">S</span><span class="chip" data-e="M">M</span><span class="chip" data-e="L">L</span><span class="chip" data-e="dec">Needs decision</span><span class="chip" data-e="open">Not done</span>
+    </div>
+    <div id="plan"></div>
+  </section>
+
+  <section class="view" id="v-findings">
+    <div class="q"><h3>What the code exploration found</h3>
+    <ul class="findings">
+      <li><span class="warn">Nothing is protected.</span> <code>middleware.ts:59</code> returns early, so <code>/admin</code> and every write route are open. The CSV upload deletes the whole season's picks with no transaction (<code>ingest-picks.ts:247</code>).</li>
+      <li><span class="warn">Scores would count mid-game.</span> <code>ingest-games.ts:52-57</code> sets the winner from the current score before the game is final. Fix this before auto-updating on visit.</li>
+      <li>"Add losing team id to the pick" is <b>already done</b> (<code>picks.ts:16</code>). Nothing displays it yet.</li>
+      <li>Three of your to-dos are one feature: filling a player's bracket and championship pick from their earlier picks. "Auto update on visit" and "auto update on log on" are also the same item.</li>
+      <li>Future playoff games aren't added to the database until both teams are known (<code>ingest-games.ts:106</code>). The bracket, predictions and possible-points items all depend on fixing this.</li>
+      <li>Scoring logic is duplicated in 4 places, and the standings route is 341 lines. Pulling it into one <code>lib/scoring.ts</code> lets projection and comparison run instantly in the browser.</li>
+      <li>The CollegeFootballData API key is visible in the browser (<code>NEXT_PUBLIC_</code>). The README is still the Vercel template's.</li>
+    </ul></div>
+  </section>
+</main>
+
+<script>
+const PHASES=[
+ ["0","Foundations & cleanup","Do first"],["1","Sign-in for everyone","Protects every write"],["2","Database changes","Needed for bracket and analytics"],
+ ["3","Seasons & live data",""],["4","Picks screens & mobile","Mostly independent"],["5","Bracket",""],["6","Picking on the site",""],["7","Predictions & analytics",""]];
+// [id, phase, title, original list item(s), effort, where, today/gap, strategy, decisionKey?]
+const ITEMS=[
+["0.1","0","Use TanStack Query everywhere + one shared fetch helper","Use tanstack instead of fetch","M","leaderboard/[userId]/page.tsx:47,59-70 · admin/page.tsx:27-48 · predictions/page.tsx:27-60 · lib/api/*.ts","TanStack is installed, but raw fetch/useEffect remains. Every lib/api file repeats the same fetch code, and admin actions don't refresh the data afterwards.","One apiFetch helper, query keys per season, useMutation + invalidate for admin actions, useMemo instead of derived-state effects."],
+["0.2","0","Security quick wins","—","S","lib/api/hooks/use-external.ts · ingest-games.ts:182-185","The CFBD key is NEXT_PUBLIC_, and Duke debug console.logs were left in.","Delete the unused hook, make the key server-only, remove the logs."],
+["0.3","0","Dead code & typos","—","S","middleware.ts · actions.ts · search.tsx · user.tsx · VercelLogo","Template leftovers, a deploy script pointing at a missing file, the CarderHeaderWithLink and miniture typos, and the 'This demo uses GitHub' login copy.","Delete or rename them."],
+["0.4","0","Put scoring in one module; split game-card","—","M","standings/route.ts:20-53 ≡ get-prediction-points.ts · teams.ts:64-76 · game-card.tsx (400 lines)","Tiebreak, championship lookup, eliminated teams and the points total are each written twice. PlayerGameCard changes its game prop directly (:305-311).","Pure functions in lib/scoring.ts that run on the server and in the browser. Thin route handlers. Split game-card into Base/Player/Pickable."],
+["0.5","0","README","README","S","README.md","Still the Next.js admin template's README.","Explain the pool and its scoring rules, local setup, how to roll over to a new season, and the admin workflow."],
+["1","1","Sign-in for everyone","Auth","L","middleware.ts:59-60,78-79,95-97 · lib/auth.ts · db/schema/users.ts","Auth is off. /api skips it, and an isPublicPath bug makes / public. Login is GitHub only, and nothing links a sign-in to a pool user.","Replace NextAuth with Clerk (free tier). clerkMiddleware fixes both middleware bugs. Clerk's SignIn and UserButton components replace /login. Match a Clerk user to a pool user by email on first sign-in and store clerkUserId. Admin comes from users.isAdmin. requireUser/requireAdmin on every write route. Guard /admin.","auth"],
+["2.1","2","Store the playoff bracket in the database, with placeholder games","enables bracket, predictions, possible points","L","ingest-games.ts:29-40,106-109,164 · ingest-picks.ts:138-147 · consts.ts:141","Games without known teams are skipped. A playoff game's number is worked out by sorting on date, which breaks easily. The championship game is found by matching its name.","Add a cfpSlot/round column. Create placeholder rows for every slot and fill in the teams as rounds finish. Later, move the per-year bracket out of consts.ts."],
+["2.2","2","Point value on games","Add point value to games","M","lib/utils.ts:51-82 · ingest-games.ts:141-152 · standings/route.ts:305","Points come from the game's name (4/3/2/1).","Add a games.pointValue column, backfill it, use it in all 3 places that score, and show it as a badge on each game."],
+["2.3","2","No duplicate picks","Don't duplicate picks in ingestion","M","ingest-picks.ts:189-194,247-266","There's no unique (user, game) rule. Import deletes the season and re-inserts with no transaction. The game lookup ignores season.","Unique index (remove existing dupes first), filter by season, dedupe by name, wrap in a transaction, update existing rows instead of wiping, and show an import report."],
+["2.4","2","Players per season (my addition)","—","S","api/users","Every player shows up in every year.","Work out each season's players from their picks, or add a season_participants table."],
+["3.1","3","Select year","Select year - games only shown per year","S","year-context.tsx · year-selector.tsx · standings/route.ts:217","Mostly works through ?year=. Gaps: players aren't per season, the POST route doesn't parseInt the year, and a new season needs code edits.","Fix those gaps and make the year picker prominent."],
+["3.2","3","Auto-update scores on visit","Auto game update when someone logs on · Auto update on visit","M","ingest-games.ts:52-57,154-216 · api/games/route.ts:80-110","Scores only update when the admin presses a button. ⚠ The winner gets set before the game is final.","Fix the winner bug first. Then syncIfStale(season) with a last-synced time and a lock so only one sync runs at once. Optionally a Vercel cron."],
+["3.3","3","Live scoreboard","Add live scoreboard","M","lib/api/external.ts · games schema","Games are only marked complete or not, and the API call used has no clock.","Use CFBD's /scoreboard. Add status, period and clock. Refresh every 30-60s while games are live. A sticky live strip shows who picked what and how the leaderboard would move."],
+["4.1","4","Mobile menu closes when you pick a page","Mobile menu closes on selection · Auto close mobile menu on select","S","components/navigation.tsx:105-129","The menu's open state isn't controlled, and the links aren't wrapped in SheetClose.","Wrap each link in SheetClose asChild and add active-page styling."],
+["4.2","4","Mobile view","Mobile view","M","game-card.tsx:192-243,382 · trends/page.tsx:39 · points-trend.tsx · layout.tsx:20-27","Game cards are cramped, the skeleton is wider than a phone, the chart has no mobile height, padding is doubled, and select boxes have fixed widths.","Check every page at 375px with playwright-cli. Consider a bottom tab bar."],
+["4.3","4","Picks in two columns","Picks should be double column always","S","leaderboard/[userId]/page.tsx:144 · games-list.tsx:24,71","Two columns only show on extra-wide screens.","A compact card variant that fits two-wide.","cols"],
+["4.4","4","Teams still alive go on top","Teams that are alive should go on top of picks","S","leaderboard/[userId]/page.tsx:51-55","Picks are sorted by date only, even though the page already knows which teams are eliminated.","Sort pending and alive first, then pending but dead, then finished.","alive"],
+["4.5","4","X out picks that can no longer happen","Picks should x out if not possible","S","game-card.tsx:300-303","Only checks whether the picked winner is out, and only for the playoff.","Use the bracket to mark a pick dead if either team in that matchup can no longer get there."],
+["4.6","4","Page through games at the top","Page through games on top","M","page.tsx:41-42,81 · games/page.tsx","No paging. Today's games are at the bottom of the home page.","A swipeable strip of games across the top, grouped by day and scrolled to games happening now. Merge it with the live scoreboard (3.3)."],
+["5.1","5","Losing team on pick","Add losing team id to the pick","D","db/schema/picks.ts:16 · ingest-picks.ts:33-102,202","Already done. Import fills it in.","Just display it, through the bracket view."],
+["5.2","5","Bracket view","Add bracket view","L","none exists","There's no bracket page.","A /bracket page showing the real results, with an overlay of a player's picks. On mobile, swipe round by round."],
+["5.3","5","Fill in the bracket and championship from earlier picks","Fill in picks for all teams in championship · Add championship based on previous picks · Fill out bracket based on previous picks","M","game-card.tsx:305-311","A championship pick is derived on the fly by changing the game's props.","A pure resolveUserBracket() function, used by the bracket page, game cards and the pick form."],
+["6","6","Picking on the site","Pick in the website","L","api/picks/route.ts:67-111 · game-card.tsx:257","Picks can only come in through the CSV upload. PickableGameCard can be reused.","An authenticated PUT /api/picks/me that updates in place. Lock picks server-side. Fill later rounds in automatically. Tiebreaker score field, autosave, progress count and a countdown.","lock"],
+["7.1","7","Predictions page with future playoff games (stays hidden)","Prediction page should allow future cfp games","M","predictions/page.tsx:118 · game-card.tsx:14-21 · navigation.tsx:50-54","Undecided teams show as 'N/A', and picking one gives a bad prediction.","Fill undecided slots from the predicted winners of earlier games. The nav link stays hidden."],
+["7.2","7","Total possible points includes future playoff games","Total possible points should also account for future cfp games","S","lib/utils.ts:64-82 · standings/route.ts:110-126,179","Future games count as 0. It doesn't check whether a team can still reach a game, gives everyone +4 tiebreak points, and assumes 11 playoff games.","Current points plus the value of every pending pick that can still happen, in lib/scoring.ts."],
+["7.3","7","Score on predictions","Add Score to prediction","S","db/schema/scorePredictions.ts · standings/route.ts:20-53","Score predictions are stored but never shown.","Show each player's tiebreaker and collect it in the pick form.","score"],
+["7.4","7","Choose start and end of the points trend","Choose the places to start and end for points trend","S","points-trend.tsx:131-166 · standings/all/route.ts:43-71","No range control, and the data rows have no dates.","Add gameId and date to the rows. Range picker plus presets (All / Playoff / Last 7 days)."],
+["7.5","7","Point projection","Point projection","M","standings/route.ts:213-341 · predictions/page.tsx:68,141","Mostly exists, but goes to the server on every click and can fire twice.","Calculate in the browser with lib/scoring.ts. Show arrows for rank changes and clinched/eliminated badges."],
+["7.6","7","Comparison","Comparison","L","multi-select.tsx · api/picks/route.ts","Doesn't exist yet. Others' picks stay hidden until picks lock, enforced by the server.","/compare: one row per game and one column per player, with differences highlighted. Per opponent: current gap, how much can still swing, whether you can still pass them, and the games you need. Send that scenario to projection in one click."],
+["7.7","7","Picks analysis","Picks analysis","M","games/[gameId]/page.tsx:60-75","Picks are only grouped per game, on that game's page.","A GROUP BY summary endpoint. A % split bar on every game, plus the most contrarian picks, consensus locks and biggest upsets. Room left for odds later."]
+];
+const QS=[
+ {k:"auth",t:"How do players sign in?",c:"Login is GitHub only right now, and most pool players probably don't have GitHub. This also decides how a player's sign-in links to their pool name (pool names come from the CSV).",o:[
+  ["Google sign-in, matched by email","Players sign in with Google, and the admin enters each player's email once.",1],
+  ["Email magic link","No passwords and no third-party account needed.",0],
+  ["Google + email link","Covers everyone, at the cost of slightly more setup.",0],
+  ["Keep GitHub only","",0],
+  ["Clerk (free tier)","Email and password, with optional Google or Apple. No magic links.",0]]},
+ {k:"lock",t:"When do picks lock?",c:"This decides how picking on the site works and when players can see each other's picks.",o:[
+  ["Every pick locks before the first bowl","Classic pool rules: simple and fair.",1],
+  ["Each game locks at its kickoff","More flexible, but harder to follow.",0],
+  ["Bowls lock at the first bowl, playoff rounds lock at kickoff","",0]]},
+ {k:"hide",t:"Can players see others' picks before they lock?",c:"",o:[["Hidden until lock","Stops people copying.",1],["Always visible","",0]]},
+ {k:"cols",t:"'Picks should be double column always': does that include phones?",c:"Two columns on a phone needs a compact card: logo, abbreviation and score only.",o:[
+  ["Yes, two columns on phones too","Compact cards.",1],["Two columns from tablet up","Phones stay one column.",0]]},
+ {k:"alive",t:"How should 'alive on top' sort the regular bowl picks?",c:"Only playoff teams can be 'alive' for more than one game. A regular bowl is a single game.",o:[
+  ["Upcoming bowls with the playoff teams still alive, finished games last","",1],["Playoff picks first, then bowls by date","",0]]},
+ {k:"score",t:"'Add score to prediction' means…",c:"My guess is that it refers to the championship total-score tiebreaker.",o:[
+  ["Show and enter the championship total-score tiebreaker","",1],["Something else (describe in notes)","",0]]},
+ {k:"seasonCfg",t:"How should a new season's bracket and teams be entered?",c:"Today each new season needs code changes in db/consts.ts.",o:[
+  ["Admin screen to set the bracket each year","More work now, no code edits ever again.",0],["A typed config file per season","Quick, and still a small code edit each year.",1],["Keep it as is for now","",0]]}
+];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("fp2:"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("fp2:"+k,JSON.stringify(v))}catch(e){}}};
+const DECIDED={auth:4,lock:0,hide:0,cols:0,alive:0,score:0,seasonCfg:1};
+let ans=Object.assign({},DECIDED,store.get("ans",{})),notes=store.get("notes",{}),done=store.get("done",{});
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fmtWhere=w=>w.split(" · ").map(x=>"<code>"+esc(x)+"</code>").join(" ");
+function renderQs(){
+ document.getElementById("qs").innerHTML=QS.map((q,i)=>`<div class="q ${ans[q.k]!=null?"answered":""}" id="q-${q.k}"><h3>${i+1}. ${esc(q.t)}</h3>${q.c?`<p class="ctx">${esc(q.c)}</p>`:""}<div class="opts">${q.o.map((o,j)=>`<label class="opt ${ans[q.k]===j?"sel":""}"><input type="radio" name="${q.k}" value="${j}" ${ans[q.k]===j?"checked":""}><span>${esc(o[0])}${o[2]?'<span class="rec">Suggested</span>':""}${o[1]?`<small>${esc(o[1])}</small>`:""}</span></label>`).join("")}</div><textarea data-k="${q.k}" placeholder="Notes (optional)">${esc(notes[q.k]||"")}</textarea></div>`).join("");
+ document.querySelectorAll("#qs input[type=radio]").forEach(r=>r.onchange=()=>{ans[r.name]=+r.value;store.set("ans",ans);renderQs();updateMeta()});
+ document.querySelectorAll("#qs textarea").forEach(t=>t.oninput=()=>{notes[t.dataset.k]=t.value;store.set("notes",notes)});
+}
+let fE="all",fQ="";
+function renderPlan(){
+ const decK=new Set(QS.map(q=>q.k));
+ let html="";
+ PHASES.forEach(([p,name,hint])=>{
+  const its=ITEMS.filter(it=>it[1]===p).filter(it=>{
+   if(fE==="dec"&&!(it[8]&&decK.has(it[8])))return false;
+   if(fE==="open"&&done[it[0]])return false;
+   if(["S","M","L"].includes(fE)&&it[4]!==fE)return false;
+   if(fQ&&!it.join(" ").toLowerCase().includes(fQ))return false;return true});
+  if(!its.length)return;
+  html+=`<div class="phase"><span class="n">${p}</span><h2>${name}</h2><small>${hint}</small></div>`;
+  its.forEach(it=>{const[id,,t,orig,e,where,today,strat,dk]=it;
+   html+=`<details class="item ${done[id]?"isdone":""}"><summary><input type="checkbox" class="done" data-id="${id}" ${done[id]?"checked":""} title="Mark done"><span class="id">${id}</span><span class="t">${esc(t)}${orig!=="—"?`<span class="orig">“${esc(orig)}”</span>`:""}</span>${dk?`<span class="dec">${ans[dk]!=null?"✓ decided":"decision"}</span>`:""}<span class="eff ${e}">${e==="D"?"DONE":e}</span></summary><div class="body"><dl><dt>Where</dt><dd>${fmtWhere(where)}</dd><dt>Today</dt><dd>${esc(today)}</dd><dt>Plan</dt><dd>${esc(strat)}</dd>${dk?`<dt>Decision</dt><dd><a href="#" data-go="${dk}" style="color:var(--accent)">${ans[dk]!=null?esc(QS.find(q=>q.k===dk).o[ans[dk]][0]):"Needs your answer →"}</a></dd>`:""}</dl></div></details>`})
+ });
+ const el=document.getElementById("plan");el.innerHTML=html||'<p class="status">No items match.</p>';
+ el.querySelectorAll(".done").forEach(c=>{c.onclick=ev=>ev.stopPropagation();c.onchange=()=>{done[c.dataset.id]=c.checked;store.set("done",done);renderPlan();updateMeta()}});
+ el.querySelectorAll("[data-go]").forEach(a=>a.onclick=ev=>{ev.preventDefault();show("decisions");document.getElementById("q-"+a.dataset.go).scrollIntoView({behavior:"smooth"})});
+}
+function updateMeta(){
+ const left=QS.filter(q=>ans[q.k]==null).length;const b=document.getElementById("qbadge");b.textContent=left;b.style.display=left?"":"none";
+ const work=ITEMS.filter(i=>i[4]!=="D"),d=work.filter(i=>done[i[0]]).length;
+ document.getElementById("pbar").style.width=(d/work.length*100)+"%";
+ document.getElementById("ptext").textContent=`${d}/${work.length} items done · ${QS.length-left}/${QS.length} decisions made`;
+}
+function md(){
+ let s="## Owner decisions (from v2 plan page)\n";
+ QS.forEach(q=>{const a=ans[q.k];s+=`- **${q.t}** ${a!=null?q.o[a][0]:"_(undecided)_"}${notes[q.k]?` — Note: ${notes[q.k].trim()}`:""}\n`});
+ const d=ITEMS.filter(i=>done[i[0]]).map(i=>i[0]);if(d.length)s+=`\nItems marked done: ${d.join(", ")}\n`;
+ return s;
+}
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{show(b.dataset.v);if(b.dataset.v==="plan")renderPlan()});
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{fE=c.dataset.e;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c));renderPlan()});
+document.getElementById("search").oninput=e=>{fQ=e.target.value.toLowerCase();renderPlan()};
+document.getElementById("copy").onclick=async()=>{const st=document.getElementById("cstatus");try{await navigator.clipboard.writeText(md());st.textContent="Copied ✓"}catch(e){document.getElementById("out").style.display="block";document.getElementById("out").textContent=md();st.textContent="Copy blocked. Select the text below."}};
+document.getElementById("show").onclick=()=>{const o=document.getElementById("out");o.style.display=o.style.display==="block"?"none":"block";o.textContent=md()};
+renderQs();renderPlan();updateMeta();
+const h=location.hash.slice(1);if(["plan","decisions","findings"].includes(h))show(h);
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["plan","decisions","findings"].includes(h))show(h)});
+</script>
+</body>
+</html>

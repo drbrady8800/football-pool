@@ -93,7 +93,7 @@ export default function MultiSelectClient({
             >
               {option.label}
               <button
-                className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="ml-1 ring-offset-background rounded-full outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     handleUnselect(option.value)
@@ -123,7 +123,7 @@ export default function MultiSelectClient({
               <CommandPrimitive.Input
                 ref={inputRef}
                 placeholder={placeholder}
-                className="flex h-8 max-w-48 rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-8 max-w-48 rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onFocus={() => setOpen(true)}
               />
             </div>
@@ -132,7 +132,7 @@ export default function MultiSelectClient({
       </div>
       {open && (
         <div className="relative mt-2">
-          <div className="absolute w-full z-10 top-0 rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in">
+          <div className="absolute w-full z-10 top-0 rounded-md border bg-popover text-popover-foreground shadow-md outline-hidden animate-in">
             <div className="flex items-center gap-2 p-2 border-b">
               <Button
                 variant="ghost"

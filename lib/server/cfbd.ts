@@ -1,5 +1,21 @@
-const COLLEGE_FOOTBALL_API_URL = process.env.NEXT_PUBLIC_COLLEGE_FOOTBALL_API_URL || 'https://api.collegefootballdata.com';
-const API_KEY = process.env.NEXT_PUBLIC_COLLEGE_FOOTBALL_DATA_API_KEY || '';
+import "server-only";
+
+async function cfbdGet<T>(path: string): Promise<T> {
+  const key = process.env.CFBD_API_KEY;
+  if (!key) throw new Error("CFBD_API_KEY is not set");
+  const baseUrl = process.env.CFBD_API_URL || "https://api.collegefootballdata.com";
+  const response = await fetch(`${baseUrl}${path}`, {
+    headers: {
+      accept: "application/json",
+      Authorization: `Bearer ${key}`
+    }
+  });
+  if (!response.ok) {
+    const status = [response.status, response.statusText].filter(Boolean).join(" ");
+    throw new Error(`CFBD request failed (${path.split("?")[0]}): ${status}`);
+  }
+  return response.json() as Promise<T>;
+}
 
 export interface GameApiResponse {
   id: number;
@@ -71,39 +87,12 @@ export interface TeamApiResponse {
  * Fetch postseason games from the external College Football Data API
  */
 export async function fetchPostseasonGames(year: number): Promise<GameApiResponse[]> {
-  const url = `${COLLEGE_FOOTBALL_API_URL}/games?year=${year}&seasonType=postseason&classification=fbs`;
-  
-  const response = await fetch(url, {
-    headers: {
-      'accept': 'application/json',
-      'Authorization': `Bearer ${API_KEY}`
-    }
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch games: ${response.statusText}`);
-  }
-
-  return response.json() as Promise<GameApiResponse[]>;
+  return cfbdGet<GameApiResponse[]>(`/games?year=${year}&seasonType=postseason&classification=fbs`);
 }
 
 /**
  * Fetch teams from the external College Football Data API
  */
 export async function fetchTeams(year: number): Promise<TeamApiResponse[]> {
-  const url = `${COLLEGE_FOOTBALL_API_URL}/teams/fbs?year=${year}`;
-  
-  const response = await fetch(url, {
-    headers: {
-      'accept': 'application/json',
-      'Authorization': `Bearer ${API_KEY}`
-    }
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch teams: ${response.statusText}`);
-  }
-
-  return response.json() as Promise<TeamApiResponse[]>;
+  return cfbdGet<TeamApiResponse[]>(`/teams/fbs?year=${year}`);
 }
-

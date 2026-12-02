@@ -1,25 +1,24 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
-import { type PickWithGameTeamUser } from '@/db/types';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlayerGameCard, GameCardSkeleton } from '@/components/game-card';
 
-import { getEliminatedCFPTeams } from '@/lib/api/teams';
 import { useYear } from '@/lib/contexts/year-context';
 import { usePicks } from '@/lib/api/hooks/use-picks';
+import { useEliminatedTeams } from '@/lib/api/hooks/use-games';
 import { useStandings } from '@/lib/api/hooks/use-standings';
 import { isLastPlace, isFirstPlace } from '@/lib/utils'; 
 
 function LoadingState() {
   return (
     <Card>
-      <CardHeader className="flex md:flex-row flex-col gap-4 md:items-center justify-between">
+      <CardHeader className="flex md:flex-row flex-col gap-4 space-y-0 md:items-center justify-between">
         <Skeleton className="h-8 w-48" /> {/* Name */}
-        <div className='flex md:flex-row flex-col gap-4'>
+        <div className='mt-1.5 flex md:flex-row flex-col gap-4'>
           <Skeleton className="h-6 w-20" /> {/* Points Badge */}
           <Skeleton className="h-6 w-24" /> {/* Max Points Badge */}
         </div>
@@ -38,14 +37,15 @@ function LoadingState() {
 export default function PersonPage({
   params,
 }: {
-  params: { userId: string };
+  params: Promise<{ userId: string }>;
 }) {
-  const userId = params.userId;
+  const { userId } = React.use(params);
   const { year } = useYear();
-  const { data: picksData = [], isLoading: picksLoading } = usePicks({ userId, year });
-  const { data: standingsData = [], isLoading: standingsLoading } = useStandings(year);
-  const [eliminatedTeams, setEliminatedTeams] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const picksQuery = usePicks({ userId, year });
+  const standingsQuery = useStandings(year);
+  const { data: eliminatedTeams = [] } = useEliminatedTeams(year);
+  const { data: picksData = [], isLoading: picksLoading } = picksQuery;
+  const { data: standingsData = [], isLoading: standingsLoading } = standingsQuery;
 
   // Sort picks by game date
   const picks = React.useMemo(() => {
@@ -56,31 +56,20 @@ export default function PersonPage({
 
   const standings = standingsData;
 
-  useEffect(() => {
-    const fetchEliminatedTeams = async () => {
-      try {
-        const eliminatedTeamsData = await getEliminatedCFPTeams(year);
-        setEliminatedTeams(eliminatedTeamsData || []);
-      } catch (err) {
-        console.error('Error fetching eliminated teams:', err);
-      }
-    };
-
-    fetchEliminatedTeams();
-  }, [year]);
-
   const isLoading = picksLoading || standingsLoading;
 
   const userInfo = standings.find(standing => standing.userId === userId);
   const isInFirstPlace = userInfo ? isFirstPlace(userInfo, standings) : false;
   const isInLastPlace = userInfo ? isLastPlace(userInfo, standings) : false;
 
-  if (error) {
+  const failedQuery = picksQuery.isError ? picksQuery : standingsQuery.isError ? standingsQuery : null;
+
+  if (failedQuery) {
     return (
       <div className="w-full mx-auto px-4">
         <Card>
           <CardContent className="flex items-center justify-center py-8">
-            <p className="text-red-500">{error}</p>
+            <p className="text-red-500">{failedQuery.error.message}</p>
           </CardContent>
         </Card>
       </div>
@@ -99,7 +88,7 @@ export default function PersonPage({
     <div className="w-full mx-auto px-4 space-y-8">
       <Card>
       <CardHeader>
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           {/* Title row */}
           <div className="flex flex-row items-center justify-between">
             <div className="flex flex-row items-center gap-4">

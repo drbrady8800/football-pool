@@ -15,9 +15,9 @@ import { useYear } from "@/lib/contexts/year-context"
 import { useStandingsChart } from "@/lib/api/hooks/use-standings"
 import { useUsers } from "@/lib/api/hooks/use-users"
 
-function ChartSkeleton({ miniture }: { miniture?: boolean }) {
+function ChartSkeleton({ miniature }: { miniature?: boolean }) {
   return (
-    <div className={`relative w-full ${miniture ? 'md:h-96' : 'h-[600px]'}`}>
+    <div className={`relative w-full ${miniature ? 'md:h-96' : 'h-[600px]'}`}>
       <div className="absolute inset-0 flex items-end">
         {/* Y-axis ticks */}
         <div className="h-full pr-2 flex flex-col justify-between py-6">
@@ -76,16 +76,14 @@ function ChartSkeleton({ miniture }: { miniture?: boolean }) {
 
 
 interface PointsTrendProps {
-  miniture?: boolean;
+  miniature?: boolean;
   selectedPlayers?: string[];
 }
 
-export default function PointsTrend({ miniture, selectedPlayers }: PointsTrendProps) {
+export default function PointsTrend({ miniature, selectedPlayers }: PointsTrendProps) {
   const { year } = useYear()
   const { data: standingChartData = [] } = useStandingsChart(year)
   const { data: allUsers = [] } = useUsers()
-  const [chartConfig, setChartConfig] = React.useState<ChartConfig>()
-  const [key, setKey] = React.useState(0) // Key for forcing chart redraw
 
   // Calculate maxPoints considering selectedPlayers if defined
   const maxPoints = React.useMemo(() => 
@@ -98,35 +96,31 @@ export default function PointsTrend({ miniture, selectedPlayers }: PointsTrendPr
       : 0
   , [standingChartData, selectedPlayers]);
 
-  // Update chart config when selectedPlayers changes
-  React.useEffect(() => {
-    if (!allUsers.length) return;
+  // Colors only for the users being shown; undefined until users load
+  const chartConfig = React.useMemo<ChartConfig | undefined>(() => {
+    if (!allUsers.length) return undefined;
 
     // Filter users if selectedPlayers is defined
     const relevantUsers = selectedPlayers 
       ? allUsers.filter(user => selectedPlayers.includes(user.id))
       : allUsers;
 
-    // Update chart config with colors only for relevant users
-    const newChartConfig = relevantUsers.reduce((prev, cur, index) => ({
+    return relevantUsers.reduce((prev, cur, index) => ({
       ...prev,
       [cur.id]: {
         label: cur.name,
         color: interpolateRainbow(index / relevantUsers.length)
       }
     }), {});
-
-    setChartConfig(newChartConfig);
-    setKey(prev => prev + 1); // Force chart redraw
-  }, [selectedPlayers, allUsers]);
+  }, [allUsers, selectedPlayers]);
 
   return (
     <>
       {chartConfig && standingChartData ? (
         <ChartContainer 
-          key={key} // Force redraw when key changes
+          key={Object.keys(chartConfig).join()} // Force redraw when the shown players change
           config={chartConfig} 
-          className={miniture ? 'md:h-96 w-full' : ''}
+          className={miniature ? 'md:h-96 w-full' : ''}
         >
           <LineChart
             accessibilityLayer
@@ -166,7 +160,7 @@ export default function PointsTrend({ miniture, selectedPlayers }: PointsTrendPr
           </LineChart>
         </ChartContainer>
       ) : (
-        <ChartSkeleton miniture={miniture} />
+        <ChartSkeleton miniature={miniature} />
       )}
     </>
   )

@@ -36,7 +36,7 @@ export default function Error({
               </div>
 
               <Alert variant="destructive" className="text-left">
-                <AlertTitle className="font-mono text-sm">
+                <AlertTitle className="font-mono text-sm leading-5">
                   Error: {error.message}
                 </AlertTitle>
                 {error.digest && (

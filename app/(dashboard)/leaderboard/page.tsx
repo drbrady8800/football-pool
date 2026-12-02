@@ -30,7 +30,7 @@ export default function LeaderboardPage() {
       <CardHeader>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full">
           <div>
-            <CardTitle className="text-2xl font-bold">Leaderboard</CardTitle>
+            <CardTitle className="text-2xl leading-8 font-bold">Leaderboard</CardTitle>
           </div>
           <div className="flex gap-2 flex-col md:flex-row">
             <Select
