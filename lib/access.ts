@@ -80,3 +80,19 @@ export function decideAccess(viewer: Viewer, needs: "player" | "admin"): AccessD
   }
   return { ok: true, user: viewer.user };
 }
+
+// Where to go after choosing a player: a path on this site, never another
+// origin, and never back to the welcome or sign-in pages.
+export function safeReturnPath(from: string | null | undefined): string {
+  if (!from || !from.startsWith("/") || from.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(from)) return "/";
+  const base = "http://pool.invalid";
+  let url: URL;
+  try {
+    url = new URL(from, base);
+  } catch {
+    return "/";
+  }
+  if (url.origin !== base) return "/";
+  if (/^\/(welcome|sign-in)(\/|$)/.test(url.pathname)) return "/";
+  return `${url.pathname}${url.search}${url.hash}`;
+}

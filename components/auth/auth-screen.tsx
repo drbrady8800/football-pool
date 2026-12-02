@@ -13,10 +13,12 @@ const scoringLines: { round: string; points: ReactNode }[] = [
 
 type AuthScreenProps = {
   scoring?: boolean;
+  // Pinned to the top right of the white side (the account button on /welcome).
+  corner?: ReactNode;
   children: ReactNode;
 };
 
-export function AuthScreen({ scoring = false, children }: AuthScreenProps) {
+export function AuthScreen({ scoring = false, corner, children }: AuthScreenProps) {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#020817] lg:flex-row">
       <section className="bg-goldenrod p-6 lg:flex lg:w-5/12 lg:flex-col lg:justify-between lg:p-12">
@@ -41,7 +43,8 @@ export function AuthScreen({ scoring = false, children }: AuthScreenProps) {
           </dl>
         )}
       </section>
-      <main className="flex-1 p-6 lg:flex lg:w-7/12 lg:items-center lg:p-12 lg:pl-16">
+      <main className="relative flex-1 p-6 lg:flex lg:w-7/12 lg:items-center lg:p-12 lg:pl-16">
+        {corner && <div className="absolute top-2 right-2 lg:top-4 lg:right-4">{corner}</div>}
         <div className="w-full max-w-md">{children}</div>
       </main>
     </div>

@@ -79,3 +79,14 @@ test("access: 401 signed out, 403 without a player, admin only from the pool use
 test("admin list: the address being checked is matched in any case too", () => {
   assert.ok(a.isAdminEmail(" BOSS@x.com ", "boss@x.com"));
 });
+
+test("safeReturnPath keeps same-site paths and drops everything else", () => {
+  assert.equal(a.safeReturnPath("/leaderboard?year=2024"), "/leaderboard?year=2024");
+  assert.equal(a.safeReturnPath("/games/7#top"), "/games/7#top");
+  for (const bad of [null, undefined, "", "leaderboard", "//evil.com", "/\\evil.com", "/\tevil.com", "https://evil.com",
+    "/welcome", "/welcome?from=/x", "/sign-in/factor-one", "/%2F%2Fevil.com/../x"]) {
+    const result = a.safeReturnPath(bad);
+    assert.ok(result === "/" || (result.startsWith("/") && !result.startsWith("//")), String(bad));
+    if (bad !== "/%2F%2Fevil.com/../x") assert.equal(result, "/", String(bad));
+  }
+});

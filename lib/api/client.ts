@@ -1,10 +1,12 @@
 export class ApiError extends Error {
   status: number;
+  code?: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -18,18 +20,67 @@ export type ApiFetchOptions = {
   fixedMessage?: boolean;
 };
 
-async function readErrorMessage(response: Response, fallback: string): Promise<string> {
+// Reads an error body once: the server's message (details, then error) and code.
+export async function readError(response: Response): Promise<{ message?: string; code?: string }> {
   try {
     const data: unknown = await response.json();
     if (data && typeof data === "object") {
-      const { details, error } = data as { details?: unknown; error?: unknown };
-      if (typeof details === "string" && details) return details;
-      if (typeof error === "string" && error) return error;
+      const { details, error, code } = data as { details?: unknown; error?: unknown; code?: unknown };
+      const message = typeof details === "string" && details ? details : typeof error === "string" && error ? error : undefined;
+      return { message, code: typeof code === "string" && code ? code : undefined };
     }
   } catch {
-    // Non-JSON error body: use the fallback.
+    // Non-JSON error body: the caller uses its fallback.
   }
-  return fallback;
+  return {};
+}
+
+// The parts of the browser this module touches. Clerk's documented way to get a
+// token outside React is the global Clerk object (`Clerk.session.getToken()`);
+// it is read from window so this module never imports Clerk and runs in Node tests.
+type ClerkGlobal = {
+  loaded?: boolean;
+  session?: { getToken(options?: { skipCache?: boolean }): Promise<string | null> } | null;
+};
+type BrowserWindow = { Clerk?: ClerkGlobal; location: { href: string; assign(url: string): void } };
+
+const TOKEN_TIMEOUT_MS = 5000;
+
+function browserWindow(): BrowserWindow | undefined {
+  return (globalThis as { window?: BrowserWindow }).window;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Timed out getting a session token")), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+// A 401 means the session cookie was missing or stale (tokens live about a
+// minute; a laptop wakes with an old one). Ask Clerk for a fresh token:
+// a token → repeat once (safe: the 401 came before any handler ran);
+// no session → sign in and come back; Clerk unavailable or failing → give up.
+async function recoverSession(url: string, init: RequestInit): Promise<Response | "sign_in" | null> {
+  const clerk = browserWindow()?.Clerk;
+  if (!clerk?.loaded) return null;
+  if (!clerk.session) return "sign_in";
+  let token: string | null;
+  try {
+    token = await withTimeout(clerk.session.getToken({ skipCache: true }), TOKEN_TIMEOUT_MS);
+  } catch {
+    return null;
+  }
+  if (!token) return "sign_in";
+  const headers = new Headers(init.headers);
+  headers.set("Authorization", `Bearer ${token}`);
+  return fetch(url, { ...init, headers });
+}
+
+function goToSignIn() {
+  const win = browserWindow();
+  if (win) win.location.assign(`/sign-in?redirect_url=${encodeURIComponent(win.location.href)}`);
 }
 
 export async function apiFetch<T>(path: `/${string}`, options: ApiFetchOptions): Promise<T> {
@@ -50,10 +101,15 @@ export async function apiFetch<T>(path: `/${string}`, options: ApiFetchOptions):
     init.body = body;
   }
 
-  const response = await fetch(url, init);
+  let response = await fetch(url, init);
+  if (response.status === 401) {
+    const recovered = await recoverSession(url, init);
+    if (recovered === "sign_in") goToSignIn();
+    else if (recovered) response = recovered;
+  }
   if (!response.ok) {
-    const message = fixedMessage ? errorMessage : await readErrorMessage(response, errorMessage);
-    throw new ApiError(message, response.status);
+    const { message, code } = await readError(response);
+    throw new ApiError(fixedMessage || !message ? errorMessage : message, response.status, code);
   }
   return (await response.json()) as T;
 }
