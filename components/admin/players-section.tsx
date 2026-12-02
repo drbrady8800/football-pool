@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
+import { ApiError } from "@/lib/api/client";
 import { type AdminPlayer, useAdminUsers, useUnlinkPlayer } from "@/lib/api/hooks/use-admin-users";
 
 const lastPlayed = (player: AdminPlayer) =>
@@ -22,11 +24,21 @@ const lastPlayed = (player: AdminPlayer) =>
 export function PlayersSection() {
   const { data: players, isPending, isError, error, refetch } = useAdminUsers();
   const unlink = useUnlinkPlayer();
+  const router = useRouter();
   const [target, setTarget] = useState<AdminPlayer | null>(null);
+  // Kept after closing so the title does not go blank during the closing animation.
+  const [lastTarget, setLastTarget] = useState<AdminPlayer | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const rows = useRef(new Map<string, HTMLLIElement>());
   const opener = useRef<HTMLElement | null>(null);
   const returnTo = useRef<HTMLElement | null>(null);
+
+  // The admin unlinked their own row: the API now refuses them, so reload the
+  // page and let the server show the screen that fits (banner or admin-only).
+  const lostAccess = isError && error instanceof ApiError && (error.status === 401 || error.status === 403);
+  useEffect(() => {
+    if (lostAccess) router.refresh();
+  }, [lostAccess, router]);
 
   const close = () => {
     if (unlink.isPending) return;
@@ -42,12 +54,16 @@ export function PlayersSection() {
       onSuccess: (message) => {
         toast({ title: message, description: `${name.trim()} can choose their player again.`, variant: "success" });
         setTarget(null);
+        router.refresh();
         // The Unlink button is gone now: focus goes to the row instead.
         returnTo.current = rows.current.get(id) ?? null;
       },
       onError: (e) => setFailure(e.message)
     });
   };
+
+  // The row as it is now, so the dialog names the email the admin is about to unlink.
+  const shownTarget = (players?.find((p) => p.id === (target ?? lastTarget)?.id) ?? target ?? lastTarget);
 
   const signedUp = players?.filter((p) => p.linked).length ?? 0;
 
@@ -59,10 +75,11 @@ export function PlayersSection() {
           {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11 w-full" />)}
         </div>
       )}
-      {isError && (
+      {lostAccess && <p role="status" className="text-sm text-muted-foreground">Your access changed. Reloading.</p>}
+      {isError && !lostAccess && (
         <div role="alert" className="flex flex-col items-start gap-2 text-sm">
           <p className="text-destructive">{error.message}</p>
-          <Button variant="outline" onClick={() => refetch()}>Try again</Button>
+          <Button variant="outline" className="h-11" onClick={() => refetch()}>Try again</Button>
         </div>
       )}
       {players && (
@@ -100,6 +117,7 @@ export function PlayersSection() {
                       opener.current = e.currentTarget;
                       returnTo.current = null;
                       setTarget(player);
+                      setLastTarget(player);
                     }}
                     aria-label={`Unlink ${player.name.trim()}`}
                   >
@@ -120,17 +138,18 @@ export function PlayersSection() {
           }}
         >
           <DialogHeader>
-            <DialogTitle>Unlink {target?.name.trim()}?</DialogTitle>
+            <DialogTitle>Unlink {shownTarget?.name.trim()}?</DialogTitle>
             <DialogDescription>
+              {shownTarget?.email && <span className="mb-1 block break-all font-medium">{shownTarget.email}</span>}
               They&apos;ll choose their player again the next time they open the pool.
             </DialogDescription>
           </DialogHeader>
           {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
           <DialogFooter>
-            <Button variant="outline" onClick={close} disabled={unlink.isPending}>Cancel</Button>
-            <Button variant="destructive" onClick={confirm} disabled={unlink.isPending}>
-              {unlink.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Unlink
+            <Button variant="outline" className="h-11" onClick={close} disabled={unlink.isPending}>Cancel</Button>
+            <Button variant="destructive" className="h-11" onClick={confirm} disabled={unlink.isPending} aria-busy={unlink.isPending}>
+              {unlink.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+              {unlink.isPending ? "Unlinking" : "Unlink"}
             </Button>
           </DialogFooter>
         </DialogContent>

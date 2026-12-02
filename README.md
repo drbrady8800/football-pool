@@ -34,7 +34,7 @@ You need Node 26, Docker and a College Football Data API key.
 
 1. `nvm use` (reads `.nvmrc`).
 2. `npm install`
-3. `cp .env.example .env.local`, then fill in the values below.
+3. `cp .env.example .env.local`, then fill in the values below. Local development uses the Clerk development keys; that is what makes `+clerk_test` addresses and the code `424242` work (see Developer testing).
 4. `npm run db:run` starts Postgres in Docker on port 5433 (`scripts/docker-db.sh`). Use this connection string for `POSTGRES_URL`: `postgres://admin:password@localhost:5433/verceldb`.
 5. `npm run db:migrate`
 6. `npm run dev`, then open http://localhost:3000.
@@ -60,10 +60,10 @@ Names only. Never commit values. `.env.example` lists the same names.
 
 ## Sign-in and who can do what
 
-Results are public. Anyone can view every page without signing in. Sign in to take part.
+Results are public. Anyone can view every results page without signing in (`/welcome` and `/admin` need sign-in). Sign in to take part.
 
 - Sign in with email and password (Clerk emails a code to confirm the address) or with Google.
-- The first time you sign in, a banner says "Choose your player to join the pool". It links to `/welcome`. There you pick your player from the list, or add a new name with "I'm new". Each player can be claimed by one account.
+- While your account has no player, a banner on every page says "Choose your player to join the pool". It links to `/welcome`. There you pick your player from the list, or add a new name with "I'm new". Each player can be claimed by one account.
 - Admins come from `ADMIN_EMAILS`. Only a verified email address counts. An address added to the list promotes that player on the next request. Removing an address does not demote.
 - `/admin` is for admins. Other people see an Admin-only screen, and signed-out visitors are sent to sign in.
 - In `/admin`, Players lists who has signed up. Unlink fixes a wrong claim: the player goes back on the list and can be claimed again.

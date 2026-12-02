@@ -8,6 +8,10 @@ export type { AdminPlayer };
 export function useAdminUsers() {
   return useQuery<AdminPlayer[]>({
     queryKey: queryKeys.adminUsers.list(),
+    // Who is linked changes under the admin (claims, other admins): always look again.
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       const data = await apiFetch<{ players: AdminPlayer[] }>("/admin/users", {
         errorMessage: "Couldn't load the players. Try again."

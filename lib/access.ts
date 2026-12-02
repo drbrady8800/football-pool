@@ -103,3 +103,9 @@ export function safeReturnPath(from: string | null | undefined): string {
   }
   return out;
 }
+
+// The sign-in page address that comes back to `path` afterwards.
+export function signInHref(path: string): string {
+  const back = safeReturnPath(path);
+  return back === "/" ? "/sign-in" : `/sign-in?redirect_url=${encodeURIComponent(back)}`;
+}

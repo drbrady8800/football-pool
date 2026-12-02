@@ -1,4 +1,4 @@
-import { safeReturnPath } from "@/lib/access";
+import { signInHref } from "@/lib/access";
 
 export class ApiError extends Error {
   status: number;
@@ -84,8 +84,7 @@ function goToSignIn() {
   const win = browserWindow();
   if (!win) return;
   const here = new URL(win.location.href);
-  const back = safeReturnPath(`${here.pathname}${here.search}${here.hash}`);
-  win.location.assign(back === "/" ? "/sign-in" : `/sign-in?redirect_url=${encodeURIComponent(back)}`);
+  win.location.assign(signInHref(`${here.pathname}${here.search}${here.hash}`));
 }
 
 export async function apiFetch<T>(path: `/${string}`, options: ApiFetchOptions): Promise<T> {

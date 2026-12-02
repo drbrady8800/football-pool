@@ -8,7 +8,7 @@ import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { safeReturnPath } from "@/lib/access";
+import { signInHref } from "@/lib/access";
 
 const avatar = { elements: { avatarBox: { width: "2rem", height: "2rem" } } };
 
@@ -32,8 +32,7 @@ export function HeaderUserButton({ playerId }: { playerId: string | null }) {
 }
 
 function SignInLink({ from }: { from?: string }) {
-  const back = safeReturnPath(from);
-  const href = back === "/" ? "/sign-in" : `/sign-in?redirect_url=${encodeURIComponent(back)}`;
+  const href = signInHref(from ?? "/");
   return (
     <Button asChild className="h-11 sm:h-10">
       <Link href={href}>Sign in</Link>

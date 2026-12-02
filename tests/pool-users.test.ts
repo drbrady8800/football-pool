@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DrizzleQueryError } from "drizzle-orm/errors";
-import { uniqueViolationResult } from "@/db/utils/pool-users";
+import { uniqueViolationResult, unmatchedClaimResult } from "@/db/utils/pool-users";
 
 function pgError(code: string, constraint?: string) {
   return Object.assign(new Error("duplicate key value violates unique constraint"), { code, constraint });
@@ -27,4 +27,11 @@ test("other unique constraints and other errors are not mapped", () => {
   assert.equal(uniqueViolationResult(new Error("boom")), null);
   assert.equal(uniqueViolationResult("boom"), null);
   assert.equal(uniqueViolationResult(null), null);
+});
+
+test("an unmatched claim is already_linked for the owner and taken for anyone else", () => {
+  assert.equal(unmatchedClaimResult("ck1", "ck1"), "already_linked");
+  assert.equal(unmatchedClaimResult("ck2", "ck1"), "taken");
+  assert.equal(unmatchedClaimResult(null, "ck1"), "taken");
+  assert.equal(unmatchedClaimResult(undefined, "ck1"), "taken");
 });

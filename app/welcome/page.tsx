@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AuthScreen } from "@/components/auth/auth-screen";
@@ -27,6 +28,12 @@ export default async function WelcomePage({ searchParams }: WelcomeProps) {
   return (
     <AuthScreen corner={<HeaderUserButton playerId={null} />}>
       <ChoosePlayer players={players} returnTo={returnTo} />
+      <Link
+        href={returnTo}
+        className="mt-6 inline-flex min-h-11 items-center font-medium text-pen underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pen"
+      >
+        Back to the results
+      </Link>
     </AuthScreen>
   );
 }

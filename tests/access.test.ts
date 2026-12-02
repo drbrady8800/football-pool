@@ -99,3 +99,10 @@ test("safeReturnPath sends everything else home", () => {
   assert.equal(a.safeReturnPath("/%5C%5Cevil.com"), "/%5C%5Cevil.com");
   assert.equal(a.safeReturnPath("/%2F%2Fevil.com"), "/%2F%2Fevil.com");
 });
+
+test("signInHref comes back to the page, except the home page", () => {
+  assert.equal(a.signInHref("/"), "/sign-in");
+  assert.equal(a.signInHref("/games?year=2025"), "/sign-in?redirect_url=%2Fgames%3Fyear%3D2025");
+  assert.equal(a.signInHref("//evil.example"), "/sign-in");
+  assert.equal(a.signInHref("/welcome"), "/sign-in");
+});

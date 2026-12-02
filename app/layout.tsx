@@ -22,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="flex min-h-screen w-full flex-col">
-        <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/">
+        <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/" signInUrl="/sign-in">
           <QueryProvider>
             <Suspense fallback={null}>
               <YearProvider>

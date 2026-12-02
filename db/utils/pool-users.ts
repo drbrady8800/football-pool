@@ -79,6 +79,12 @@ export async function listPlayerRows(): Promise<PlayerRow[]> {
     .leftJoin(seasons, eq(seasons.userId, users.id));
 }
 
+// A claim that matched no row: if the row already belongs to the caller (a
+// double click, a second tab) that is success-shaped; otherwise someone else has it.
+export function unmatchedClaimResult(ownerClerkUserId: string | null | undefined, callerClerkUserId: string): ClaimResult {
+  return ownerClerkUserId === callerClerkUserId ? "already_linked" : "taken";
+}
+
 // One statement: only an unlinked row can be claimed, and email and is_admin
 // are always overwritten so nothing is inherited from an earlier owner.
 export async function claimPlayer(playerId: string, values: LinkValues): Promise<ClaimResult> {
@@ -88,7 +94,13 @@ export async function claimPlayer(playerId: string, values: LinkValues): Promise
       .set(linkColumns(values))
       .where(and(eq(users.id, playerId), isNull(users.clerkUserId)))
       .returning({ id: users.id });
-    return rows.length === 1 ? "ok" : "taken";
+    if (rows.length === 1) return "ok";
+    const [current] = await db
+      .select({ clerkUserId: users.clerkUserId })
+      .from(users)
+      .where(eq(users.id, playerId))
+      .limit(1);
+    return unmatchedClaimResult(current?.clerkUserId, values.clerkUserId);
   } catch (error) {
     return mapUniqueViolation(error);
   }
