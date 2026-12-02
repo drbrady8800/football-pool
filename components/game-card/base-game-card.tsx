@@ -1,11 +1,9 @@
 "use client"
 import * as React from 'react';
 import { format } from 'date-fns';
-import { useRouter } from 'next/navigation';
-import { Check, X, ArrowRight } from 'lucide-react';
+import { ArrowRight, Check, X } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { type GameWithTeams, type Team } from '@/db/types';
 
 // Common types
@@ -243,162 +241,10 @@ export function BaseGameCard({
       </div>
 
       {onClick && (
-        <div className="absolute right-4 -translate-y-1/2 top-1/2 transition-all duration-300 transform opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-4 z-50">
+        <div className="absolute right-4 -translate-y-1/2 top-1/2 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-4 z-50">
           <ArrowRight className="w-10 h-10 text-gray-600" />
         </div>
       )}
-    </Card>
-  );
-}
-
-// Pickable Game Card
-interface PickableGameCardProps {
-  game: GameWithTeams;
-  selectedTeamId?: string;
-  onTeamSelect: (teamId: string) => void;
-}
-
-export function PickableGameCard({
-  game,
-  selectedTeamId,
-  onTeamSelect,
-}: PickableGameCardProps) {
-  return (
-    <BaseGameCard
-      game={game}
-      selectable={true}
-      selectedTeamId={selectedTeamId}
-      onTeamSelect={onTeamSelect}
-    />
-  );
-}
-
-// Player Game Card
-interface PlayerGameCardProps {
-  game: GameWithTeams;
-  selectedWinningTeam: Team;
-  selectedLosingTeam: Team;
-  eliminatedTeams: string[];
-}
-
-export function PlayerGameCard({
-  game,
-  selectedWinningTeam,
-  selectedLosingTeam,
-  eliminatedTeams,
-}: PlayerGameCardProps) {
-  const router = useRouter();
-  
-  const gameTeamsSet = new Set([game.homeTeam?.id, game.awayTeam?.id]);
-  let status: GameStatus = 'none';
-  let forceIncorrectPick = false;
-
-  if (!game.isComplete) {
-    status = 'pending';
-  } else if (selectedWinningTeam.id === game.winningTeamId) {
-    status = 'correct';
-  } else {
-    status = 'incorrect';
-  }
-
-  if (eliminatedTeams.includes(selectedWinningTeam.id) && !game.isComplete) {
-    forceIncorrectPick = true;
-    status = 'incorrect';
-  }
-
-  if (
-    (!game.homeTeam || !game.awayTeam) ||
-    (!game.isComplete && (!gameTeamsSet.has(selectedWinningTeam.id) || !gameTeamsSet.has(selectedLosingTeam.id)))
-  ) {
-    game.homeTeam = selectedWinningTeam;
-    game.awayTeam = selectedLosingTeam;
-  }
-
-  return (
-    <BaseGameCard
-      game={game}
-      forceIncorrectPick={forceIncorrectPick}
-      status={status}
-      selectedTeamId={selectedWinningTeam.id}
-      className="max-w-2xl isolate transition-all duration-300 hover:shadow-lg cursor-pointer group"
-      onClick={() => router.push(`/games/${game.id}`)}
-    />
-  );
-}
-
-// Info Game Card
-interface InfoGameCardProps {
-  game: GameWithTeams;
-  isHeader?: boolean;
-}
-
-export function InfoGameCard({
-  game,
-  isHeader = false,
-}: InfoGameCardProps) {
-  const router = useRouter();
-
-  return (
-    <BaseGameCard
-      game={game}
-      className={`${isHeader ? '' : 'max-w-2xl isolate transition-all duration-300 hover:shadow-lg cursor-pointer group'}`}
-      onClick={!isHeader ? () => router.push(`/games/${game.id}`) : undefined}
-    />
-  );
-}
-
-export function GameCardSkeleton({ isHeader }: { isHeader?: boolean }) {
-  return (
-    <Card 
-      className={`w-full mb-4 relative ${!isHeader ? "max-w-2xl" : ""}`}
-    >
-      <div className="relative flex flex-col md:grid md:grid-cols-12 items-center p-6">        
-        <div className="w-full grid grid-cols-2 md:col-span-12 md:grid-cols-12 items-center">
-          {/* Home Team */}
-          <div className="col-span-1 md:col-span-4 flex flex-col md:flex-row md:items-center gap-4 z-10">
-            <Skeleton className="w-16 h-16 rounded-full" />
-            <div className="min-w-0 space-y-2">
-              <Skeleton className="h-6 w-32" />
-              <Skeleton className="h-4 w-24" />
-            </div>
-          </div>
-
-          {/* Game Info - Desktop */}
-          <div className="hidden md:block md:col-span-4">
-            <div className="flex flex-col items-center justify-center">
-              <Skeleton className="h-4 w-24 mb-2" />
-              <Skeleton className="h-8 w-16" />
-            </div>
-          </div>
-
-          {/* Away Team */}
-          <div className="col-span-1 md:col-span-4 flex flex-col-reverse md:flex-row items-end md:items-center justify-end gap-4 z-10">
-            <div className="text-right min-w-0 space-y-2">
-              <Skeleton className="h-6 w-32 ml-auto" />
-              <Skeleton className="h-4 w-24 ml-auto" />
-            </div>
-            <Skeleton className="w-16 h-16 rounded-full" />
-          </div>
-        </div>
-
-        {/* Game Name Row Desktop */}
-        <div className="w-full md:col-span-12 mt-4 hidden md:block">
-          <Skeleton className="h-4 w-96 mx-auto" />
-        </div>
-
-        {/* Game Info - Mobile */}
-        <div className="w-full mt-4 md:hidden">
-          <div className="flex flex-col items-center justify-center">
-            <Skeleton className="h-4 w-24 mb-2" />
-            <Skeleton className="h-8 w-16" />
-          </div>
-        </div>
-
-        {/* Game Name Row Mobile */}
-        <div className="w-full md:col-span-12 mt-4 md:hidden block">
-          <Skeleton className="h-4 w-48 mx-auto" />
-        </div>
-      </div>
     </Card>
   );
 }
