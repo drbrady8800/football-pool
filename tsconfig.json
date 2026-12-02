@@ -16,6 +16,7 @@
     "incremental": true,
     "paths": {
       "@/components/*": ["./components/*"],
+      "@/config/*": ["./config/*"],
       "@/lib/*": ["./lib/*"],
       "@/db/*": ["./db/*"],
       "@/hooks/*": ["./hooks/*"]
