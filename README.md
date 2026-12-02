@@ -112,7 +112,7 @@ On deploy, Vercel runs the build and then `db:migrate` (`vercel.json`); a failed
 
 Until this is automated, do it by hand:
 
-1. In `db/consts.ts`, add the year to `teamsByYear`, `firstRoundByeTeamsByYear` and `cfpStructureByYear`.
+1. Add `config/seasons/<year>.ts` (teams and bracket) and list it in `config/seasons/index.ts`.
 2. Deploy.
 3. In `/admin`, run Ingest Teams, then Ingest Games.
 
