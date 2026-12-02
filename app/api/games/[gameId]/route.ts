@@ -4,16 +4,20 @@ import db from "@/db/db";
 
 import games from "@/db/schema/games";
 import { errorMessage } from "@/lib/server/error-message";
-import { getBowlYear } from "@/lib/utils";
+import { withPublic } from "@/lib/server/viewer";
+import { getBowlYear, isUuid } from "@/lib/utils";
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(
+export const GET = withPublic(async (
   request: Request,
   { params }: { params: Promise<{ gameId: string }> }
-) {
+) => {
   try {
     const { gameId } = await params;
+    if (!isUuid(gameId)) {
+      return Response.json({ error: 'Game not found' }, { status: 404 });
+    }
     const { searchParams } = new URL(request.url);
     const yearParam = searchParams.get('year');
     const year = yearParam ? parseInt(yearParam, 10) : getBowlYear();
@@ -48,4 +52,4 @@ export async function GET(
       { status: 500 }
     );
   }
-}
+});

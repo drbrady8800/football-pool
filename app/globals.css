@@ -51,6 +51,9 @@
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
 
+  --color-goldenrod: #F4C542;
+  --color-pen: #1F3FA0;
+
   /* Tailwind 3 values for defaults that changed in Tailwind 4. */
   --font-sans:
     ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -228,4 +231,26 @@ input[type='search']::-moz-search-cancel-button {
 /* Microsoft Edge */
 input[type='search']::-ms-clear {
   display: none;
+}
+
+/* PenCircle: the stroke draws once, then stays. */
+@keyframes pen-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pen-circle-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: pen-draw var(--pen-duration, 300ms) ease-out var(--pen-delay, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pen-circle-path {
+    animation: none;
+  }
 }

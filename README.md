@@ -34,7 +34,7 @@ You need Node 26, Docker and a College Football Data API key.
 
 1. `nvm use` (reads `.nvmrc`).
 2. `npm install`
-3. `cp .env.example .env.local`, then fill in the values below.
+3. `cp .env.example .env.local`, then fill in the values below. Local development uses the Clerk development keys; that is what makes `+clerk_test` addresses and the code `424242` work (see Developer testing).
 4. `npm run db:run` starts Postgres in Docker on port 5433 (`scripts/docker-db.sh`). Use this connection string for `POSTGRES_URL`: `postgres://admin:password@localhost:5433/verceldb`.
 5. `npm run db:migrate`
 6. `npm run dev`, then open http://localhost:3000.
@@ -43,18 +43,57 @@ Tailwind 4 needs Safari 16.4 or newer, or a recent Chrome or Firefox.
 
 ### Environment variables
 
+Names only. Never commit values. `.env.example` lists the same names.
+
 | Variable | Purpose |
 | --- | --- |
 | `POSTGRES_URL` | Postgres connection string. Every environment uses the `pg` driver (`db/db.ts`), and `drizzle.config.ts` reads it for migrations. |
-| `NEXTAUTH_URL` | Base URL of the app for sign-in. `http://localhost:3000` locally. |
-| `AUTH_SECRET` | Secret used to sign sessions. Generate a random 32-byte value. |
-| `AUTH_GITHUB_ID` | GitHub OAuth app client ID. |
-| `AUTH_GITHUB_SECRET` | GitHub OAuth app client secret. |
 | `CFBD_API_KEY` | College Football Data API key. Required. Read on the server only (`lib/server/cfbd.ts`). |
 | `CFBD_API_URL` | College Football Data API base URL. Optional. Defaults to `https://api.collegefootballdata.com`. |
-| `NEXT_PUBLIC_VERCEL_ENV` | Set to `development` to allow `http://localhost:3000` and `http://localhost:3001` as origins in `proxy.ts`. Any other value allows only the deployed Vercel URLs. |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key. The build fails without it. |
+| `CLERK_SECRET_KEY` | Clerk secret key. Server only. |
+| `ADMIN_EMAILS` | Comma-separated emails of pool admins (`lib/server/viewer.ts`). |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Sign-in page. `/sign-in`. |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | Where sign-in goes when there is no return page. `/`. |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | Where sign-up goes when there is no return page. `/`. |
+| `CLERK_AUTHORIZED_PARTIES` | Optional. Comma-separated origins Clerk accepts (`proxy.ts`). A wrong value signs everyone out. |
 
-Sign-in uses NextAuth with GitHub (`lib/auth.ts`). That file passes `GITHUB_ID` and `GITHUB_SECRET` to the provider. If they are unset, NextAuth falls back to `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`, so the names in `.env.example` work. Phase 1 replaces NextAuth with Clerk.
+## Sign-in and who can do what
+
+Results are public. Anyone can view every results page without signing in (`/welcome` and `/admin` need sign-in). Sign in to take part.
+
+- Sign in with email and password (Clerk emails a code to confirm the address) or with Google.
+- While your account has no player, a banner on every page says "Choose your player to join the pool". It links to `/welcome`. There you pick your player from the list, or add a new name with "I'm new". Each player can be claimed by one account.
+- Admins come from `ADMIN_EMAILS`. Only a verified email address counts. An address added to the list promotes that player on the next request. Removing an address does not demote.
+- `/admin` is for admins. Other people see an Admin-only screen, and signed-out visitors are sent to sign in.
+- In `/admin`, Players lists who has signed up. Unlink fixes a wrong claim: the player goes back on the list and can be claimed again.
+
+### Clerk setup (reference)
+
+Clerk settings: email and password on, Google on, email link off. A development instance and a production instance each have their own keys.
+
+- Vercel Production uses the live Clerk keys. Vercel Preview uses the development keys. Production is georgesfootballpool.com.
+- Each Preview deployment has its own Neon database branch.
+- Google on a production instance needs its own Google OAuth client. Development instances use Clerk's.
+
+### Developer testing
+
+- On the development instance, sign up with `+clerk_test` addresses (for example `name+clerk_test@example.com`). The email code is always `424242`.
+- Passwords must be at least 10 characters.
+- Clerk's bot check may block automated browsers.
+
+### Adding an API route
+
+Wrap every exported handler in a guard from `lib/server/viewer.ts`: `withPublic` (no check, a marker), `withSession`, `withUser` (a player) or `withAdmin`. Then add the route and method to the table in `tests/route-access.test.ts`. The test fails if a handler is unwrapped or missing from the table.
+
+Guarded routes answer 401 `signed_out`, 403 `no_player` or `not_admin`, and 503 `auth_unavailable` when Clerk or the database fails during the check.
+
+### Rollout
+
+1. In Vercel, check Production has the live Clerk keys and Preview has the development keys. Check both also have `ADMIN_EMAILS` and the three `NEXT_PUBLIC_CLERK_*` URL variables.
+2. Deploy.
+3. Sign up, then choose your player. `/admin` opens if your address is in `ADMIN_EMAILS`.
+4. After the deploy works, delete `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` and any `NEXTAUTH_*` or `NEXT_PUBLIC_VERCEL_*` variables from Vercel. Delete the old GitHub OAuth app.
 
 ## Commands
 
@@ -89,4 +128,4 @@ Open `/admin` and pick the season. Then:
 Warnings:
 
 - Uploading a picks CSV **replaces** all picks and score predictions for that season.
-- `/admin` and the API routes that write data are **unprotected** until Phase 1 adds sign-in checks. Do not share the deployed URL with people you do not trust.
+- After a CSV upload, click Update Games to score. Scores are not updated until you do.

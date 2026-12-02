@@ -1,0 +1,111 @@
+export type PoolUser = { id: string; name: string; email: string | null; isAdmin: boolean; clerkUserId: string | null };
+export type PlayerRow = { id: string; name: string; clerkUserId: string | null; lastSeason: number | null };
+export type ClaimablePlayer = { id: string; name: string; lastSeason: number | null };
+export type ClerkEmails = { primaryId: string | null; emails: { id: string; address: string; verified: boolean }[] };
+export type ClaimRequest = { playerId: string } | { name: string };
+export type ClaimDecision =
+  | { kind: "already_linked"; playerId: string }
+  | { kind: "claim"; playerId: string; email: string | null; isAdmin: boolean }
+  | { kind: "create"; name: string; email: string | null; isAdmin: boolean }
+  | { kind: "reject"; code: "taken" | "unknown_player" | "name_empty" | "name_taken" };
+export type Viewer = { state: "signed_out" } | { state: "unlinked"; clerkUserId: string } | { state: "player"; user: PoolUser };
+export type AccessDecision =
+  | { ok: true; user: PoolUser }
+  | { ok: false; status: 401 | 403; code: "signed_out" | "no_player" | "not_admin"; error: string };
+
+const key = (name: string) => name.trim().toLowerCase();
+
+export function verifiedPrimaryEmail(account: ClerkEmails): string | null {
+  const primary = account.emails.find((e) => e.id === account.primaryId);
+  if (!primary || !primary.verified) return null;
+  return key(primary.address);
+}
+
+export function isAdminEmail(email: string | null, adminEmails: string | undefined): boolean {
+  if (!email || !adminEmails) return false;
+  const wanted = key(email);
+  if (!wanted) return false;
+  return adminEmails.split(",").map(key).some((e) => e !== "" && e === wanted);
+}
+
+export function claimablePlayers(players: PlayerRow[]): ClaimablePlayer[] {
+  return players
+    .filter((p) => p.clerkUserId === null)
+    .map((p) => ({ id: p.id, name: p.name.trim(), lastSeason: p.lastSeason }))
+    .sort((x, y) => {
+      const a = key(x.name);
+      const b = key(y.name);
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+}
+
+export function parseClaimRequest(body: unknown): ClaimRequest | null {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
+  const { playerId, name } = body as Record<string, unknown>;
+  if (typeof playerId === "string" && name === undefined) return { playerId };
+  if (typeof name === "string" && playerId === undefined) return { name };
+  return null;
+}
+
+export function decideClaim(args: {
+  clerkUserId: string;
+  request: ClaimRequest;
+  players: PlayerRow[];
+  email: string | null;
+  adminEmails: string | undefined;
+}): ClaimDecision {
+  const { clerkUserId, request, players, email, adminEmails } = args;
+  const own = players.find((p) => p.clerkUserId === clerkUserId);
+  if (own) return { kind: "already_linked", playerId: own.id };
+  const isAdmin = isAdminEmail(email, adminEmails);
+  if ("playerId" in request) {
+    const target = players.find((p) => p.id === request.playerId);
+    if (!target) return { kind: "reject", code: "unknown_player" };
+    if (target.clerkUserId !== null) return { kind: "reject", code: "taken" };
+    return { kind: "claim", playerId: target.id, email, isAdmin };
+  }
+  const name = request.name.trim();
+  if (name === "") return { kind: "reject", code: "name_empty" };
+  if (players.some((p) => key(p.name) === key(name))) return { kind: "reject", code: "name_taken" };
+  return { kind: "create", name, email, isAdmin };
+}
+
+export function decideAccess(viewer: Viewer, needs: "player" | "admin"): AccessDecision {
+  if (viewer.state === "signed_out") return { ok: false, status: 401, code: "signed_out", error: "Sign in to continue" };
+  if (viewer.state === "unlinked") {
+    return { ok: false, status: 403, code: "no_player", error: "Reload the page to choose your player" };
+  }
+  if (needs === "admin" && !viewer.user.isAdmin) {
+    return { ok: false, status: 403, code: "not_admin", error: "Only the pool admin can do this" };
+  }
+  return { ok: true, user: viewer.user };
+}
+
+// Where to return to after signing in or choosing a player: a path on this
+// site, never another origin, and never the welcome or sign-in pages. The
+// normalised result is what gets checked, since dot segments can turn a
+// harmless-looking input into "//host".
+const RETURN_BASE = "http://pool.invalid";
+const isSameSitePath = (path: string) =>
+  path.startsWith("/") && !path.startsWith("//") && !/[\\\u0000-\u001f\u007f]/.test(path);
+
+export function safeReturnPath(from: string | null | undefined): string {
+  if (!from || !isSameSitePath(from)) return "/";
+  let out: string;
+  try {
+    const url = new URL(from, RETURN_BASE);
+    if (url.origin !== RETURN_BASE) return "/";
+    out = `${url.pathname}${url.search}${url.hash}`;
+    if (!isSameSitePath(out) || new URL(out, RETURN_BASE).origin !== RETURN_BASE) return "/";
+    if (/^\/(welcome|sign-in)(\/|$)/.test(new URL(out, RETURN_BASE).pathname)) return "/";
+  } catch {
+    return "/";
+  }
+  return out;
+}
+
+// The sign-in page address that comes back to `path` afterwards.
+export function signInHref(path: string): string {
+  const back = safeReturnPath(path);
+  return back === "/" ? "/sign-in" : `/sign-in?redirect_url=${encodeURIComponent(back)}`;
+}

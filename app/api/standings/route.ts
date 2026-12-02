@@ -2,13 +2,14 @@ import { NextRequest } from "next/server";
 
 import { loadSeasonScoringData } from "@/db/utils/load-season";
 import { computeStandings } from "@/lib/scoring";
+import { withPublic } from "@/lib/server/viewer";
 import { getBowlYear } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 const invalidYear = () => Response.json({ error: "Invalid year parameter" }, { status: 400 });
 
-export async function GET(request: NextRequest) {
+export const GET = withPublic(async (request: NextRequest) => {
   const { searchParams } = request.nextUrl;
   const yearParam = searchParams.get("year");
   const season = yearParam ? parseInt(yearParam, 10) : getBowlYear();
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
     console.error("Error calculating standings:", error);
     return Response.json({ error: "Failed to calculate standings" }, { status: 500 });
   }
-}
+});
 
 // Type for the predictions payload
 type PredictionsPayload = {
@@ -31,7 +32,7 @@ type PredictionsPayload = {
   year?: number | string;
 };
 
-export async function POST(request: NextRequest) {
+export const POST = withPublic(async (request: NextRequest) => {
   try {
     const body = (await request.json()) as PredictionsPayload;
     const season = body.year ? Number(body.year) : getBowlYear();
@@ -49,4 +50,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

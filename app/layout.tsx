@@ -5,6 +5,8 @@ import { Analytics } from '@vercel/analytics/react';
 import { QueryProvider } from '@/lib/providers/query-provider';
 import { YearProvider } from '@/lib/contexts/year-context';
 import { Suspense } from 'react';
+import { ClerkProvider } from '@clerk/nextjs';
+import { clerkAppearance } from '@/lib/clerk-appearance';
 
 export const metadata = {
   title: "Big George's Football Pool",
@@ -20,15 +22,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="flex min-h-screen w-full flex-col">
-        <QueryProvider>
-          <Suspense fallback={null}>
-            <YearProvider>
-              {children}
-            </YearProvider>
-          </Suspense>
-        </QueryProvider>
-        <Toaster />
-        <Analytics />
+        <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/" signInUrl="/sign-in">
+          <QueryProvider>
+            <Suspense fallback={null}>
+              <YearProvider>
+                {children}
+              </YearProvider>
+            </Suspense>
+          </QueryProvider>
+          <Toaster />
+          <Analytics />
+        </ClerkProvider>
       </body>
     </html>
   );

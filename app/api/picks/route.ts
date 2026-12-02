@@ -3,13 +3,15 @@ import { eq, and } from "drizzle-orm";
 
 import db from "@/db/db";
 import picks from "@/db/schema/picks";
+import { publicUserColumns } from "@/db/types";
 import { ingestPicks } from "@/db/utils/ingest-picks";
 import { errorMessage } from "@/lib/server/error-message";
-import { getBowlYear } from "@/lib/utils";
+import { withAdmin, withPublic } from "@/lib/server/viewer";
+import { getBowlYear, isUuid } from "@/lib/utils";
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+export const GET = withPublic(async (request: NextRequest) => {
   try {
     const searchParams = request.nextUrl.searchParams;
     const yearParam = searchParams.get('year');
@@ -20,6 +22,16 @@ export async function GET(request: NextRequest) {
         { error: 'Invalid year parameter' },
         { status: 400 }
       );
+    }
+
+    for (const key of ['userId', 'gameId']) {
+      const value = searchParams.get(key);
+      if (value !== null && !isUuid(value)) {
+        return Response.json(
+          { error: `Invalid ${key} parameter` },
+          { status: 400 }
+        );
+      }
     }
 
     // Build conditions array starting with the base condition
@@ -45,7 +57,7 @@ export async function GET(request: NextRequest) {
         },
         winningTeam: true,
         losingTeam: true,
-        user: true,
+        user: { columns: publicUserColumns },
       },
     });
     
@@ -63,9 +75,9 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});
 
-export async function POST(request: Request) {
+export const POST = withAdmin(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
     const yearParam = searchParams.get('year');
@@ -109,4 +121,4 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-}
+});

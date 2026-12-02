@@ -5,7 +5,7 @@ Handoff doc for a planning/implementation session. Each item has: **where** (fil
 ## Ground rules (from the owner)
 - Treat this as a **v2.0**: clean up freely, don't preserve template cruft. Light testing only — verify in the browser (playwright-cli skill), no big test suite.
 - UI must feel **seamless, easy to understand, and exciting**, mobile-first. Use the installed skills: `shadcn`, `web-design-guidelines`, `vercel-react-best-practices`, `tanstack-query`, `frontend-design`.
-- **Everyone signs in** (not just admin).
+- ~~Everyone signs in~~ → **Results are public; signing in is only for taking part** (owner, 2026-12-02): anyone can view, players sign in to claim their player and make picks, admin page needs an admin.
 - **Picks entered on the site**, CSV upload **kept** as admin backup/bulk path.
 - Vegas-odds comparison is explicitly **out of scope** for now.
 
@@ -41,7 +41,7 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 
 ---
 
-## Phase 1 — Auth (everyone signs in) — *list: "Auth"* — **L**
+## Phase 1 — Auth (sign in to take part; results public) — *list: "Auth"* — **L**
 - **Today:** `middleware.ts:59-60` returns `NextResponse.next()` first → nothing protected; `/api/*` bypasses auth (:95-97); `isPublicPath` bug makes `/` public via `pathname === '/'` inside `.some` (:78-79). `lib/auth.ts:4-11` GitHub-only, no callbacks, no `isAdmin` on session. `users` table (`id,name,email unique,isAdmin`) has no link to an auth identity; users are only created by CSV ingest.
 - **Unprotected writes:** POST/PUT `/api/games`, POST/PUT `/api/teams`, POST `/api/picks` (**wipes the season's picks**, `ingest-picks.ts:247-250`), `/admin` page.
 - **Linking (owner, 2026-11-29, replaces email matching below):** players sign up with any email; on first sign-in they choose their player from the unclaimed list or enter a new name (one atomic claim per player). Google sign-in yes, Apple no, no magic links. No separate "not in the pool" screen. Admins come from `ADMIN_EMAILS` (verified emails only).
@@ -212,6 +212,7 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 | Add point value to games | 2.2 | M |
 
 ## Owner decisions (2026-11-29)
+- **Public results (2026-12-02):** no sign-in needed to view anything; sign-in to take part (claim player, picks, own history); admin page admin-only; others' picks hidden until lock for everyone.
 - **Frontend-design skill** is required for all frontend work.
 - **Old data:** 2024/2025 scores are not repaired (owner: it is a local DB).
 - **Names:** all player names are trimmed; `Curtis` and `Curtis ` are one person and are merged. (2.4)

@@ -35,14 +35,9 @@ export function isFirstPlace(standing: Standing, standings: Standing[]): boolean
   return standing.points === highestPoints;
 }
 
-export function getApiUrl(): string {
-  let baseUrl = process.env.NEXT_PUBLIC_VERCEL_URL;
-  if (typeof window !== 'undefined') {
-    baseUrl = window?.location?.origin;
-  }
-  
-  if (baseUrl && !baseUrl.startsWith('http')) {
-    baseUrl = `https://${baseUrl}`;
-  }
-  return baseUrl ? `${baseUrl}/api` : 'http://localhost:3000/api';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Checked before an id reaches SQL, so a malformed one is never a 22P02 error.
+export function isUuid(value: string): boolean {
+  return UUID.test(value);
 }

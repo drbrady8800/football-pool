@@ -10,6 +10,7 @@ const users = pgTable('users', {
   name: text('name').notNull(),
   email: text('email').unique(),
   isAdmin: boolean('is_admin').notNull().default(false),
+  clerkUserId: text('clerk_user_id').unique(),
 });
 
 export default users;
