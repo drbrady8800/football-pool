@@ -1,0 +1,32 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { AdminPlayer } from "@/db/utils/pool-users";
+import { apiFetch } from "@/lib/api/client";
+import { queryKeys } from "@/lib/api/query-keys";
+
+export type { AdminPlayer };
+
+export function useAdminUsers() {
+  return useQuery<AdminPlayer[]>({
+    queryKey: queryKeys.adminUsers.list(),
+    queryFn: async () => {
+      const data = await apiFetch<{ players: AdminPlayer[] }>("/admin/users", {
+        errorMessage: "Couldn't load the players. Try again."
+      });
+      return data.players;
+    }
+  });
+}
+
+export function useUnlinkPlayer() {
+  const queryClient = useQueryClient();
+  return useMutation<string, Error, string>({
+    mutationFn: async (userId) => {
+      const data = await apiFetch<{ message: string }>(`/admin/users/${encodeURIComponent(userId)}/unlink`, {
+        method: "POST",
+        errorMessage: "Couldn't unlink the player. Try again."
+      });
+      return data.message;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.adminUsers.list() })
+  });
+}

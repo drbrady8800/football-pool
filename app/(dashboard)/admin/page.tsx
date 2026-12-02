@@ -15,6 +15,7 @@ import { useYear } from '@/lib/contexts/year-context';
 import { ingestTeams, updateTeams } from '@/lib/api/teams';
 import { ingestGames, updateGames } from '@/lib/api/games';
 import { ingestPicks } from '@/lib/api/picks';
+import { PlayersSection } from '@/components/admin/players-section';
 import { useAdminMutation } from '@/lib/api/hooks/use-admin';
 
 interface LoadingButtonProps {
@@ -57,6 +58,7 @@ export default function AdminPage() {
         <CardDescription>Manage system data and operations for {year}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 align-center">
+        <PlayersSection />
         <h2 className="text-lg font-semibold">Teams</h2>
         <div className="flex grow gap-4 align-center">
           <LoadingButton 
