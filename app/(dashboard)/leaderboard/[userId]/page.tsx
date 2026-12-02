@@ -11,7 +11,7 @@ import { useYear } from '@/lib/contexts/year-context';
 import { usePicks } from '@/lib/api/hooks/use-picks';
 import { useEliminatedTeams } from '@/lib/api/hooks/use-games';
 import { useStandings } from '@/lib/api/hooks/use-standings';
-import { isLastPlace, isFirstPlace } from '@/lib/utils'; 
+import { isLastPlace, isFirstPlace, hasSpread } from '@/lib/utils'; 
 
 function LoadingState() {
   return (
@@ -59,8 +59,8 @@ export default function PersonPage({
   const isLoading = picksLoading || standingsLoading;
 
   const userInfo = standings.find(standing => standing.userId === userId);
-  const isInFirstPlace = userInfo ? isFirstPlace(userInfo, standings) : false;
-  const isInLastPlace = userInfo ? isLastPlace(userInfo, standings) : false;
+  const isInFirstPlace = userInfo && hasSpread(standings) ? isFirstPlace(userInfo, standings) : false;
+  const isInLastPlace = userInfo && hasSpread(standings) ? isLastPlace(userInfo, standings) : false;
 
   const failedQuery = picksQuery.isError ? picksQuery : standingsQuery.isError ? standingsQuery : null;
 

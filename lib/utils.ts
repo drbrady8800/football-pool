@@ -35,6 +35,11 @@ export function isFirstPlace(standing: Standing, standings: Standing[]): boolean
   return standing.points === highestPoints;
 }
 
+// A crown or last-place marker means nothing while everyone is tied.
+export function hasSpread(standings: Standing[]): boolean {
+  return standings.some((s) => s.points !== standings[0].points);
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Checked before an id reaches SQL, so a malformed one is never a 22P02 error.

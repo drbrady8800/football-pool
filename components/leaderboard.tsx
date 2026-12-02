@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useYear } from "@/lib/contexts/year-context"
 import { useStandings } from "@/lib/api/hooks/use-standings"
 import { type Standing } from "@/lib/types"
-import { isLastPlace, isFirstPlace } from '@/lib/utils';
+import { isLastPlace, isFirstPlace, hasSpread } from '@/lib/utils';
 
 interface LeaderboardProps {
   condensed?: boolean;
@@ -60,12 +60,16 @@ export default function Leaderboard({
   const displayStandings = standingsOverride || standings;
   const isLoading = loadingProp || standingsLoading;
 
-  if (displayStandings.length === 0 || isLoading) {
+  if (isLoading) {
     return <LeaderboardSkeleton count={userCount ?? 5} />
+  }
+  if (displayStandings.length === 0) {
+    return <p className="text-muted-foreground">No picks for {year} yet.</p>
   }
 
   // Sort by total points to determine overall rankings
   const totalPointsStandings = [...displayStandings].sort((a, b) => b.points - a.points);
+  const spread = hasSpread(displayStandings)
   
   // Create the sorted list based on selected sort method
   const sortedStandings = [...displayStandings].sort((a, b) => {
@@ -81,8 +85,8 @@ export default function Leaderboard({
         .slice(0, userCount)
         .map((standing, index) => {
           // Always determine first/last place based on total points
-          const isInFirstPlace = isFirstPlace(standing, totalPointsStandings)
-          const isInLastPlace = isLastPlace(standing, totalPointsStandings)
+          const isInFirstPlace = spread && isFirstPlace(standing, totalPointsStandings)
+          const isInLastPlace = spread && isLastPlace(standing, totalPointsStandings)
           
           // Calculate display rank based on current sort method
           const previousPlayer = index > 0 ? sortedStandings[index - 1] : null
