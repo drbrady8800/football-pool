@@ -5,7 +5,7 @@ Handoff doc for a planning/implementation session. Each item has: **where** (fil
 ## Ground rules (from the owner)
 - Treat this as a **v2.0**: clean up freely, don't preserve template cruft. Light testing only — verify in the browser (playwright-cli skill), no big test suite.
 - UI must feel **seamless, easy to understand, and exciting**, mobile-first. Use the installed skills: `shadcn`, `web-design-guidelines`, `vercel-react-best-practices`, `tanstack-query`, `frontend-design`.
-- **Everyone signs in** (not just admin).
+- ~~Everyone signs in~~ → **Results are public; signing in is only for taking part** (owner, 2026-12-02): anyone can view, players sign in to claim their player and make picks, admin page needs an admin.
 - **Picks entered on the site**, CSV upload **kept** as admin backup/bulk path.
 - Vegas-odds comparison is explicitly **out of scope** for now.
 
@@ -212,6 +212,7 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 | Add point value to games | 2.2 | M |
 
 ## Owner decisions (2026-11-29)
+- **Public results (2026-12-02):** no sign-in needed to view anything; sign-in to take part (claim player, picks, own history); admin page admin-only; others' picks hidden until lock for everyone.
 - **Frontend-design skill** is required for all frontend work.
 - **Old data:** 2024/2025 scores are not repaired (owner: it is a local DB).
 - **Names:** all player names are trimmed; `Curtis` and `Curtis ` are one person and are merged. (2.4)
