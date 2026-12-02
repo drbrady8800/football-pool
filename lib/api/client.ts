@@ -1,5 +1,3 @@
-import { getApiUrl } from "@/lib/utils";
-
 export class ApiError extends Error {
   status: number;
 
@@ -42,7 +40,7 @@ export async function apiFetch<T>(path: `/${string}`, options: ApiFetchOptions):
     if (value !== undefined && value !== null) params.append(key, String(value));
   }
   const queryString = params.toString();
-  const url = `${getApiUrl()}${path}${queryString ? `?${queryString}` : ""}`;
+  const url = `/api${path}${queryString ? `?${queryString}` : ""}`;
 
   const init: RequestInit = { method };
   if (json !== undefined) {
