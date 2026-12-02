@@ -1,0 +1,81 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as a from "@/lib/access";
+
+const p = (id: string, name: string, clerkUserId: string | null = null, lastSeason: number | null = 2025): a.PlayerRow =>
+  ({ id, name, clerkUserId, lastSeason });
+const players = [p("1", "Zed"), p("2", "Curtis", null, 2024), p("3", "Curtis "), p("4", "Amy", "ck9"), p("5", "bob")];
+const claim = (request: a.ClaimRequest, o: Partial<Parameters<typeof a.decideClaim>[0]> = {}) =>
+  a.decideClaim({ clerkUserId: "ck1", request, players, email: "me@x.com", adminEmails: undefined, ...o });
+const primary = (address: string, verified: boolean) =>
+  ({ primaryId: "e1", emails: [{ id: "e0", address: "other@x.com", verified: true }, { id: "e1", address, verified }] });
+
+test("claimable: unclaimed only, trimmed, alphabetical in any case; same-named rows both appear", () => {
+  assert.deepEqual(a.claimablePlayers(players).map((x) => [x.id, x.name]),
+    [["5", "bob"], ["2", "Curtis"], ["3", "Curtis"], ["1", "Zed"]]);
+  assert.deepEqual(Object.keys(a.claimablePlayers(players)[0]).sort(), ["id", "lastSeason", "name"]);
+});
+
+test("email: the primary one, only when verified", () => {
+  assert.equal(a.verifiedPrimaryEmail(primary(" Me@X.com ", true)), "me@x.com");
+  assert.equal(a.verifiedPrimaryEmail(primary("me@x.com", false)), null);
+  assert.equal(a.verifiedPrimaryEmail({ ...primary("me@x.com", true), primaryId: null }), null);
+});
+
+test("admin list: exact addresses, any case, spaces and empty entries ignored", () => {
+  const list = " Boss@X.com , ,second@x.com,";
+  for (const e of ["boss@x.com", "second@x.com"]) assert.ok(a.isAdminEmail(e, list));
+  for (const e of ["notboss@x.com", "boss@x.co", "", null]) assert.ok(!a.isAdminEmail(e, list));
+  for (const l of [undefined, "", ","]) assert.ok(!a.isAdminEmail("boss@x.com", l) && !a.isAdminEmail("", l) && !a.isAdminEmail(null, l));
+});
+
+test("an unverified address in ADMIN_EMAILS never makes an admin", () => {
+  const d = claim({ playerId: "1" }, { email: a.verifiedPrimaryEmail(primary("boss@x.com", false)), adminEmails: "boss@x.com" });
+  assert.deepEqual(d, { kind: "claim", playerId: "1", email: null, isAdmin: false });
+});
+
+test("claiming an unclaimed player; admin only from the list", () => {
+  assert.deepEqual(claim({ playerId: "1" }), { kind: "claim", playerId: "1", email: "me@x.com", isAdmin: false });
+  assert.deepEqual(claim({ playerId: "1" }, { adminEmails: "me@x.com" }), { kind: "claim", playerId: "1", email: "me@x.com", isAdmin: true });
+});
+
+test("a claimed or missing player is refused", () => {
+  assert.deepEqual(claim({ playerId: "4" }), { kind: "reject", code: "taken" });
+  assert.deepEqual(claim({ playerId: "nope" }), { kind: "reject", code: "unknown_player" });
+});
+
+test("an account that already has a player keeps it, whatever it asks for", () => {
+  for (const request of [{ playerId: "1" }, { playerId: "4" }, { name: "New" }])
+    assert.deepEqual(claim(request, { clerkUserId: "ck9" }), { kind: "already_linked", playerId: "4" });
+});
+
+test("new names: trimmed, not empty, unique in any case against claimed and unclaimed players", () => {
+  assert.deepEqual(claim({ name: "  New Guy " }), { kind: "create", name: "New Guy", email: "me@x.com", isAdmin: false });
+  for (const name of ["", "   "]) assert.deepEqual(claim({ name }), { kind: "reject", code: "name_empty" });
+  for (const name of ["zed", " ZED ", "curtis", "AMY", "Bob"]) assert.deepEqual(claim({ name }), { kind: "reject", code: "name_taken" });
+});
+
+test("request body: exactly one of playerId or name, as a string", () => {
+  assert.deepEqual(a.parseClaimRequest({ playerId: "1" }), { playerId: "1" });
+  assert.deepEqual(a.parseClaimRequest({ name: "" }), { name: "" });
+  for (const bad of [null, "x", [], {}, { playerId: 1 }, { name: null }, { playerId: "1", name: "x" }])
+    assert.equal(a.parseClaimRequest(bad), null);
+});
+
+test("access: 401 signed out, 403 without a player, admin only from the pool user", () => {
+  const user: a.PoolUser = { id: "1", name: "Zed", email: null, isAdmin: false, clerkUserId: "ck1" };
+  const got = (w: a.Viewer, n: "player" | "admin") => {
+    const d = a.decideAccess(w, n);
+    return d.ok ? "ok" : `${d.status} ${d.code}`;
+  };
+  for (const n of ["player", "admin"] as const) {
+    assert.equal(got({ state: "signed_out" }, n), "401 signed_out");
+    assert.equal(got({ state: "unlinked", clerkUserId: "ck1" }, n), "403 no_player");
+    assert.equal(got({ state: "player", user: { ...user, isAdmin: true } }, n), "ok");
+  }
+  assert.deepEqual([got({ state: "player", user }, "player"), got({ state: "player", user }, "admin")], ["ok", "403 not_admin"]);
+});
+
+test("admin list: the address being checked is matched in any case too", () => {
+  assert.ok(a.isAdminEmail(" BOSS@x.com ", "boss@x.com"));
+});
