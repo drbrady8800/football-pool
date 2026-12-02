@@ -1,7 +1,7 @@
 import "server-only";
 
-// Checked by shape, not instanceof: db/db.ts loads drizzle-orm with require,
-// whose DrizzleQueryError is a different class from the imported one.
+// Checked by shape, not instanceof: under tsx and the tests drizzle-orm can
+// load as both its CJS and ESM builds, whose DrizzleQueryError classes differ.
 function isDrizzleQueryError(error: Error): boolean {
   return "query" in error && "params" in error;
 }

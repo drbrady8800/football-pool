@@ -10,7 +10,7 @@ import { parseDate } from '@/lib/utils';
 import { Game } from '@/db/types';
 import { fetchPostseasonGames } from '@/lib/server/cfbd';
 
-// Import the type from external module
+// One game as returned by the CFBD client
 type GameApiResponse = Awaited<ReturnType<typeof fetchPostseasonGames>>[number];
 
 interface GameApiTransformed {

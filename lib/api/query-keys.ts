@@ -6,6 +6,7 @@ export const queryKeys = {
     detail: (season: number, gameId: string) => ["games", season, gameId] as const
   },
   picks: {
+    all: (season: number) => ["picks", season] as const,
     list: (season: number, filters: { gameId?: string; userId?: string }) =>
       ["picks", season, filters] as const
   },
@@ -25,7 +26,7 @@ export const queryKeys = {
 export async function invalidateSeason(client: QueryClient, season: number): Promise<void> {
   await Promise.all([
     client.invalidateQueries({ queryKey: queryKeys.games.list(season) }),
-    client.invalidateQueries({ queryKey: ["picks", season] }),
+    client.invalidateQueries({ queryKey: queryKeys.picks.all(season) }),
     client.invalidateQueries({ queryKey: ["standings", season] }),
     client.invalidateQueries({ queryKey: queryKeys.users.list() })
   ]);

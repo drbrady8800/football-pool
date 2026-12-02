@@ -22,7 +22,7 @@ interface VenueLocation {
   dome: boolean;
 }
 
-// Import the type from external module
+// One team as returned by the CFBD client
 type TeamApiResponse = Awaited<ReturnType<typeof fetchTeams>>[number];
 
 // Function to transform API data to match our schema

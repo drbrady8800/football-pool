@@ -35,10 +35,8 @@ export async function GET(request: Request) {
       .select({
         gameId: games.id,
         gameName: sql<string>`${homeTeam.abbreviation} || ' vs ' || ${awayTeam.abbreviation}`,
-        isChampionship: sql<boolean>`games.name ILIKE '%National Championship%'`,
         gameDate: games.gameDate,
         userId: users.id,
-        name: users.name,
         cumulativePoints: sql<number>`
           sum(${picks.pointsEarned})
           over (

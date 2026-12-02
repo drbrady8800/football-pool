@@ -11,7 +11,8 @@ async function cfbdGet<T>(path: string): Promise<T> {
     }
   });
   if (!response.ok) {
-    throw new Error(`CFBD request failed (${path.split("?")[0]}): ${response.statusText}`);
+    const status = [response.status, response.statusText].filter(Boolean).join(" ");
+    throw new Error(`CFBD request failed (${path.split("?")[0]}): ${status}`);
   }
   return response.json() as Promise<T>;
 }
