@@ -104,9 +104,9 @@ Guarded routes answer 401 `signed_out`, 403 `no_player` or `not_admin`, and 503 
 | `npm test` | Run the tests in `tests/*.test.ts` with Node's test runner. |
 | `npm run typecheck` | Type-check with `tsc --noEmit`. |
 | `npm run db:generate` | Generate a migration from schema changes (`drizzle-kit generate`). |
-| `npm run db:migrate` | Apply migrations (`drizzle-kit migrate`). |
+| `npm run db:migrate` | Apply pending migrations in one transaction (`db/migrate.ts`, drizzle-orm's migrator). Unlike `drizzle-kit migrate` it prints the database error on failure, such as a migration's "migration stopped: …" check, and exits 1. |
 
-On deploy, Vercel runs the build and then `db:migrate` (`vercel.json`).
+On deploy, Vercel runs the build and then `db:migrate` (`vercel.json`); a failed migration fails the deploy and its reason is in the build log.
 
 ## New season
 
