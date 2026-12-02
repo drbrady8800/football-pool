@@ -13,7 +13,7 @@ export const clerkAppearance: NextClerkProviderProps["appearance"] = {
     colorBackground: "#FFFFFF",
     colorForeground: "#020817",
     colorMutedForeground: "#64748B",
-    colorBorder: "#E2E8F0",
+    colorBorder: "#64748B",
     colorRing: "#1F3FA0",
     colorDanger: "#B91C1C",
     borderRadius: "0.5rem",
