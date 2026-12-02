@@ -32,11 +32,8 @@ export default function HomePage() {
   const { data: users = [], isLoading: usersLoading } = useUsers()
   const [selectedUser, setSelectedUser] = React.useState<User | null>(null)
 
-  React.useEffect(() => {
-    if (users.length > 0 && !selectedUser) {
-      setSelectedUser(users[0])
-    }
-  }, [users, selectedUser])
+  // With nothing chosen yet, default to the first user
+  const effectiveUser = selectedUser ?? users[0] ?? null
 
   const today = new Date()
   const games = allGames.filter(game => new Date(game.gameDate).toDateString() === today.toDateString())
@@ -53,7 +50,7 @@ export default function HomePage() {
           <h2 className="text-lg font-bold">View Your Picks</h2>
           <div className="flex flex-row items-center gap-4">
             <Select
-              defaultValue={selectedUser?.id}
+              defaultValue={effectiveUser?.id}
               onValueChange={(value) => {
                 const user = users.find(u => u.id === value)
                 setSelectedUser(user || null)
@@ -68,7 +65,7 @@ export default function HomePage() {
                 ))}
               </SelectContent>
             </Select>
-            <Button onClick={() => router.push(`/leaderboard/${selectedUser?.id}`)}>View Picks</Button>
+            <Button onClick={() => router.push(`/leaderboard/${effectiveUser?.id}`)}>View Picks</Button>
           </div>
         </CardContent>
       </Card>

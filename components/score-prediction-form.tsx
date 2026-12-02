@@ -79,7 +79,7 @@ const ScorePredictionForm = ({
         <div className="flex items-center justify-between gap-4">
           <div className="flex-1">
             <Label htmlFor="homeScore" className="text-sm leading-5 font-medium">
-              {game.homeTeam.name} Score
+              {game.homeTeam?.name ?? 'TBD'} Score
             </Label>
             <Input
               id="homeScore"
@@ -94,7 +94,7 @@ const ScorePredictionForm = ({
           </div>
           <div className="flex-1">
             <Label htmlFor="awayScore" className="text-sm leading-5 font-medium">
-              {game.awayTeam.name} Score
+              {game.awayTeam?.name ?? 'TBD'} Score
             </Label>
             <Input
               id="awayScore"

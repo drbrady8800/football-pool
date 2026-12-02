@@ -11,50 +11,31 @@ import {
   CardTitle
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { toast } from '@/hooks/use-toast';
 import { useYear } from '@/lib/contexts/year-context';
 import { ingestTeams, updateTeams } from '@/lib/api/teams';
 import { ingestGames, updateGames } from '@/lib/api/games';
 import { ingestPicks } from '@/lib/api/picks';
+import { useAdminMutation } from '@/lib/api/hooks/use-admin';
 
 interface LoadingButtonProps {
+  season: number;
   action: () => Promise<string>;
   text: string;
   loadingText?: string;
   disabled?: boolean;
 }
 
-const LoadingButton = ({ action, text, loadingText, disabled = false }: LoadingButtonProps) => {
-  const [isLoading, setIsLoading] = React.useState(false);
-
-  const handleClick = async () => {
-    setIsLoading(true);
-    try {
-      const result = await action();
-      toast({
-        title: "Success",
-        description: result,
-        variant: "success",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "An error occurred",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+const LoadingButton = ({ season, action, text, loadingText, disabled = false }: LoadingButtonProps) => {
+  const { mutate, isPending } = useAdminMutation(season, action);
 
   return (
     <Button 
-      onClick={handleClick} 
-      disabled={isLoading || disabled}
+      onClick={() => mutate()} 
+      disabled={isPending || disabled}
       className="w-full sm:w-auto m-0"
     >
-      {isLoading && <Loader2 className='w-4 h-4 mr-2 animate-spin'/>}
-      {isLoading ? loadingText || `${text}ing...` : text}
+      {isPending && <Loader2 className='w-4 h-4 mr-2 animate-spin'/>}
+      {isPending ? loadingText || `${text}ing...` : text}
     </Button>
   );
 };
@@ -69,29 +50,6 @@ export default function AdminPage() {
     }
   };
 
-  const handleIngestPicks = async () => {
-    if (!selectedFile) {
-      throw new Error("Please select a CSV file first");
-    }
-    return ingestPicks(selectedFile, year);
-  };
-
-  const handleIngestTeams = async () => {
-    return ingestTeams(year);
-  };
-
-  const handleUpdateTeams = async () => {
-    return updateTeams(year);
-  };
-
-  const handleIngestGames = async () => {
-    return ingestGames(year);
-  };
-
-  const handleUpdateGames = async () => {
-    return updateGames(year);
-  };
-
   return (
     <Card className="w-full max-w-2xl">
       <CardHeader>
@@ -102,12 +60,14 @@ export default function AdminPage() {
         <h2 className="text-lg font-semibold">Teams</h2>
         <div className="flex grow gap-4 align-center">
           <LoadingButton 
-            action={handleIngestTeams}
+            season={year}
+            action={() => ingestTeams(year)}
             text="Ingest Teams"
             loadingText="Ingesting Teams"
           />
           <LoadingButton 
-            action={handleUpdateTeams}
+            season={year}
+            action={() => updateTeams(year)}
             text="Update Teams"
             loadingText="Updating Teams"
           />
@@ -115,12 +75,14 @@ export default function AdminPage() {
         <h2 className="text-lg font-semibold">Games</h2>
         <div className="flex grow gap-4 align-center">
           <LoadingButton 
-            action={handleIngestGames}
+            season={year}
+            action={() => ingestGames(year)}
             text="Ingest Games"
             loadingText="Ingesting Games"
           />
           <LoadingButton 
-            action={handleUpdateGames}
+            season={year}
+            action={() => updateGames(year)}
             text="Update Games"
             loadingText="Updating Games"
           />
@@ -133,7 +95,13 @@ export default function AdminPage() {
             onChange={handleFileChange}
           />
           <LoadingButton 
-            action={handleIngestPicks}
+            season={year}
+            action={async () => {
+              if (!selectedFile) {
+                throw new Error("Please select a CSV file first");
+              }
+              return ingestPicks(selectedFile, year);
+            }}
             text="Ingest Picks"
             loadingText="Ingesting Picks"
             disabled={!selectedFile}

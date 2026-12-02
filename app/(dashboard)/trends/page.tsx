@@ -27,12 +27,9 @@ export default function StatsPage() {
     }))
   }, [users])
   
-  React.useEffect(() => {
-    if (users.length > 0 && selectedPlayers.length === 0) {
-      // Initially select all players
-      setSelectedPlayers(users.map(user => user.id))
-    }
-  }, [users, selectedPlayers])
+  const allPlayerIds = React.useMemo(() => users.map(user => user.id), [users])
+  // With none chosen (initially, or after clearing all), show every player
+  const effectivePlayers = selectedPlayers.length ? selectedPlayers : allPlayerIds
 
   return (
     <Card>
@@ -41,17 +38,17 @@ export default function StatsPage() {
         <MultiSelect
           className="max-w-[700px] hidden md:block"
           placeholder="Select players..."
-          selected={selectedPlayers}
+          selected={effectivePlayers}
           options={players}
           onChange={setSelectedPlayers}
         />
       </CardHeader>
       <CardContent>
-        <PointsTrend selectedPlayers={selectedPlayers} />
+        <PointsTrend selectedPlayers={effectivePlayers} />
         <MultiSelect
           className="max-w-[700px] pt-8 block md:hidden"
           placeholder="Select players..."
-          selected={selectedPlayers}
+          selected={effectivePlayers}
           options={players}
           onChange={setSelectedPlayers}
         />

@@ -1,6 +1,4 @@
 import { apiFetch } from '@/lib/api/client';
-import { getGames } from '@/lib/api/games';
-import { getEliminatedTeamIds } from '@/lib/scoring';
 
 export async function ingestTeams(year?: number): Promise<string> {
   const data = await apiFetch<{ message: string }>('/teams', {
@@ -18,8 +16,4 @@ export async function updateTeams(year?: number): Promise<string> {
     errorMessage: 'Failed to update teams'
   });
   return data.message;
-}
-
-export async function getEliminatedCFPTeams(year?: number): Promise<string[]> {
-  return getEliminatedTeamIds(await getGames(year));
 }

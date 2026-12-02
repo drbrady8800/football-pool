@@ -3,10 +3,8 @@ import React from 'react';
 import { useYear } from '@/lib/contexts/year-context';
 import { useGames } from '@/lib/api/hooks/use-games';
 import { useStandings, useHypotheticalStandings } from '@/lib/api/hooks/use-standings';
-import { Standing } from '@/lib/types';
 import GameList from '@/components/games-list';
 import Leaderboard from '@/components/leaderboard';
-import { toast } from '@/hooks/use-toast';
 import {
   Card,
   CardContent,
@@ -16,96 +14,37 @@ import {
 
 export default function PredictionsPage() {
   const { year } = useYear()
+  // Keyed by year so switching seasons resets every selection
+  return <PredictionsContent key={year} />
+}
+
+function PredictionsContent() {
+  const { year } = useYear()
   const { data: games = [], isLoading: gamesLoading } = useGames(year)
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year)
   const [predictions, setPredictions] = React.useState<Record<string, string>>({});
   const [scorePredictions, setScorePredictions] = React.useState<Record<string, { homeScore: number; awayScore: number }>>({});
-  const hypotheticalStandingsMutation = useHypotheticalStandings()
-  const [hypotheticalStandings, setHypotheticalStandings] = React.useState<Array<Standing>>([]);
 
-  // Initialize hypothetical standings with current standings
-  React.useEffect(() => {
-    if (standings.length > 0 && hypotheticalStandings.length === 0) {
-      setHypotheticalStandings(standings);
-    }
-  }, [standings, hypotheticalStandings.length]);
+  // A total score only counts when exactly one game has a score; a missing or NaN side counts as 0
+  const scoredGames = Object.values(scorePredictions)
+  const totalScore = scoredGames.length === 1
+    ? (scoredGames[0].homeScore || 0) + (scoredGames[0].awayScore || 0)
+    : undefined
 
-  // Calculate hypothetical standings whenever predictions change
-  React.useEffect(() => {
-    const updateHypotheticalStandings = async () => {
-      if (!standings.length || Object.keys(predictions).length === 0) {
-        setHypotheticalStandings(standings);
-        return;
-      }
+  const hypothetical = useHypotheticalStandings({ season: year, winners: predictions, totalScore })
+  const displayedStandings = Object.keys(predictions).length ? hypothetical.data ?? standings : standings
 
-      try {
-        let totalScorePrediction: number | undefined;
-        if (Object.keys(scorePredictions).length === 1) {
-          const scoresObject = Object.values(scorePredictions)[0];
-          if (typeof scoresObject?.homeScore === 'number' || typeof scoresObject?.awayScore === 'number') {
-            totalScorePrediction = (scoresObject?.homeScore || 0) + (scoresObject?.awayScore || 0);
-          }
-        }
-        const newStandings = await hypotheticalStandingsMutation.mutateAsync({
-          predictions,
-          totalScorePrediction,
-          year
-        });
-        setHypotheticalStandings(newStandings);
-      } catch (error) {
-        if (error instanceof Error) {
-          toast({ 
-            title: 'Error calculating standings:', 
-            description: error.message, 
-            variant: 'destructive' 
-          });
-        }
-        setHypotheticalStandings(standings);
-      }
-    };
-
-    updateHypotheticalStandings();
-  }, [predictions, standings, scorePredictions, year, hypotheticalStandingsMutation]);
-
-  // Handle prediction selection
-  const handlePredictionSelect = async (gameId: string, teamId: string) => {
-    try {
-      // If clicking the same team, remove the prediction
-      if (predictions[gameId] === teamId) {
-        setPredictions(prev => {
-          const newPredictions = { ...prev };
-          delete newPredictions[gameId];
-          return newPredictions;
-        });
+  // Clicking the selected team clears the prediction; any other team replaces it
+  const handlePredictionSelect = (gameId: string, teamId: string) => {
+    setPredictions(prev => {
+      const next = { ...prev };
+      if (next[gameId] === teamId) {
+        delete next[gameId];
       } else {
-        // Otherwise, set or update the prediction
-        setPredictions(prev => ({
-          ...prev,
-          [gameId]: teamId
-        }));
+        next[gameId] = teamId;
       }
-
-    } catch (error) {
-      // Revert local state if save fails
-      setPredictions(prev => {
-        const newPredictions = { ...prev };
-        delete newPredictions[gameId];
-        return newPredictions;
-      });
-
-      if (error instanceof Error) {
-        toast({ 
-          title: 'Error saving prediction:', 
-          description: error.message, 
-          variant: 'destructive' 
-        });
-      } else {
-        toast({ 
-          title: 'Error saving prediction', 
-          variant: 'destructive' 
-        });
-      }
-    }
+      return next;
+    });
   };
 
   const handleScorePrediction = (gameId: string, scores: { homeScore: number; awayScore: number }) => {
@@ -116,7 +55,7 @@ export default function PredictionsPage() {
   };
   
   const activeGames = games.filter(game => !game.isComplete);
-  const loading = gamesLoading || standingsLoading || hypotheticalStandingsMutation.isPending;
+  const loading = gamesLoading || standingsLoading;
   const initialized = !gamesLoading && !standingsLoading;
 
   return (
@@ -138,9 +77,14 @@ export default function PredictionsPage() {
             <CardTitle>Predicted Standings</CardTitle>
           </CardHeader>
           <CardContent>
+            {hypothetical.isError && (
+              <p role="alert" className="mb-4 text-sm text-red-500">
+                {hypothetical.error.message}
+              </p>
+            )}
             <Leaderboard
               condensed={true}
-              standingsOverride={hypotheticalStandings}
+              standingsOverride={displayedStandings}
               loading={loading}
             />
           </CardContent>

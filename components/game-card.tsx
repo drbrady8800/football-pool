@@ -93,6 +93,10 @@ export function BaseGameCard({
   const isGenericHomeTeam = !homeTeam;
   const isGenericAwayTeam = !awayTeam;
 
+  // A TBD team has no real id, so it can never be picked
+  const leftSelectable = selectable && leftTeam !== genericTeam;
+  const rightSelectable = selectable && rightTeam !== genericTeam;
+
   const handleTeamClick = (teamId: string, e: React.MouseEvent) => {
     if (selectable && onTeamSelect) {
       e.stopPropagation();
@@ -184,8 +188,8 @@ export function BaseGameCard({
       
       {selectable && (
         <>
-          <SelectionCircle isSelected={selectedTeamId === leftTeam.id} position="left" />
-          <SelectionCircle isSelected={selectedTeamId === rightTeam.id} position="right" />
+          {leftSelectable && <SelectionCircle isSelected={selectedTeamId === leftTeam.id} position="left" />}
+          {rightSelectable && <SelectionCircle isSelected={selectedTeamId === rightTeam.id} position="right" />}
         </>
       )}
       
@@ -193,8 +197,8 @@ export function BaseGameCard({
         <div className="w-full grid grid-cols-2 md:col-span-12 md:grid-cols-12 items-center">
           {/* Home Team */}
           <div 
-            className={`col-span-1 md:col-span-4 flex flex-col md:flex-row md:items-center gap-4 z-10 ${selectable ? 'cursor-pointer' : ''}`}
-            onClick={selectable ? (e) => handleTeamClick(leftTeam.id, e) : undefined}
+            className={`col-span-1 md:col-span-4 flex flex-col md:flex-row md:items-center gap-4 z-10 ${leftSelectable ? 'cursor-pointer' : ''}`}
+            onClick={leftSelectable ? (e) => handleTeamClick(leftTeam.id, e) : undefined}
           >
             <div className="relative w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center p-2">
               <img src={leftTeam.logoUrl} alt={`${leftTeam.name} logo`} className="w-12 h-12 object-contain" />
@@ -212,8 +216,8 @@ export function BaseGameCard({
 
           {/* Away Team */}
           <div 
-            className={`col-span-1 md:col-span-4 flex flex-col-reverse md:flex-row items-end md:items-center justify-end gap-4 z-10 ${selectable ? 'cursor-pointer' : ''}`}
-            onClick={selectable ? (e) => handleTeamClick(rightTeam.id, e) : undefined}
+            className={`col-span-1 md:col-span-4 flex flex-col-reverse md:flex-row items-end md:items-center justify-end gap-4 z-10 ${rightSelectable ? 'cursor-pointer' : ''}`}
+            onClick={rightSelectable ? (e) => handleTeamClick(rightTeam.id, e) : undefined}
           >
             <div className="text-right min-w-0">
               <h3 className="font-bold text-lg">{rightTeam.name}</h3>
