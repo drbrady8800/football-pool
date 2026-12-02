@@ -6,6 +6,7 @@ import db from "@/db/db";
 import picks from "@/db/schema/picks";
 import users from "@/db/schema/users";
 import type { PlayerRow, PoolUser } from "@/lib/access";
+import { normalizePlayerName } from "@/lib/players";
 
 export type LinkValues = { clerkUserId: string; email: string | null; isAdmin: boolean };
 export type ClaimResult = "ok" | "already_linked" | "taken" | "name_taken" | "email_taken";
@@ -45,7 +46,8 @@ function linkColumns(values: LinkValues) {
 }
 
 // Drizzle wraps the pg error in error.cause, so walk the chain. Returns the
-// claim code for a unique violation on a link column, or null to rethrow.
+// claim code for a unique violation on a link column or the name index, or
+// null to rethrow.
 export function uniqueViolationResult(error: unknown): ClaimResult | null {
   let current: unknown = error;
   for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
@@ -53,6 +55,7 @@ export function uniqueViolationResult(error: unknown): ClaimResult | null {
     if (code === "23505") {
       if (constraint === "users_clerk_user_id_unique") return "already_linked";
       if (constraint === "users_email_unique") return "email_taken";
+      if (constraint === "users_name_lower_uidx") return "name_taken";
       return null;
     }
     current = cause;
@@ -106,20 +109,21 @@ export async function claimPlayer(playerId: string, values: LinkValues): Promise
   }
 }
 
-// Names already have duplicates, so no unique index is possible: the advisory
-// lock serialises creators so the name check and insert cannot interleave.
+// users_name_lower_uidx makes names unique ignoring case and outer spaces; the
+// lookup returns name_taken without a failed insert, and the advisory lock
+// serialises creators so the name check and insert cannot interleave.
 export async function createPlayer(name: string, values: LinkValues): Promise<ClaimResult> {
-  const trimmed = name.trim();
+  const normalized = normalizePlayerName(name);
   try {
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext('create-player'))`);
       const clash = await tx
         .select({ id: users.id })
         .from(users)
-        .where(sql`lower(trim(${users.name})) = lower(${trimmed}::text)`)
+        .where(sql`lower(btrim(${users.name})) = lower(${normalized}::text)`)
         .limit(1);
       if (clash.length > 0) return "name_taken";
-      await tx.insert(users).values({ name: trimmed, ...linkColumns(values) });
+      await tx.insert(users).values({ name: normalized, ...linkColumns(values) });
       return "ok";
     });
   } catch (error) {

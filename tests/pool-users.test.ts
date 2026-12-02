@@ -21,6 +21,11 @@ test("an unwrapped pg error is mapped too", () => {
   assert.equal(uniqueViolationResult(pgError("23505", "users_email_unique")), "email_taken");
 });
 
+test("a name index unique violation means name_taken", () => {
+  assert.equal(uniqueViolationResult(wrap(pgError("23505", "users_name_lower_uidx"))), "name_taken");
+  assert.equal(uniqueViolationResult(wrap(pgError("23505", "picks_user_game_uidx"))), null);
+});
+
 test("other unique constraints and other errors are not mapped", () => {
   assert.equal(uniqueViolationResult(wrap(pgError("23505", "users_pkey"))), null);
   assert.equal(uniqueViolationResult(wrap(pgError("22P02"))), null);
