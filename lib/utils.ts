@@ -34,3 +34,10 @@ export function isFirstPlace(standing: Standing, standings: Standing[]): boolean
   const highestPoints = Math.max(...standings.map(s => s.points))
   return standing.points === highestPoints;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Checked before an id reaches SQL, so a malformed one is never a 22P02 error.
+export function isUuid(value: string): boolean {
+  return UUID.test(value);
+}

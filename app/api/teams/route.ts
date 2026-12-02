@@ -1,10 +1,11 @@
 import { updateTeams, ingestTeams } from "@/db/utils/ingest-teams"
 import { errorMessage } from "@/lib/server/error-message";
+import { withAdmin } from "@/lib/server/viewer";
 import { getBowlYear } from "@/lib/utils";
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: Request) {
+export const POST = withAdmin(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
     const yearParam = searchParams.get('year');
@@ -33,9 +34,9 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-}
+});
 
-export async function PUT(request: Request) {
+export const PUT = withAdmin(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
     const yearParam = searchParams.get('year');
@@ -64,4 +65,4 @@ export async function PUT(request: Request) {
       { status: 500 }
     );
   }
-}
+});

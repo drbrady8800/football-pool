@@ -12,7 +12,7 @@ export type GameWithTeams = Game & { homeTeam: InferSelectModel<typeof teams>, a
 
 // Picks
 export type Pick = InferSelectModel<typeof picks>;
-export type PickWithGameTeamUser = Pick & { game: GameWithTeams, winningTeam: Team, losingTeam: Team, user: User };
+export type PickWithGameTeamUser = Pick & { game: GameWithTeams, winningTeam: Team, losingTeam: Team, user: PublicUser };
 
 // Score Predictions
 export type ScorePrediction = InferSelectModel<typeof scorePredictions>;
@@ -23,4 +23,6 @@ export type Team = InferSelectModel<typeof teams>;
 // Users: only these columns are ever sent to the client; email, admin status
 // and the Clerk link stay on the server.
 export const publicUserColumns = { id: true, name: true } as const;
-export type User = { [K in keyof typeof publicUserColumns]: InferSelectModel<typeof users>[K] };
+type UserRow = InferSelectModel<typeof users>;
+export type PublicUser = { id: UserRow["id"]; name: UserRow["name"] };
+export type User = PublicUser;

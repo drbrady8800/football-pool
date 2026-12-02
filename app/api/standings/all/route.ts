@@ -10,10 +10,11 @@ import { loadSeasonScoringData } from "@/db/utils/load-season";
 import { getChampionshipTotal, getTiebreakResults } from "@/lib/scoring";
 import { getBowlYear } from "@/lib/utils";
 import { type StandingChartColumn } from "@/lib/types";
+import { withPublic } from "@/lib/server/viewer";
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
+export const GET = withPublic(async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const yearParam = searchParams.get('year');
   const season = yearParam ? parseInt(yearParam, 10) : getBowlYear();
@@ -109,4 +110,4 @@ export async function GET(request: Request) {
     console.error('Error calculating standings over time:', error);
     return Response.json({ error: 'Failed to calculate standings over time' }, { status: 500 });
   }
-}
+});
