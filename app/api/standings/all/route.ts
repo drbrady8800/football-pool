@@ -1,15 +1,13 @@
-import { and, eq, sql } from "drizzle-orm";
 import { alias } from 'drizzle-orm/pg-core';
+import { eq, sql } from "drizzle-orm";
 
 import db from "@/db/db";
 import games from "@/db/schema/games";
-import picks from "@/db/schema/picks";
-import users from "@/db/schema/users";
 import teams from "@/db/schema/teams";
 import { loadSeasonScoringData } from "@/db/utils/load-season";
-import { getChampionshipTotal, getTiebreakResults } from "@/lib/scoring";
+import { computeTimeline, TIEBREAK_ROW_ID } from "@/lib/scoring";
 import { getBowlYear } from "@/lib/utils";
-import { type StandingChartColumn } from "@/lib/types";
+import { type StandingChartRow } from "@/lib/types";
 import { withPublic } from "@/lib/server/viewer";
 
 export const dynamic = 'force-dynamic';
@@ -27,84 +25,28 @@ export const GET = withPublic(async (request: Request) => {
   }
 
   try {
-    // Alias tables for home and away teams
     const homeTeam = alias(teams, 'homeTeam');
     const awayTeam = alias(teams, 'awayTeam');
 
-    // Get cumulative points for each user after each game
-    const results = await db
-      .select({
-        gameId: games.id,
-        gameName: sql<string>`${homeTeam.abbreviation} || ' vs ' || ${awayTeam.abbreviation}`,
-        gameDate: games.gameDate,
-        userId: users.id,
-        cumulativePoints: sql<number>`
-          sum(${picks.pointsEarned})
-          over (
-            partition by ${users.id} 
-            order by ${games.gameDate} 
-            rows between unbounded preceding and current row
-          )
-        `,
-      })
-      .from(users)
-      .leftJoin(picks, eq(picks.userId, users.id))
-      .leftJoin(games, eq(picks.gameId, games.id))
-      .leftJoin(homeTeam, eq(games.homeTeamId, homeTeam.id))
-      .leftJoin(awayTeam, eq(games.awayTeamId, awayTeam.id))
-      .where(
-        and(
-          eq(games.season, season),
-          eq(games.isComplete, true)
-        )
-      )
-      .orderBy(games.gameDate, users.id);
+    const [timeline, labels] = await Promise.all([
+      loadSeasonScoringData(season).then(computeTimeline),
+      db
+        .select({
+          gameId: games.id,
+          label: sql<string>`coalesce(${homeTeam.abbreviation}, 'TBD') || ' vs ' || coalesce(${awayTeam.abbreviation}, 'TBD')`
+        })
+        .from(games)
+        .leftJoin(homeTeam, eq(games.homeTeamId, homeTeam.id))
+        .leftJoin(awayTeam, eq(games.awayTeamId, awayTeam.id))
+        .where(eq(games.season, season))
+    ]);
+    const labelById = new Map(labels.map((l) => [l.gameId, l.label]));
+    const data: StandingChartRow[] = timeline.map((row) => ({
+      ...row,
+      game: row.gameId === TIEBREAK_ROW_ID ? 'Tie Breaker' : (labelById.get(row.gameId) ?? 'TBD vs TBD')
+    }));
 
-    // Transform the data into the desired format
-    const gameStandings: StandingChartColumn[] = [];
-    let currentGame: string | null = null;
-    let currentStanding: StandingChartColumn | null = null;
-
-    results.forEach((row) => {
-      if (currentGame !== row.gameName) {
-        if (currentStanding) {
-          gameStandings.push(currentStanding);
-        }
-        currentGame = row.gameName;
-        currentStanding = {
-          game: row.gameName,
-        };
-      }
-    
-      if (currentStanding) {
-        currentStanding[row.userId] = row.cumulativePoints;
-      }
-    });
-    
-    // Always push the last standing after the loop
-    if (currentStanding) {
-      gameStandings.push(currentStanding);
-    }
-    
-    // Then handle prediction points
-    const data = await loadSeasonScoringData(season);
-    const championshipTotal = getChampionshipTotal(data.games);
-    const lastStanding = gameStandings.at(-1);
-    if (championshipTotal !== null && lastStanding) {
-      const tiebreak = getTiebreakResults(data.scorePredictions, championshipTotal);
-      const scoreStanding: StandingChartColumn = {
-        game: 'Tie Breaker',
-      };
-      for (const userId in tiebreak) {
-        if (!(userId in lastStanding)) continue;
-        scoreStanding[userId] = Number(lastStanding[userId]) + tiebreak[userId].points;
-      }
-      if (Object.keys(tiebreak).length > 0) {
-        gameStandings.push(scoreStanding);
-      }
-    }
-
-    return Response.json(gameStandings);
+    return Response.json(data);
 
   } catch (error) {
     console.error('Error calculating standings over time:', error);
