@@ -3,6 +3,7 @@
 import { GameCard } from "@/components/game-card";
 import { placeholderTeam, type Side, slotSides } from "@/lib/bracket-display";
 import { getPickState } from "@/lib/pick-state";
+import type { ReachContext } from "@/lib/reach";
 import type { SeasonBracket, BracketSlotView } from "@/lib/season-bracket";
 import type { SlotWinners } from "@/lib/user-bracket";
 import type { PickWithGameTeamUser } from "@/db/types";
@@ -12,11 +13,11 @@ type Props = {
   view: BracketSlotView;
   picks: Map<string, PickWithGameTeamUser> | null; // gameId -> the shown player's pick; null = results only
   winners: SlotWinners | null;
-  eliminated: string[];
+  reach: ReachContext;
 };
 
 // One game of the bracket: the shared game card, with unknown sides filled in and the shown player's pick on top.
-export function BracketCard({ bracket, view, picks, winners, eliminated }: Props) {
+export function BracketCard({ bracket, view, picks, winners, reach }: Props) {
   const { game } = view;
   const sides = slotSides(bracket, view, winners);
   const teamOf = (s: Side) => ("team" in s ? s.team : placeholderTeam(s.placeholder));
@@ -33,7 +34,7 @@ export function BracketCard({ bracket, view, picks, winners, eliminated }: Props
         href={`/games/${game.id}`}
         pick={pick ? {
           winner: pick.winningTeam,
-          state: getPickState(game, pick.winningTeamId, eliminated),
+          state: getPickState(game, pick.winningTeamId, reach),
           pointsEarned: pick.pointsEarned === null ? null : Number(pick.pointsEarned)
         } : undefined}
       />
