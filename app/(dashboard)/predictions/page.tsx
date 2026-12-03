@@ -63,7 +63,7 @@ function PredictionsContent() {
   const initialized = !gamesLoading && !standingsLoading;
 
   return (
-    <div className="container mx-auto px-4">
+    <div className="container mx-auto">
       {/* Desktop Layout */}
       <div className="flex flex-col-reverse lg:flex-row gap-8">
         <GameList 
@@ -88,7 +88,7 @@ function PredictionsContent() {
               </div>
             )}
             {hypothetical.isError && !(hypothetical.error instanceof ApiError && hypothetical.error.code === 'picks_hidden') && (
-              <p role="alert" className="mb-4 text-sm text-red-500">
+              <p role="alert" className="mb-4 text-sm text-miss">
                 {hypothetical.error.message}
               </p>
             )}

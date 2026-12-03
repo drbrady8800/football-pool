@@ -1,4 +1,4 @@
-import { type Standing, type StandingChartColumn } from "@/lib/types";
+import { type Standing, type StandingChartRow } from "@/lib/types";
 import { apiFetch } from '@/lib/api/client';
 
 export async function getStandings({ numGames, year }: { numGames?: number; year?: number }): Promise<Standing[]> {
@@ -10,8 +10,8 @@ export async function getStandings({ numGames, year }: { numGames?: number; year
   return data.standings;
 }
 
-export async function getStandingsChartData(year?: number): Promise<StandingChartColumn[]> {
-  return apiFetch<StandingChartColumn[]>('/standings/all', {
+export async function getStandingsChartData(year?: number): Promise<StandingChartRow[]> {
+  return apiFetch<StandingChartRow[]>('/standings/all', {
     query: { year: year || undefined },
     errorMessage: 'Failed to fetch standings',
     fixedMessage: true
