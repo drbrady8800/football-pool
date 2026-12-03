@@ -7,8 +7,17 @@ export const MOCK_SEASON_LABEL = "Test season";
 export const MOCK_CONFERENCE = "Mock";
 export const MOCK_EMAIL_DOMAIN = "mock.invalid";
 
+// Second test season, seeded mid-bowl-season (`npm run db:seed-mock -- --live`).
+export const LIVE_MOCK_SEASON = 2098;
+export const LIVE_MOCK_SEASON_LABEL = "Live test season";
+export const MOCK_SEASONS: readonly number[] = [MOCK_SEASON, LIVE_MOCK_SEASON];
+
 export function isMockSeason(season: number): boolean {
-  return season === MOCK_SEASON;
+  return MOCK_SEASONS.includes(season);
+}
+
+export function mockSeasonLabel(season: number): string {
+  return season === LIVE_MOCK_SEASON ? LIVE_MOCK_SEASON_LABEL : MOCK_SEASON_LABEL;
 }
 
 // Seeds 1-4 (byes), then seeds 5-12 (first round), then 16 bowl teams.
@@ -38,3 +47,6 @@ export const mockSeasonConfig: SeasonConfig = {
     { slot: 11, name: "College Football Playoff National Championship", kickoff: "2100-01-20T00:30:00Z", entrants: [{ winnerOf: 9 }, { winnerOf: 10 }] }
   ]
 };
+
+// Same teams and bracket as 2099, under its own year.
+export const liveMockSeasonConfig: SeasonConfig = { ...mockSeasonConfig, season: LIVE_MOCK_SEASON };
