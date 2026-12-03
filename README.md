@@ -59,8 +59,8 @@ Names only. Never commit values. `.env.example` lists the same names.
 | `CLERK_SECRET_KEY` | Clerk secret key. Server only. |
 | `ADMIN_EMAILS` | Comma-separated emails of pool admins (`lib/server/viewer.ts`). |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Sign-in page. `/sign-in`. |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | Where sign-in goes when there is no return page. `/`. |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | Where sign-up goes when there is no return page. `/`. |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | Where sign-in goes when there is no return page. `/continue`. |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | Where sign-up goes when there is no return page. `/continue`. |
 | `CLERK_AUTHORIZED_PARTIES` | Optional. Comma-separated origins Clerk accepts (`proxy.ts`). A wrong value signs everyone out. |
 
 ## Sign-in and who can do what
@@ -127,6 +127,12 @@ A season with no config, or no bracket yet, still loads its pages. Syncing and u
 ## Picks
 
 Everyone's picks are hidden until the first game of the season kicks off (a bowl or a playoff game, whichever is first), then shown to all, admins included. The server enforces this in every route that returns picks, and the pages show a countdown to the lock. Scenario standings (`POST /api/standings`) open at the same time. A pick made at that instant counts as locked.
+
+### Picking on the site
+
+Players pick on `/picks`: one tap per game, saved as they go, with progress and a countdown. The playoff fills forward: a tapped team appears in its next-round game. Changing an earlier pick removes the later picks that no longer fit and says which. The tiebreaker comes last. Everything locks when the season's first game kicks off (the server refuses later saves). A pick made on the site is never replaced by a CSV upload; CSV stays on `/admin` for bulk entry.
+
+After signing in or choosing a player, someone with no picks in an open season goes straight to `/picks` (through `/continue`); everyone else goes back where they were.
 
 ## Bracket
 
