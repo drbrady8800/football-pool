@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getSeasonConfig } from "@/config/seasons";
+import { toIdBracket } from "@/lib/user-bracket";
+import {
+  parsePickSaveBody, pickProgress, pickSaveMessage, planPickSave,
+  type PickChoice, type SheetGame, type StoredPick
+} from "@/lib/pick-sheet";
+
+const config = getSeasonConfig(2025)!;
+const bracket = toIdBracket(config.bracket!, new Map(config.teams.map((t) => [t, `t:${t}`])));
+const games: SheetGame[] = [
+  ...bracket.map((s) => {
+    const [a, b] = s.entrants;
+    return {
+      id: `g${s.slot}`, cfpSlot: s.slot,
+      homeTeamId: s.slot <= 4 && "team" in a ? a.team : null,
+      awayTeamId: s.slot <= 4 && "team" in b ? b.team : null
+    };
+  }),
+  { id: "b1", cfpSlot: null, homeTeamId: "t:Duke", awayTeamId: "t:Navy" }
+];
+const plan = (stored: StoredPick[], choices: PickChoice[]) => planPickSave({ bracket, games, stored, choices });
+const site = (m: Record<string, [string, string]>): StoredPick[] =>
+  Object.entries(m).map(([gameId, [w, l]]) => ({ gameId, winningTeamId: w, losingTeamId: l, source: "site" as const }));
+const ok = (r: ReturnType<typeof plan>) => { assert.ok(r.ok); return r.plan; };
+
+test("bowl: winner and loser from the game; a team not in it is refused", () => {
+  const r = plan([], [{ gameId: "b1", winningTeamId: "t:Navy" }]);
+  assert.deepEqual(r.ok && r.plan.upserts, [{ gameId: "b1", winningTeamId: "t:Navy", losingTeamId: "t:Duke" }]);
+  assert.deepEqual(plan([], [{ gameId: "b1", winningTeamId: "t:Miami" }]), { ok: false, code: "not_playing", gameId: "b1" });
+  assert.deepEqual(plan([], [{ gameId: "zz", winningTeamId: "t:Navy" }]), { ok: false, code: "unknown_game", gameId: "zz" });
+});
+test("one tap, then the next round in the same call", () => {
+  const r = plan([], [{ gameId: "g2", winningTeamId: "t:Miami" }, { gameId: "g5", winningTeamId: "t:Miami" }]);
+  assert.deepEqual(r.ok && r.plan.upserts.find((u) => u.gameId === "g5"), { gameId: "g5", winningTeamId: "t:Miami", losingTeamId: "t:Ohio State" });
+  assert.deepEqual(plan([], [{ gameId: "g5", winningTeamId: "t:Ohio State" }]), { ok: false, code: "not_ready", gameId: "g5" });
+});
+test("changing a first-round pick deletes and names the later picks it fed, and re-points the loser of one that still fits", () => {
+  const stored = site({ g2: ["t:Miami", "t:Texas A&M"], g5: ["t:Miami", "t:Ohio State"], g9: ["t:Miami", "t:Ole Miss"], g8: ["t:Ole Miss", "t:Georgia"], g3: ["t:Ole Miss", "t:Tulane"] });
+  const r = plan(stored, [{ gameId: "g2", winningTeamId: "t:Texas A&M" }]);
+  assert.ok(r.ok);
+  assert.deepEqual([r.plan.deletes, r.plan.cleared.map((c) => [c.gameId, c.team, c.because])], [["g5", "g9"], [["g5", "t:Miami", 2], ["g9", "t:Miami", 2]]]);
+  const r2 = plan(site({ g2: ["t:Miami", "t:Texas A&M"], g5: ["t:Ohio State", "t:Miami"] }), [{ gameId: "g2", winningTeamId: "t:Texas A&M" }]);
+  assert.deepEqual(r2.ok && r2.plan.upserts.find((u) => u.gameId === "g5")?.losingTeamId, "t:Texas A&M");
+});
+test("re-tapping: a CSV pick becomes a site pick; an unchanged site pick writes nothing", () => {
+  const csv = [{ gameId: "b1", winningTeamId: "t:Navy", losingTeamId: "t:Duke", source: "csv" as const }];
+  assert.equal(ok(plan(csv, [{ gameId: "b1", winningTeamId: "t:Navy" }])).upserts.length, 1);
+  const same = [{ ...csv[0], source: "site" as const }];
+  assert.deepEqual(ok(plan(same, [{ gameId: "b1", winningTeamId: "t:Navy" }])), { upserts: [], deletes: [], cleared: [], picks: same });
+});
+test("request body", () => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  assert.deepEqual(parsePickSaveBody({ score: 51 }), { choices: [], score: 51 });
+  for (const bad of [null, {}, { score: 201 }, { score: -1 }, { score: 1.5 }, { score: "40" }, { choices: [] },
+    { choices: [{ gameId: id, winningTeamId: "x" }] }, { choices: [{ gameId: id, winningTeamId: id }, { gameId: id, winningTeamId: id }] }])
+    assert.equal(parsePickSaveBody(bad), null, JSON.stringify(bad));
+});
+test("progress and messages", () => {
+  const g = Array.from({ length: 41 }, (_, i) => ({ id: `x${i}`, cfpSlot: null, homeTeamId: null, awayTeamId: null }));
+  assert.equal(pickProgress(g, g.slice(0, 27).map((x) => ({ gameId: x.id }))).label, "27 of 41 picked");
+  assert.equal(pickSaveMessage("locked"), "Picks are locked. The first game has started, so this pick was not saved.");
+});
