@@ -5,7 +5,7 @@ import React from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useYear } from "@/lib/contexts/year-context"
+import { useYear, useYearHref } from "@/lib/contexts/year-context"
 import { useStandings } from "@/lib/api/hooks/use-standings"
 import { rankByPoints } from "@/lib/scoring"
 import { type Standing } from "@/lib/types"
@@ -54,6 +54,7 @@ export default function Leaderboard({
   sortBy = 'total'
 }: LeaderboardProps) {
   const { year } = useYear()
+  const yearHref = useYearHref()
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year, gameCount)
 
   const allGameCompleted = standings.every(standing => standing.maxPoints === standing.points);
@@ -100,7 +101,7 @@ export default function Leaderboard({
 
           return (
             <Link
-              href={`/leaderboard/${standing.userId}`}
+              href={yearHref(`/leaderboard/${standing.userId}`)}
               key={standing.userId}
               className="block"
             >

@@ -5,9 +5,11 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
 import { safeReturnPath } from "@/lib/access";
+import { useYearHref } from "@/lib/contexts/year-context";
 
 function JoinLink({ from }: { from?: string }) {
-  const back = safeReturnPath(from);
+  const yearHref = useYearHref();
+  const back = safeReturnPath(yearHref(from ?? "/"));
   const href = back === "/" ? "/welcome" : `/welcome?from=${encodeURIComponent(back)}`;
   return (
     <Link

@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useUserHistory } from "@/lib/api/hooks/use-users";
 import { finishParts } from "@/lib/scoring";
 import { type SeasonHistory as Season } from "@/lib/types";
+import { withYear } from "@/lib/year";
 
 const unit = (n: number) => (n === 1 ? "point" : "points");
 
@@ -53,7 +54,7 @@ function Row({ s, userId, current, circled }: { s: Season; userId: string; curre
         </div>
       ) : (
         <Link
-          href={`/leaderboard/${userId}?year=${s.season}`}
+          href={withYear(`/leaderboard/${userId}`, s.season)}
           className={`${cls} rounded-sm hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
         >
           {body}

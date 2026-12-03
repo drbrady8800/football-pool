@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
+import { useYearHref } from "@/lib/contexts/year-context";
 
 interface CardHeaderWithLinkProps {
   title: string;
@@ -17,11 +18,12 @@ export default function CardHeaderWithLink({
   href,
 }: CardHeaderWithLinkProps) {
   const router = useRouter();
+  const yearHref = useYearHref();
 
   return (
     <CardHeader
       className="cursor-pointer group"
-      onClick={() => router.push(href)}
+      onClick={() => router.push(yearHref(href))}
     >
       <div className="flex items-center">
         <div className="flex flex-col gap-1.5">

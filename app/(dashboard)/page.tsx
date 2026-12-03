@@ -24,9 +24,11 @@ import { useUsers } from "@/lib/api/hooks/use-users";
 import { type User } from "@/db/types";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { useYearHref } from "@/lib/contexts/year-context";
 
 export default function HomePage() {
   const router = useRouter()
+  const yearHref = useYearHref()
   const { year } = useYear()
   const { data: allGames = [], isLoading: gamesLoading } = useGames(year)
   const { data: users = [], isLoading: usersLoading } = useUsers(year)
@@ -65,7 +67,7 @@ export default function HomePage() {
                 ))}
               </SelectContent>
             </Select>
-            <Button onClick={() => router.push(`/leaderboard/${effectiveUser?.id}`)}>View Picks</Button>
+            <Button onClick={() => router.push(yearHref(`/leaderboard/${effectiveUser?.id}`))}>View Picks</Button>
           </div>
         </CardContent>
       </Card>

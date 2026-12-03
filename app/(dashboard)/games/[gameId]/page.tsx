@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
-import { useYear } from '@/lib/contexts/year-context';
+import { useYear, useYearHref } from '@/lib/contexts/year-context';
 import { useGameById } from '@/lib/api/hooks/use-games';
 import { usePicks } from '@/lib/api/hooks/use-picks';
 import { GameCardSkeleton, InfoGameCard } from '@/components/game-card';
@@ -19,6 +19,7 @@ export default function GameIdPage({
 }) {
   const { gameId } = React.use(params)
   const { year } = useYear()
+  const yearHref = useYearHref()
   const { data: game, isLoading: gameLoading } = useGameById(gameId, year)
   const { data: picks = [], isLoading: picksLoading } = usePicks({ gameId, year })
   
@@ -129,7 +130,7 @@ export default function GameIdPage({
                   {homeTeamPicks.map((pick) => (
                     <Link 
                       key={pick.id}
-                      href={`/leaderboard/${pick.userId}`}
+                      href={yearHref(`/leaderboard/${pick.userId}`)}
                       className={`group relative text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex items-center justify-between cursor-pointer">
@@ -159,7 +160,7 @@ export default function GameIdPage({
                   {awayTeamPicks.map((pick) => (
                     <Link 
                       key={pick.id}
-                      href={`/leaderboard/${pick.userId}`}
+                      href={yearHref(`/leaderboard/${pick.userId}`)}
                       className={`group relative text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex items-center justify-between">
@@ -204,7 +205,7 @@ export default function GameIdPage({
                   {teamPicks.map((pick) => (
                     <Link 
                       key={pick.id}
-                      href={`/leaderboard/${pick.userId}`}
+                      href={yearHref(`/leaderboard/${pick.userId}`)}
                       className={`group relative text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex items-center justify-between">

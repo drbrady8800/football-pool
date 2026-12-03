@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { YearLink } from "@/components/year-link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +17,7 @@ export function AdminOnly({ name }: { name: string | null }) {
       )}
       <CardFooter>
         <Button asChild>
-          <Link href="/leaderboard">Go to the leaderboard</Link>
+          <YearLink href="/leaderboard">Go to the leaderboard</YearLink>
         </Button>
       </CardFooter>
     </Card>
