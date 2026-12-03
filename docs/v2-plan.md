@@ -1,5 +1,7 @@
 # Football Pool v2.0 — Work Plan
 
+**Status (2026-12-03):** all phases except 8 are live (PRs #2–#17), plus a UI/UX polish pass. In progress: all-or-nothing picks (below, Phase 6) and a Compare page redesign. Next: Phase 8. Execution history: `docs/superpowers/plans/2026-12-02-v2-execution-schedule.md`.
+
 Handoff doc for a planning/implementation session. Each item has: **where** (file:line, as of 2026-11-29), **today**, **gap**, **effort** (S ≤ 1h · M ≈ half-day · L ≈ 1–2 days), and **strategy**. Line numbers are from read-only Explore passes — re-verify before editing.
 
 ## Ground rules (from the owner)
@@ -140,7 +142,8 @@ Phase 9 (owner, 2026-12-02): 9.5 (mock season) right after Phase 2, before Phase
 - **Today:** `POST /api/picks` (`app/api/picks/route.ts:67-111`) is CSV-only. Reusable: `PickableGameCard` (`game-card.tsx:257`), used in `games-list.tsx:75-85` and `score-prediction-form.tsx`.
 - **Strategy:** authenticated JSON `PUT /api/picks/me` upserting one user's picks (relies on 2.3 unique index); lock each game at kickoff (server-enforced); bracket validation reusing `processCFPPicks` logic; client auto-fills later CFP rounds from earlier picks (5.3); championship score (tiebreaker) input; autosave with clear "saved/locked" state, progress ("27/41 picked"), deadline countdown. CSV upload stays on `/admin` but switches to upsert.
 - **Owner, 2026-12-02:** after sign-in, a player with no picks for an open season goes straight to the picks page (9.3); the form follows 9.2 and 9.4.
-- **Open questions:** pick deadline — per game at kickoff, or all picks locked before the first bowl? Can players see others' picks before lock?
+- **Answered:** all picks lock before the first bowl; others' picks stay hidden until lock (see Owner decisions).
+- **Owner, 2026-12-03 — all or nothing:** it must not be possible to make only some picks. Taps (and the tiebreaker) autosave a private **draft**. "Submit my picks" sits at the top and the bottom of the page and is enabled only when every bowl, the whole bracket and the tiebreaker are filled; a confirm dialog warns it is final. A submitted sheet is **final** (no edits, even before lock). A sheet not submitted by lock is **not entered** (no picks, no points, absent from standings and every other view). CSV upload rejects incomplete players. Stored as a `pick_submissions` row per player and season; existing 2024/2025 sheets are backfilled as submitted.
 
 ---
 
@@ -253,13 +256,21 @@ Much of the pool is the owner's family, many of them older. The site should look
 - **Names:** all player names are trimmed; `Curtis` and `Curtis ` are one person and are merged. (2.4)
 - **Account mapping:** admins can map a sign-in or new player to an existing player (merge), and each player sees their history across seasons. (1, 2.5, 2.6)
 - **Site beats CSV:** picks made on the site are never overwritten by a CSV upload. (2.3, 6)
-- **Trend chart:** five highlighted players, "CFP only" shows season totals; no bottom tab bar for now; one game card everywhere. (7.4, 4.x)
+- **Trend chart:** five highlighted players, "CFP only" shows season totals; no bottom tab bar for now; one game card everywhere (see 2026-12-03 below for which card). (7.4, 4.x)
 - **Domain:** owner is buying one (used by Clerk production and email).
 - **Email receipts of picks:** a Phase 8, only if a free service works.
 - **Sign-in:** Clerk free tier. No magic links; not everyone has Google → email+password, social optional. (Phase 1)
 - **Pick lock:** every pick locks before the first bowl kicks off. (Phase 6)
 - **Visibility:** others' picks hidden until lock. Enforce server-side in `GET /api/picks` (not just UI). (Phase 6, 7.6, 7.7)
-- **Two columns:** yes, two columns on phones too → compact card variant. (4.3)
+- ~~**Two columns:** two columns on phones too~~ → **One card per row on phones is fine** (owner, 2026-12-03: the two-column request was over-read). (4.3)
 - **Alive on top:** upcoming bowls + CFP picks with teams still alive first, finished games last. (4.4)
 - **Add score to prediction:** show and enter the championship total-score tiebreaker. (7.3, Phase 6)
 - **New season setup:** a typed config file per season (e.g. `config/seasons/2026.ts` with teams, byes, bracket) replacing the year maps in `db/consts.ts`. (2.1, 3.1)
+
+## Owner decisions (2026-12-03)
+- **Original game cards:** the pre-v2 cards (`components/game-card/*`: team-color gradients, round white logo badges, green check / red X) are back, literally, not restyled. Their logic was made sound (no-winner finals pending, live scores, swapped matchups, missing logos). Their look is off-limits; only display bugs get fixed. This supersedes the UI plan's team-color card and the PR #10 gradient restyle.
+- **Bracket:** `/bracket` uses its own classic matchup cells (two-row boxes joined by connector lines), not the game cards.
+- **Design:** direction "Pick sheet and pen" (`docs/design-direction.md`): Instrument Sans everywhere; ink/paper/page greys; ballpoint blue `#1E3FAE`; goldenrod kept; won `#15803D` / lost `#B91C1C`. The only playful layer is die-cut **stickers** (crown, toilet bowl, star, trophy), not handwriting. The active nav item gets a sketched ballpoint underline. See `docs/design.md`.
+- **Picks are all or nothing:** draft autosave, submit when complete, submitted is final, unsubmitted at lock is not entered, CSV rejects partial. (Phase 6)
+- **Compare page:** must be intuitive: plain-language summary first, differences ordered by what is at stake, every highlight explained in words.
+- **Workflow:** Claude merges PRs once Vercel checks pass. Stale Neon `preview/*` branches of merged PRs are deleted (free plan: 10 branches).
