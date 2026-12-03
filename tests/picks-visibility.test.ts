@@ -30,3 +30,24 @@ test("every route that reads picks hides other players' picks until lock", () =>
     assert.match(all, HIDES, `${name} reads picks without the lock check; use loadPicksWindow or add it to ALLOWED with a reason`);
   }
 });
+
+// Drafts must never be counted: a module that reads the picks tables must filter through the
+// submissions rule (db/utils/submissions.ts) unless it is one of the reviewed writers below.
+const READS_PICK_TABLES = /schema\/(picks|scorePredictions)\b|query\.(picks|scorePredictions)/;
+const SUBMITTED_FILTER = /isSubmitted\(|pickSubmissions/;
+const DRAFT_SAFE: Record<string, string> = {
+  "db/utils/pick-sheet.ts": "the owner's own draft, loaded and saved",
+  "db/utils/ingest-picks.ts": "admin CSV writer; creates submissions",
+  "db/utils/score-season-picks.ts": "writes points on stored picks; every read filters",
+  "db/utils/pool-users.ts": "admin status lists draft and submitted apart",
+  "db/utils/submissions.ts": "the rule itself"
+};
+
+test("every module that reads picks or tiebreaker guesses filters out drafts", () => {
+  for (const file of [...globSync("app/api/**/route.ts"), ...globSync("db/utils/*.ts")]) {
+    const name = file.replaceAll("\\", "/");
+    const source = readFileSync(file, "utf8");
+    if (!READS_PICK_TABLES.test(source) || name in DRAFT_SAFE) continue;
+    assert.match(source, SUBMITTED_FILTER, `${name} reads picks without isSubmitted(); drafts would be counted`);
+  }
+});

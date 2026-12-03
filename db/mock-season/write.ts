@@ -5,6 +5,7 @@ import { and, eq, inArray, like, ne, or, sql } from "drizzle-orm";
 import type db from "@/db/db";
 import games from "@/db/schema/games";
 import picks from "@/db/schema/picks";
+import pickSubmissions from "@/db/schema/pickSubmissions";
 import scorePredictions from "@/db/schema/scorePredictions";
 import teams from "@/db/schema/teams";
 import users from "@/db/schema/users";
@@ -52,6 +53,9 @@ async function deleteSeasonRows(tx: Tx, userIds: string[]): Promise<{ picks: num
     .delete(scorePredictions)
     .where(userIds.length ? or(eq(scorePredictions.season, MOCK_SEASON), inArray(scorePredictions.userId, userIds)) : eq(scorePredictions.season, MOCK_SEASON))
     .returning({ id: scorePredictions.id });
+  await tx
+    .delete(pickSubmissions)
+    .where(userIds.length ? or(eq(pickSubmissions.season, MOCK_SEASON), inArray(pickSubmissions.userId, userIds)) : eq(pickSubmissions.season, MOCK_SEASON));
   const gameRows = await tx.delete(games).where(eq(games.season, MOCK_SEASON)).returning({ id: games.id });
   return { picks: pickRows.length, scores: scoreRows.length, games: gameRows.length };
 }
@@ -146,6 +150,8 @@ export async function writeMockSeason(tx: Tx, data: MockSeason): Promise<MockSum
   // Match by order: insert ... returning keeps the values order.
   data.games.forEach((g, i) => gameIds.set(g.key, gameRows[i].id));
 
+  // Full sheets are submitted; "Mock Some Picks" stays a draft (a player who is not entered).
+  const draftPlayers = new Set(data.players.filter((p) => p.picks === "some").map((p) => p.name));
   if (data.picks.length) {
     await tx.insert(picks).values(
       data.picks.map((p) => ({
@@ -155,14 +161,18 @@ export async function writeMockSeason(tx: Tx, data: MockSeason): Promise<MockSum
         losingTeamId: teamIds.get(p.loser)!,
         pointsEarned: null,
         season: data.season,
-        source: "csv" as const
+        source: draftPlayers.has(p.player) ? ("site" as const) : ("csv" as const)
       }))
     );
   }
   if (data.scores.length) {
     await tx.insert(scorePredictions).values(
-      data.scores.map((s) => ({ userId: userIds.get(s.player)!, season: data.season, score: s.score, source: "csv" as const }))
+      data.scores.map((s) => ({ userId: userIds.get(s.player)!, season: data.season, score: s.score, source: draftPlayers.has(s.player) ? ("site" as const) : ("csv" as const) }))
     );
+  }
+  const submitters = data.players.filter((p) => p.picks === "all");
+  if (submitters.length) {
+    await tx.insert(pickSubmissions).values(submitters.map((p) => ({ userId: userIds.get(p.name)!, season: data.season, source: "csv" as const })));
   }
 
   // 5. Points for the finished games.

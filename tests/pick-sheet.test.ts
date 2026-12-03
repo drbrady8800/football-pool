@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { getSeasonConfig } from "@/config/seasons";
 import { toIdBracket } from "@/lib/user-bracket";
+import { resolveMatchups } from "@/lib/cfp";
 import {
   parsePickSaveBody, pickProgress, replayPending, pickSaveMessage, planPickSave,
   type PickChoice, type SheetGame, type StoredPick
@@ -91,4 +92,29 @@ test("replaying pending saves: a failed save drops out, the rest stay", () => {
   assert.deepEqual([both.picks.map((p) => p.gameId), both.score], [["b1", "g2"], 51]);
   const onlyB = replayPending({ ...base, pending: [b] });
   assert.deepEqual(onlyB.picks.map((p) => p.gameId), ["g2"]);
+});
+
+import { sheetCompleteness } from "@/lib/pick-sheet";
+test("sheetCompleteness: all bowls, every playoff slot and the tiebreaker, or it names what is missing", () => {
+  const full: StoredPick[] = site({ b1: ["t:Navy", "t:Duke"] });
+  const none = sheetCompleteness({ bracket, games, picks: full, score: null });
+  assert.deepEqual([none.complete, none.missing.slots.length, none.missing.bowls, none.missing.tiebreaker], [false, 11, [], true]);
+  assert.equal(sheetCompleteness({ bracket, games, picks: [], score: 40 }).missing.bowls[0], "b1");
+
+  // a full bracket by always taking the first side
+  let winners: Record<number, string> = {};
+  const picks = [{ gameId: "b1", winningTeamId: "t:Navy" }];
+  for (const s of [...bracket].sort((a, b) => a.slot - b.slot)) {
+    const [a] = resolveMatchups(bracket, winners)[s.slot] as [string, string];
+    winners = { ...winners, [s.slot]: a };
+    picks.push({ gameId: `g${s.slot}`, winningTeamId: a });
+  }
+  const done = sheetCompleteness({ bracket, games, picks, score: 0 });
+  assert.deepEqual([done.complete, done.missing.slots, done.picked], [true, [], 12]);
+  assert.equal(sheetCompleteness({ bracket, games, picks, score: null }).complete, false);
+  // a playoff pick that does not fit the player's own bracket does not count
+  const bad = picks.map((p) => (p.gameId === "g1" ? { ...p, winningTeamId: "t:Miami" } : p));
+  assert.equal(sheetCompleteness({ bracket, games, picks: bad, score: 0 }).complete, false);
+  // a bowl pick for a team that is not in the game does not count
+  assert.equal(sheetCompleteness({ bracket, games, picks: picks.map((p) => (p.gameId === "b1" ? { ...p, winningTeamId: "t:Texas" } : p)), score: 0 }).missing.bowls.length, 1);
 });

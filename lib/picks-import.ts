@@ -1,6 +1,9 @@
 // Plans a picks CSV upload as an upsert: nothing here touches the database.
 // The caller writes `players` and shows `report`. A bad file throws
 // PicksImportError (nothing written); a bad row skips that player only.
+// All or nothing per player: a row must have every bowl, the whole bracket and the score, or the
+// player is skipped and the missing picks are named. A complete row becomes a submitted sheet.
+// A sheet submitted on the site is final and is never replaced; a draft is.
 import type { PicksImportReport } from "@/lib/admin-report";
 import { resolveMatchups, type BracketSlot } from "@/lib/cfp";
 import { normalizePlayerName, playerNameKey } from "@/lib/players";
@@ -14,7 +17,7 @@ export class PicksImportError extends Error {
 
 type Source = "csv" | "site";
 type PlannedPick = { gameId: string; winningTeamId: string; losingTeamId: string };
-type PlannedPlayer = { userId: string | null; name: string; score: number | null; picks: PlannedPick[] };
+type PlannedPlayer = { userId: string | null; name: string; score: number; picks: PlannedPick[] };
 
 type Input = {
   season: number;
@@ -26,6 +29,7 @@ type Input = {
   games: { id: string; cfpSlot: number | null; homeTeamId: string | null; awayTeamId: string | null }[];
   picks: { userId: string; gameId: string; winningTeamId: string; source: Source }[];
   scores: { userId: string; score: number; source: Source }[];
+  submissions: { userId: string; source: Source }[];
 };
 
 const CFP_COLUMN = /^CFP Game (\d+)$/i;
@@ -104,12 +108,15 @@ export function planPicksImport(input: Input): { players: PlannedPlayer[]; repor
     }
   }
   if (bowlColumns.length === 0 && cfpColumns.size === 0) throw new PicksImportError("The file has no game columns.");
-  if (!scoreColumn) warnings.push('No "Score" column: scores left as they are');
+  if (!scoreColumn) throw new PicksImportError('The file needs a "Score" column: every player must have a championship total score.');
 
   // --- stored state ---
   const usersByKey = new Map(input.users.map((u) => [playerNameKey(u.name), u]));
   const storedPick = new Map(input.picks.map((p) => [`${p.userId}|${p.gameId}`, p]));
   const storedScore = new Map(input.scores.map((s) => [s.userId, s]));
+  const submissionByUser = new Map(input.submissions.map((s) => [s.userId, s]));
+  const bowlLabel = (g: Input["games"][number]) =>
+    g.homeTeamId && g.awayTeamId ? `${nameOf(g.homeTeamId)} vs ${nameOf(g.awayTeamId)}` : "a game whose teams are not set yet";
 
   // --- rows: the last row of a name wins, even when it is bad ---
   const rowsByKey = new Map<string, number[]>();
@@ -200,56 +207,48 @@ export function planPicksImport(input: Input): { players: PlannedPlayer[]; repor
     if (problem) return skip(problem);
     if (filePicks.length === 0 && score === null) return skip("No picks or score in this row");
 
+    // all or nothing: name every missing pick
+    const missing: string[] = [];
+    for (const g of bowlGames) if (!filePicks.some((p) => p.gameId === g.id)) missing.push(bowlLabel(g));
+    if (bracket) {
+      const cfpMissing = [...Array(11)].map((_, k) => k + 1).filter((slot) => !filePicks.some((p) => p.cfp && p.label === slotLabel(slot)));
+      if (cfpMissing.length === 11) missing.push("the whole CFP bracket");
+      else missing.push(...cfpMissing.map(slotLabel));
+    }
+    if (score === null) missing.push("the championship total score");
+    if (missing.length > 0) {
+      const shown = missing.slice(0, 6);
+      return skip(`Incomplete, not imported. Missing ${joinList(shown)}${missing.length > shown.length ? ` and ${missing.length - shown.length} more` : ""}. A player needs every pick before they are entered.`);
+    }
+
     // compare with what is stored
     const user = usersByKey.get(playerNameKey(name)) ?? null;
     const userId = user?.id ?? null;
     if (!user) newPlayers.push(name);
     const who = user?.name ?? name;
+    if (userId && submissionByUser.get(userId)?.source === "site") {
+      return skip("Already submitted on the site. Submitted picks are final, so the file's picks were not used.");
+    }
     const stored = (gameId: string) => (userId ? storedPick.get(`${userId}|${gameId}`) : undefined);
 
-    const bracketHasSitePick = filePicks.some((p) => p.cfp && stored(p.gameId)?.source === "site") ||
-      (userId !== null && [...cfpGameBySlot.values()].some((g) => stored(g)?.source === "site"));
     const planned: PlannedPick[] = [];
-    let bracketDiffers = false;
-    let bracketRows = 0;
     for (const p of filePicks) {
-      const s = stored(p.gameId);
-      if (p.cfp && bracketHasSitePick) {
-        bracketRows++;
-        if (s?.winningTeamId !== p.winningTeamId) bracketDiffers = true;
-        continue;
-      }
-      if (s?.source === "site") {
-        if (s.winningTeamId !== p.winningTeamId) {
-          warnings.push(`${who}, ${p.label}: kept ${nameOf(s.winningTeamId)}, picked on the site (file says ${nameOf(p.winningTeamId)})`);
-        }
-        continue;
-      }
+      const st = stored(p.gameId);
       planned.push({ gameId: p.gameId, winningTeamId: p.winningTeamId, losingTeamId: p.losingTeamId });
-      if (!s) added++;
-      else if (s.winningTeamId === p.winningTeamId) unchanged++;
-      else changed.push({ player: who, game: p.label, from: nameOf(s.winningTeamId), to: nameOf(p.winningTeamId) });
+      if (!st) added++;
+      else if (st.winningTeamId === p.winningTeamId) unchanged++;
+      else changed.push({ player: who, game: p.label, from: nameOf(st.winningTeamId), to: nameOf(p.winningTeamId) });
     }
-    if (bracketRows > 0 && bracketDiffers) warnings.push(`${who}, CFP bracket: kept the picks made on the site`);
+    const st = userId ? storedScore.get(userId) : undefined;
+    if (st && st.score !== score) changed.push({ player: who, game: SCORE_LABEL, from: String(st.score), to: String(score!) });
 
-    let plannedScore: number | null = null;
-    if (score !== null) {
-      const s = userId ? storedScore.get(userId) : undefined;
-      if (s?.source === "site") {
-        if (s.score !== score) warnings.push(`${who}, championship total score: kept ${s.score}, entered on the site (file says ${score})`);
-      } else {
-        plannedScore = score;
-        if (s && s.score !== score) changed.push({ player: who, game: SCORE_LABEL, from: String(s.score), to: String(score) });
-      }
-    }
-
-    players.push({ userId, name: who, score: plannedScore, picks: planned });
+    players.push({ userId, name: who, score: score!, picks: planned });
   });
 
   if (blanks > 0) warnings.push(`${blanks} blank cells ignored`);
 
   const inFile = new Set(rowsByKey.keys());
-  const withPicks = new Set(input.picks.map((p) => p.userId));
+  const withPicks = new Set(input.submissions.map((p) => p.userId));
   const notInFile = input.users
     .filter((u) => withPicks.has(u.id) && !inFile.has(playerNameKey(u.name)))
     .map((u) => u.name)

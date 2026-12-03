@@ -6,6 +6,7 @@ import db from "@/db/db";
 import games from "@/db/schema/games";
 import picks from "@/db/schema/picks";
 import teams from "@/db/schema/teams";
+import { isSubmitted } from "@/db/utils/submissions";
 import { loadSeasonScoringData } from "@/db/utils/load-season";
 import { seasonTag } from "@/db/utils/season-standings";
 import { buildScoreboard, selectScoreboardGames, type GameWithTeams, type ScoreboardSnapshot } from "@/lib/scoreboard";
@@ -16,7 +17,7 @@ export async function countPicksByGame(season: number, gameIds: string[]): Promi
   const rows = await db
     .select({ gameId: picks.gameId, teamId: picks.winningTeamId, n: sql<number>`count(*)::int` })
     .from(picks)
-    .where(sql`${picks.season} = ${season} and ${inArray(picks.gameId, gameIds)}`)
+    .where(sql`${picks.season} = ${season} and ${inArray(picks.gameId, gameIds)} and ${isSubmitted(picks.userId, picks.season)}`)
     .groupBy(picks.gameId, picks.winningTeamId);
   const counts: Record<string, Record<string, number>> = {};
   for (const r of rows) (counts[r.gameId] ??= {})[r.teamId] = r.n;

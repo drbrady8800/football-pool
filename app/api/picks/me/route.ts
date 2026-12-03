@@ -44,7 +44,7 @@ export const PUT = withUser(async (request: NextRequest, _context: unknown, user
     return Response.json(await savePickSheet(user.id, parsed.season, body));
   } catch (error) {
     if (error instanceof PickSaveError) {
-      const status = error.code === "locked" || error.code === "not_open" ? 409 : 400;
+      const status = error.code === "locked" || error.code === "not_open" || error.code === "already_submitted" ? 409 : 400;
       return Response.json({ error: pickSaveMessage(error.code), code: error.code, ...(error.gameId ? { gameId: error.gameId } : {}) }, { status });
     }
     console.error("Error saving your picks:", error);

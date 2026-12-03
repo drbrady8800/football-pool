@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { hasAnyPicks } from "@/db/utils/pick-sheet";
+import { hasSubmitted } from "@/db/utils/submissions";
 import { loadPicksWindow } from "@/db/utils/pick-lock";
 import { nextAfterSignIn, safeReturnPath } from "@/lib/access";
 import { currentSeason } from "@/lib/server/current-season";
@@ -8,7 +8,7 @@ import { getViewer } from "@/lib/server/viewer";
 
 export const dynamic = "force-dynamic";
 
-// Where to go after signing in or choosing a player: the picks page for someone with no picks in
+// Where to go after signing in or choosing a player: the picks page for someone who has not submitted picks in
 // an open season, else back where they were. Reached only from Clerk's redirect and ChoosePlayer.
 export async function GET(request: NextRequest) {
   const to = request.nextUrl.searchParams.get("to");
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     const viewer = await getViewer();
     if (viewer.state === "player") {
       const season = currentSeason();
-      const [window, hasPicks] = await Promise.all([loadPicksWindow(season), hasAnyPicks(viewer.user.id, season)]);
+      const [window, hasPicks] = await Promise.all([loadPicksWindow(season), hasSubmitted(viewer.user.id, season)]);
       target = nextAfterSignIn({ to, window, hasPicks });
     }
   } catch (error) {

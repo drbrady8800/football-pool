@@ -12,7 +12,7 @@ const cfp = ["Alabama", "Miami", "Ole Miss", "Oregon", "Miami", "Oregon", "India
 const full = (Name: string, o: Record<string, string> = {}): Record<string, string> => ({
   Name, [BOWL]: "Navy", ...Object.fromEntries(cfp.map((t, i) => [`CFP Game ${i + 1}`, t])), Score: "50", ...o });
 const run = (rows: Record<string, string>[], o: object = {}) => planPicksImport({ season: 2025, bracket: config.bracket, columns: Object.keys(rows[0] ?? { Name: "" }),
-  rows, teams, users: [{ id: "amy", name: "Amy" }], games, picks: [], scores: [], ...o });
+  rows, teams, users: [{ id: "amy", name: "Amy" }], games, picks: [], scores: [], submissions: [], ...o });
 const pick = (r: ReturnType<typeof run>, gameId: string, i = 0) => r.players[i].picks.find((p) => p.gameId === gameId);
 
 test("a full row: 12 picks, losers from the bracket, score", () => {
@@ -24,23 +24,15 @@ test("a full row: 12 picks, losers from the bracket, score", () => {
   assert.equal(r.report.added, 12);
 });
 
-test("blank cells, missing columns and missing players leave stored picks alone", () => {
-  const stored = [{ userId: "amy", gameId: "bowl", winningTeamId: "Cincinnati", source: "csv" as const }, { userId: "bob", gameId: "bowl", winningTeamId: "Navy", source: "csv" as const }];
-  const users = [{ id: "amy", name: "Amy" }, { id: "bob", name: "Bob" }];
-  const blank = run([full("Amy", { [BOWL]: "", Score: " " })], { picks: stored, users });
-  assert.deepEqual([pick(blank, "bowl"), blank.players[0].score, blank.report.changed], [undefined, null, []]);
-  assert.deepEqual(blank.report.notInFile, ["Bob"]);
-  assert.ok(blank.report.warnings.includes("2 blank cells ignored"));
-  assert.ok(!run([full("Amy")]).report.warnings.some((w) => /blank/.test(w)));
+test("all or nothing: a row missing any pick is skipped and the missing picks are named", () => {
+  const r = run([full("Amy", { [BOWL]: "", Score: " " }), full("Bob", { "CFP Game 4": "" }), full("Cy")]);
+  assert.deepEqual(r.players.map((p) => p.name), ["Cy"]);
+  assert.match(r.report.skipped[0].reason, /Navy vs Cincinnati.*championship total score/);
+  assert.match(r.report.skipped[1].reason, /CFP Game 4/);
   const { [BOWL]: _, ...noBowl } = full("Amy");
-  assert.equal(pick(run([noBowl], { picks: stored, users }), "bowl"), undefined);
-});
-
-test("only-bowls files work; a partly filled bracket skips the player", () => {
-  assert.equal(run([{ Name: "Amy", [BOWL]: "Navy", Score: "50" }]).players[0].picks.length, 1);
-  const r = run([full("Amy", { "CFP Game 4": "" })]);
-  assert.deepEqual([r.players, r.report.skipped[0].row], [[], 2]);
-  assert.match(r.report.skipped[0].reason, /CFP Game 4/);
+  assert.match(run([noBowl]).report.skipped[0].reason, /Navy vs Cincinnati/);
+  assert.match(run([{ Name: "Amy", [BOWL]: "Navy", Score: "50" }]).report.skipped[0].reason, /the whole CFP bracket/);
+  assert.throws(() => run([(({ Score: _s, ...x }) => x)(full("Amy"))]), PicksImportError);
 });
 
 test("a pick that fits the player's bracket is accepted even when other teams played the game", () => {
@@ -78,17 +70,14 @@ test("names match ignoring case and outer spaces; blank rows are skipped; new na
 });
 
 const site = (gameId: string, winningTeamId: string) => ({ userId: "amy", gameId, winningTeamId, source: "site" as const });
-test("a pick or score entered on the site is kept, and reported when the file differs", () => {
-  const r = run([full("Amy")], { picks: [site("bowl", "Cincinnati")], scores: [{ userId: "amy", score: 44, source: "site" as const }] });
-  assert.deepEqual([pick(r, "bowl"), r.players[0].score, r.report.changed, r.report.added], [undefined, null, [], 11]);
-  assert.ok(r.report.warnings.includes("Amy, Cincinnati vs Navy: kept Cincinnati, picked on the site (file says Navy)"));
-  assert.ok(r.report.warnings.includes("Amy, championship total score: kept 44, entered on the site (file says 50)"));
-  assert.deepEqual(run([full("Amy")], { picks: [site("bowl", "Navy")], scores: [{ userId: "amy", score: 50, source: "site" as const }] }).report.warnings, []);
-});
-test("one CFP pick made on the site keeps that player's whole bracket from the file out", () => {
-  const r = run([full("Amy")], { picks: [site("s1", "Oklahoma")] });
-  assert.deepEqual(r.players[0].picks.map((p) => p.gameId), ["bowl"]);
-  assert.ok(r.report.warnings.includes("Amy, CFP bracket: kept the picks made on the site"));
+test("a sheet submitted on the site is final; a site draft is replaced by a complete row", () => {
+  const submitted = run([full("Amy")], { picks: [site("bowl", "Cincinnati")], submissions: [{ userId: "amy", source: "site" as const }] });
+  assert.deepEqual(submitted.players, []);
+  assert.match(submitted.report.skipped[0].reason, /submitted on the site/);
+  const draft = run([full("Amy")], { picks: [site("bowl", "Cincinnati")] });
+  assert.deepEqual([pick(draft, "bowl")!.winningTeamId, draft.players[0].score], ["Navy", 50]);
+  const csv = run([full("Amy")], { submissions: [{ userId: "amy", source: "csv" as const }] });
+  assert.equal(csv.players.length, 1);
 });
 
 test("the same player twice: last row wins, with a warning, even when that row is bad", () => {
@@ -102,6 +91,7 @@ for (const [label, rows, o] of [
   ["no rows", [], {}],
   ["no Name column", [{ Who: "Amy", [BOWL]: "Navy" }], {}],
   ["no game columns", [{ Name: "Amy", Score: "5" }], {}],
+  ["no Score column", [{ Name: "Amy", [BOWL]: "Navy" }], {}],
   ["unknown team in a header", [{ Name: "Amy", "Navy vs Cincinati": "Navy" }], {}],
   ["no such game this season", [{ Name: "Amy", "Navy vs Duke": "Navy" }], {}],
   ["two columns for one game", [{ Name: "Amy", [BOWL]: "Navy", "Navy vs Cincinnati": "Navy" }], {}],

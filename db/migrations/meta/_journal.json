@@ -85,6 +85,13 @@
       "when": 1796306919910,
       "tag": "0011_easy-mode",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796313881727,
+      "tag": "0012_pick-submissions",
+      "breakpoints": true
     }
   ]
 }

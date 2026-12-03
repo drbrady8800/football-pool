@@ -1,11 +1,12 @@
 import { unstable_cache } from "next/cache";
 import { NextRequest } from "next/server";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import db from "@/db/db";
 import games from "@/db/schema/games";
 import picks from "@/db/schema/picks";
 import teams from "@/db/schema/teams";
+import { isSubmitted } from "@/db/utils/submissions";
 import { seasonTag } from "@/db/utils/season-standings";
 import { loadSeasonScoringData } from "@/db/utils/load-season";
 import { hideUntilLock } from "@/lib/pick-lock";
@@ -21,7 +22,7 @@ async function loadSeasonPayload(season: number): Promise<Omit<SeasonPayload, "l
     .select({ userId: picks.userId, gameId: picks.gameId, losingTeamId: picks.losingTeamId })
     .from(picks)
     .innerJoin(games, eq(picks.gameId, games.id))
-    .where(eq(games.season, season));
+    .where(and(eq(games.season, season), isSubmitted(picks.userId, season)));
   const losingByPick = new Map(losers.map((l) => [`${l.userId}:${l.gameId}`, l.losingTeamId]));
   const seasonPicks = data.picks.map((p) => ({ ...p, losingTeamId: losingByPick.get(`${p.userId}:${p.gameId}`) ?? "" }));
 

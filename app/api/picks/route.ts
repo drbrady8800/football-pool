@@ -7,6 +7,7 @@ import picks from "@/db/schema/picks";
 import { NoSeasonConfigError } from "@/config/seasons";
 import { publicUserColumns } from "@/db/types";
 import { seasonTag } from "@/db/utils/season-standings";
+import { isSubmitted } from "@/db/utils/submissions";
 import { ingestPicks } from "@/db/utils/ingest-picks";
 import { PicksImportError } from "@/lib/picks-import";
 import { errorMessage } from "@/lib/server/error-message";
@@ -45,7 +46,8 @@ export const GET = withPublic(async (request: NextRequest) => {
     }
 
     // Build conditions array starting with the base condition
-    const conditions = [eq(picks.season, year)];
+    // Drafts are private: only submitted sheets are ever listed.
+    const conditions = [eq(picks.season, year), isSubmitted(picks.userId, picks.season)];
     
     // Add additional conditions based on search params
     if (searchParams.has('userId')) {

@@ -4,6 +4,9 @@ import { and, eq, isNull, max, sql } from "drizzle-orm";
 
 import db from "@/db/db";
 import picks from "@/db/schema/picks";
+import pickSubmissions from "@/db/schema/pickSubmissions";
+import scorePredictions from "@/db/schema/scorePredictions";
+import type { SheetStatus } from "@/db/utils/submissions";
 import users from "@/db/schema/users";
 import type { PlayerRow, PoolUser } from "@/lib/access";
 import { normalizePlayerName } from "@/lib/players";
@@ -17,6 +20,7 @@ export type AdminPlayer = {
   isAdmin: boolean;
   linked: boolean;
   lastSeason: number | null;
+  sheetStatus: SheetStatus; // for the season asked: submitted, a draft, or nothing saved
 };
 
 const poolUserColumns = {
@@ -27,12 +31,12 @@ const poolUserColumns = {
   clerkUserId: users.clerkUserId
 };
 
-// Each player's latest season with picks, joined onto users.
+// Each player's latest season with a submitted sheet, joined onto users.
 function lastSeasons() {
   return db
-    .select({ userId: picks.userId, lastSeason: max(picks.season).as("last_season") })
-    .from(picks)
-    .groupBy(picks.userId)
+    .select({ userId: pickSubmissions.userId, lastSeason: max(pickSubmissions.season).as("last_season") })
+    .from(pickSubmissions)
+    .groupBy(pickSubmissions.userId)
     .as("last_seasons");
 }
 
@@ -153,14 +157,22 @@ export async function setEasyMode(userId: string, on: boolean): Promise<void> {
 }
 
 // The only read that returns email and admin status: admin pages only.
-export async function listAdminPlayers(): Promise<AdminPlayer[]> {
+export async function listAdminPlayers(season: number): Promise<AdminPlayer[]> {
   const seasons = lastSeasons();
+  const statuses = new Map<string, SheetStatus>();
+  const [subs, drafts, drafts2] = await Promise.all([
+    db.select({ id: pickSubmissions.userId }).from(pickSubmissions).where(eq(pickSubmissions.season, season)),
+    db.selectDistinct({ id: picks.userId }).from(picks).where(eq(picks.season, season)),
+    db.select({ id: scorePredictions.userId }).from(scorePredictions).where(eq(scorePredictions.season, season))
+  ]);
+  for (const r of [...drafts, ...drafts2]) statuses.set(r.id, "draft");
+  for (const r of subs) statuses.set(r.id, "submitted");
   const rows = await db
     .select({ ...poolUserColumns, lastSeason: seasons.lastSeason })
     .from(users)
     .leftJoin(seasons, eq(seasons.userId, users.id))
     .orderBy(sql`lower(trim(${users.name}))`, users.id);
-  return rows.map(({ clerkUserId, ...row }) => ({ ...row, linked: clerkUserId !== null }));
+  return rows.map(({ clerkUserId, ...row }) => ({ ...row, linked: clerkUserId !== null, sheetStatus: statuses.get(row.id) ?? "none" }));
 }
 
 // Frees the row for a new claimant: no account, no address, not an admin, default text size.

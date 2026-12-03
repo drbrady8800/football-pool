@@ -1,8 +1,7 @@
 import { and, eq, exists } from "drizzle-orm";
 
 import db from "@/db/db";
-import games from "@/db/schema/games";
-import picks from "@/db/schema/picks";
+import pickSubmissions from "@/db/schema/pickSubmissions";
 import { publicUserColumns } from "@/db/types";
 import { errorMessage } from "@/lib/server/error-message";
 import { withPublic } from "@/lib/server/viewer";
@@ -10,7 +9,7 @@ import { parseSeasonParam } from "@/lib/server/season-param";
 
 export const dynamic = 'force-dynamic';
 
-// Players of a season are derived: everyone with a pick on one of its games.
+// Players of a season are derived: everyone who submitted a sheet for it (drafts are not entered).
 export const GET = withPublic(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
@@ -21,10 +20,9 @@ export const GET = withPublic(async (request: Request) => {
     const users = await db.query.users.findMany({
       columns: publicUserColumns,
       where: (users) => exists(
-        db.select({ one: picks.id })
-          .from(picks)
-          .innerJoin(games, eq(picks.gameId, games.id))
-          .where(and(eq(picks.userId, users.id), eq(games.season, year)))
+        db.select({ one: pickSubmissions.id })
+          .from(pickSubmissions)
+          .where(and(eq(pickSubmissions.userId, users.id), eq(pickSubmissions.season, year)))
       ),
       orderBy: (users, { asc }) => [asc(users.name)]
     });
