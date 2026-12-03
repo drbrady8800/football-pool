@@ -1,0 +1,67 @@
+"use client";
+import SeasonLink from "@/components/season-link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { getRound } from "@/lib/cfp";
+import { type PassPlan } from "@/lib/compare";
+import { encodeScenario } from "@/lib/scenario";
+import { type ScoringGame } from "@/lib/scoring";
+
+const ROUND_NAMES = { first: "First Round", quarterfinal: "Quarterfinal", semifinal: "Semifinal", championship: "Championship" } as const;
+const pts = (n: number) => `${n} ${n === 1 ? "pt" : "pts"}`;
+
+type Props = {
+  opponentName: string;
+  plan: PassPlan;
+  theyCanPass: boolean | null; // from passPlan(data, them, me): only needed when I lead
+  games: ScoringGame[];
+  teamName: (id: string) => string;
+};
+
+export function PassSummary({ opponentName, plan, theyCanPass, games, teamName }: Props) {
+  const gameName = (id: string) => {
+    const g = games.find((x) => x.id === id);
+    return g?.cfpSlot != null ? `the ${ROUND_NAMES[getRound(g.cfpSlot)]}` : `the ${g?.name ?? "game"}`;
+  };
+  const { gap, outlook } = plan;
+  let lead: string;
+  let follow: string | null = null;
+  if (outlook === "ahead") {
+    lead = `You lead ${opponentName} by ${-gap}.`;
+    follow = theyCanPass === null ? null : theyCanPass ? `${opponentName} can still pass you.` : `${opponentName} can't catch you.`;
+  } else if (outlook === "out-of-reach") {
+    lead = `${opponentName} is out of reach. Even if every game goes your way, you finish ${gap - plan.bestSwing} behind.`;
+  } else {
+    lead = gap === 0 ? `You are tied with ${opponentName}.` : `${opponentName} leads you by ${gap}.`;
+    if (gap !== 0) follow = `You can still ${outlook === "can-pass" ? "pass" : "tie"} ${opponentName}.`;
+  }
+  const hasNeeds = (outlook === "can-pass" || outlook === "can-tie") && (plan.needed.length > 0 || plan.needsTiebreak);
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-3 p-4">
+        <p className="max-w-prose text-lg">
+          <span className="font-semibold">{lead}</span> {follow}
+        </p>
+        {hasNeeds && (
+          <div className="flex flex-col gap-2">
+            <p className="font-semibold">You need:</p>
+            <ul className="list-disc pl-5">
+              {plan.needed.map((n) => (
+                <li key={n.gameId}>{teamName(n.teamId)} to win {gameName(n.gameId)} ({pts(n.pointValue)})</li>
+              ))}
+              {plan.needsTiebreak && <li>a closer tiebreaker guess than {opponentName}&apos;s</li>}
+            </ul>
+            {plan.needed.length > 0 && (
+              <Button asChild variant="outline" className="tap-target w-fit">
+                <SeasonLink href={`/predictions?${encodeScenario(plan.scenario)}`}>Try it in What if</SeasonLink>
+              </Button>
+            )}
+          </div>
+        )}
+        {outlook !== "ahead" && (
+          <p data-secondary className="text-sm text-muted-foreground">Most you can gain on {opponentName}: {pts(plan.bestSwing)}</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

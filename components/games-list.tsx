@@ -4,6 +4,9 @@ import { GameWithTeams } from '@/db/types';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import CardHeaderWithLink from '@/components/card-header-link';
 import { InfoGameCard, GameCardSkeleton, PickableGameCard } from '@/components/game-card';
+import { PickSplit, usePickSummaries } from '@/components/pick-split';
+import { cardSplit } from '@/lib/pick-summary';
+import { useYear } from '@/lib/contexts/year-context';
 import ScorePredictionForm from '@/components/score-prediction-form';
 
 
@@ -40,6 +43,8 @@ export default function GamesList({
   onPredictionSelect,
   onScorePrediction,
 }: GamesListProps) {
+  const { year } = useYear();
+  const summaries = usePickSummaries(year);
   // Handler for team selection in prediction mode
   const handlePredictionSelect = (gameId: string, teamId: string) => {
     if (predictionMode && onPredictionSelect) {
@@ -89,10 +94,12 @@ export default function GamesList({
                       )}
                     </div>
                   ) : (
-                    <InfoGameCard 
-                      game={game} 
-                      key={game.id}
-                    />
+                    <div key={game.id} className="flex w-full flex-col items-center gap-2">
+                      <InfoGameCard game={game} />
+                      {game.homeTeam && game.awayTeam && (
+                        <PickSplit split={cardSplit(summaries?.[game.id], game.homeTeam.id, game.awayTeam.id)} home={game.homeTeam} away={game.awayTeam} />
+                      )}
+                    </div>
                   )
                 })}
               </div>

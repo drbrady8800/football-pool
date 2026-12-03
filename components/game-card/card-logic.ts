@@ -50,3 +50,7 @@ export function shouldShowScore(game: Pick<GameWithTeams, 'isComplete' | 'liveSt
   if (game.isComplete) return true;
   return (game.liveStatus === 'in_progress' || game.liveStatus === 'completed') && game.homeTeamScore != null && game.awayTeamScore != null;
 }
+
+// A pending pick that can no longer score, and the words that say so next to the card's red X.
+export const outLabel = (pointValue: number) => `Out, ${pointValue} ${pointValue === 1 ? 'pt' : 'pts'} lost`;
+export const opponentOutLabel = (opponentName: string) => `${opponentName} is out. Your pick can still win.`;

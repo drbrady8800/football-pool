@@ -14,9 +14,7 @@ export const queryKeys = {
   standings: {
     list: (season: number, numGames?: number) =>
       ["standings", season, "list", numGames ?? null] as const,
-    chart: (season: number) => ["standings", season, "chart"] as const,
-    hypothetical: (season: number, winners: Record<string, string>, totalScore?: number) =>
-      ["standings", season, "hypothetical", winners, totalScore ?? null] as const
+    chart: (season: number) => ["standings", season, "chart"] as const
   },
   bracket: (season: number) => ["bracket", season] as const,
   scoreboard: (season: number) => ["scoreboard", season] as const,

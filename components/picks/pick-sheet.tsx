@@ -17,12 +17,14 @@ import { SignInPrompt } from "@/components/states/sign-in-prompt";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MOCK_SEASON, MOCK_SEASON_LABEL } from "@/config/seasons/mock";
 import { useSeasonBracket } from "@/lib/api/hooks/use-bracket";
-import { useEliminatedTeams, useGames } from "@/lib/api/hooks/use-games";
+import { useGames } from "@/lib/api/hooks/use-games";
+import { useSeasonScoring } from "@/lib/api/hooks/use-scoring";
+import { reachContext, type ScoringGame } from "@/lib/scoring";
 import { usePickSheet, useSavePicks } from "@/lib/api/hooks/use-pick-sheet";
 import { useYear } from "@/lib/contexts/year-context";
 import { pickProgress } from "@/lib/pick-sheet";
 
-const NONE: string[] = [];
+const NO_GAMES: ScoringGame[] = [];
 const label = (year: number) => (year === MOCK_SEASON ? MOCK_SEASON_LABEL : String(year));
 
 export function PickSheetView() {
@@ -34,7 +36,11 @@ export function PickSheetView() {
   const sheetQuery = usePickSheet(year, !!viewer);
   const gamesQuery = useGames(year);
   const bracketQuery = useSeasonBracket(year);
-  const { data: eliminated = NONE } = useEliminatedTeams(year);
+  const scoring = useSeasonScoring(year);
+  const eliminated = useMemo(
+    () => reachContext(scoring.data?.games ?? NO_GAMES, scoring.data?.bracket ?? null).eliminatedTeamIds,
+    [scoring.data]
+  );
   const save = useSavePicks(year);
 
   const sheet = sheetQuery.data;

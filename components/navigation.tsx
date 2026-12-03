@@ -7,6 +7,8 @@ import {
   LineChart,
   Trophy,
   TrendingUpDown,
+  Users,
+  PieChart,
   Menu,
   Shield,
   ListOrdered,
@@ -69,11 +71,21 @@ export const navItems: Array<NavItemInfo> = [
     label: 'Trends',
     href: '/trends'
   },
-  // {
-  //   icon: <TrendingUpDown className="h-5 w-5" />,
-  //   label: 'Predictions',
-  //   href: '/predictions'
-  // }
+  {
+    icon: <TrendingUpDown className="h-5 w-5" />,
+    label: 'What if',
+    href: '/predictions'
+  },
+  {
+    icon: <Users className="h-5 w-5" />,
+    label: 'Compare',
+    href: '/compare'
+  },
+  {
+    icon: <PieChart className="h-5 w-5" />,
+    label: 'Picks analysis',
+    href: '/analysis'
+  }
 ];
 
 const adminItem: NavItemInfo = {

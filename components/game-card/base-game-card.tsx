@@ -73,6 +73,9 @@ interface BaseGameCardProps {
   undecidedLabels?: { home?: string; away?: string };
   // Keep home left / away right even when a team is selected (the bracket reads in tree order).
   keepOrder?: boolean;
+  // Words that go with the red X on a pick that can no longer score, and a note for a pick that is alive.
+  outLabel?: string;
+  infoLabel?: string;
 }
 
 export function BaseGameCard({
@@ -86,6 +89,8 @@ export function BaseGameCard({
   onTeamSelect,
   undecidedLabels,
   keepOrder = false,
+  outLabel,
+  infoLabel,
 }: BaseGameCardProps) {
   const { homeTeam, awayTeam, gameDate, homeTeamScore, awayTeamScore, isComplete, name } = game;
   const showScore = shouldShowScore(game);
@@ -238,6 +243,8 @@ export function BaseGameCard({
           {name && <h2 className="min-w-0 text-sm text-center text-gray-800">{name}</h2>}
           <PointsMarker value={game.pointValue} />
         </div>
+        {outLabel && <p className="mt-2 w-full text-center text-sm font-bold text-miss">{outLabel}</p>}
+        {infoLabel && <p className="mt-2 w-full text-center text-sm text-gray-800">{infoLabel}</p>}
       </div>
 
       {onClick && (

@@ -7,13 +7,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SeasonHistory } from '@/components/season-history';
 import { PicksHidden } from '@/components/picks-hidden';
 import SeasonLink from '@/components/season-link';
+import { Button } from '@/components/ui/button';
 import { useViewer } from '@/components/auth/viewer-context';
 import { PlayerGameCard, GameCardSkeleton } from '@/components/game-card';
 
 import { useYear } from '@/lib/contexts/year-context';
 import { type PickWithGameTeamUser } from '@/db/types';
 import { usePicks } from '@/lib/api/hooks/use-picks';
-import { useEliminatedTeams } from '@/lib/api/hooks/use-games';
+import { useSeasonScoring } from '@/lib/api/hooks/use-scoring';
+import { getChampionshipTotal, reachContext } from '@/lib/scoring';
 import { useStandings } from '@/lib/api/hooks/use-standings';
 import { useUserById } from '@/lib/api/hooks/use-users';
 import { groupPicks } from '@/lib/pick-state';
@@ -39,8 +41,6 @@ function LoadingState() {
   );
 }
 
-const NONE: string[] = [];
-
 export default function PersonPage({
   params,
 }: {
@@ -48,26 +48,30 @@ export default function PersonPage({
 }) {
   const { userId } = React.use(params);
   const { year } = useYear();
-  const viewer = useViewer();
+  const viewerId = useViewer()?.playerId ?? null;
   const picksQuery = usePicks({ userId, year });
   const standingsQuery = useStandings(year);
   const { data: player } = useUserById(userId);
-  const { data: eliminatedTeams = NONE, isLoading: eliminatedLoading } = useEliminatedTeams(year);
+  const scoringQuery = useSeasonScoring(year);
   const picksData = picksQuery.data?.picks ?? NO_PICKS;
   const picksLoading = picksQuery.isLoading;
   const { data: standingsData = [], isLoading: standingsLoading } = standingsQuery;
 
-  const groups = React.useMemo(() => groupPicks(picksData, eliminatedTeams), [picksData, eliminatedTeams]);
+  const reach = React.useMemo(
+    () => reachContext(scoringQuery.data?.games ?? [], scoringQuery.data?.bracket ?? null),
+    [scoringQuery.data]
+  );
+  const groups = React.useMemo(() => groupPicks(picksData, reach), [picksData, reach]);
 
   const standings = standingsData;
 
-  const isLoading = picksLoading || standingsLoading || eliminatedLoading;
+  const isLoading = picksLoading || standingsLoading || scoringQuery.isLoading;
 
   const userInfo = standings.find(standing => standing.userId === userId);
   const isInFirstPlace = userInfo && hasSpread(standings) ? isFirstPlace(userInfo, standings) : false;
   const isInLastPlace = userInfo && hasSpread(standings) ? isLastPlace(userInfo, standings) : false;
 
-  const failedQuery = picksQuery.isError ? picksQuery : standingsQuery.isError ? standingsQuery : null;
+  const failedQuery = picksQuery.isError ? picksQuery : standingsQuery.isError ? standingsQuery : scoringQuery.isError ? scoringQuery : null;
 
   if (failedQuery) {
     return (
@@ -89,6 +93,8 @@ export default function PersonPage({
     );
   }
 
+  const finalTotal = scoringQuery.data ? getChampionshipTotal(scoringQuery.data.games) : null;
+  const guess = userInfo?.predictedTotal ?? null;
   const name = userInfo?.name ?? player?.name ?? picksData[0]?.user.name;
   const hasAlive = groups.alive.length > 0;
   const sections = [
@@ -124,10 +130,24 @@ export default function PersonPage({
               )}
             </p>
           )}
-          {viewer?.playerId === userId && picksQuery.data?.window.state === 'open' && (
+          {viewerId === userId && picksQuery.data?.window.state === 'open' && (
             <SeasonLink href="/picks" className="min-h-11 w-fit content-center text-ink underline underline-offset-4">
               Change my picks
             </SeasonLink>
+          )}
+          {viewerId && viewerId !== userId && !picksQuery.data?.hidden && standings.some((s) => s.userId === viewerId) && (
+            <Button asChild variant="outline" className="tap-target w-fit">
+              <SeasonLink href={`/compare?me=${viewerId}&vs=${userId}`}>Compare with me</SeasonLink>
+            </Button>
+          )}
+          {userInfo && scoringQuery.data?.locked && (
+            <p className="text-sm text-muted-foreground">
+              {guess === null
+                ? 'No tiebreaker guess'
+                : finalTotal === null
+                  ? `Tiebreaker guess: ${guess} total points in the final`
+                  : `Tiebreaker guess: ${guess} total points in the final (actual ${finalTotal})`}
+            </p>
           )}
         </CardHeader>
         <SeasonHistory userId={userId} year={year} />
@@ -146,7 +166,7 @@ export default function PersonPage({
                       game={pick.game}
                       selectedWinningTeam={pick.winningTeam}
                       selectedLosingTeam={pick.losingTeam}
-                      eliminatedTeams={eliminatedTeams}
+                      reach={reach}
                       key={pick.id}
                     />
                   ))}

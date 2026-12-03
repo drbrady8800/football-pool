@@ -90,3 +90,10 @@ test("display game: swapped-in teams lose the real scores", () => {
   assert.deepEqual([live.homeTeamScore, live.awayTeamScore], [7, 3]);
   assert.equal(getDisplayGame(live, B, A).homeTeamScore, 7);
 });
+
+test("out labels name the points lost", async () => {
+  const { outLabel, opponentOutLabel } = await import("@/components/game-card/card-logic");
+  assert.equal(outLabel(3), "Out, 3 pts lost");
+  assert.equal(outLabel(1), "Out, 1 pt lost");
+  assert.equal(opponentOutLabel("Ohio State"), "Ohio State is out. Your pick can still win.");
+});

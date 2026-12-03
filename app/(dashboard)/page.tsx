@@ -15,11 +15,12 @@ import {
 } from "@/components/ui/select"
 
 import CardHeaderWithLink from "@/components/card-header-link";
-import GamesList from "@/components/games-list";
+import { GamesStrip } from "@/components/games-strip";
 import Leaderboard from "@/components/leaderboard";
 import PointsTrend from "@/components/points-trend";
 import { useYear } from "@/lib/contexts/year-context";
 import { useGames } from "@/lib/api/hooks/use-games";
+import { useScoreboard } from "@/lib/api/hooks/use-scoreboard";
 import { useUsers } from "@/lib/api/hooks/use-users";
 import { type User } from "@/db/types";
 import { Button } from "@/components/ui/button";
@@ -28,22 +29,24 @@ import { PicksCta } from "@/components/picks/picks-cta"
 import { Separator } from "@/components/ui/separator";
 
 export default function HomePage() {
-  const { year } = useYear()
+  const { year, currentYear } = useYear()
   const { data: allGames = [], isLoading: gamesLoading } = useGames(year)
+  // Same query as the live strip in the layout (which hides itself on this page), so no second request.
+  const { data: scoreboard } = useScoreboard(currentYear)
   const { data: users = [], isLoading: usersLoading } = useUsers(year)
   const [selectedUser, setSelectedUser] = React.useState<User | null>(null)
 
   // With nothing chosen yet, or a choice who is not in this year's list, default to the first user
   const effectiveUser = users.find(u => u.id === selectedUser?.id) ?? users[0] ?? null
 
-  const today = new Date()
-  const games = allGames.filter(game => new Date(game.gameDate).toDateString() === today.toDateString())
-  const loading = gamesLoading || usersLoading
-  const initialized = !gamesLoading && !usersLoading
-
   return (
     <>
       <PicksCta />
+      {!gamesLoading && allGames.length === 0 ? (
+        <EmptyState title="No games yet for this season." />
+      ) : (
+        <GamesStrip key={year} games={allGames} live={year === currentYear ? scoreboard?.games : undefined} />
+      )}
       <Card>
         <CardHeaderWithLink title="Leaderboard" href="/leaderboard" />
         <CardContent className="flex flex-col gap-4">
@@ -83,11 +86,6 @@ export default function HomePage() {
           <PointsTrend miniature={true} />
         </CardContent>
       </Card>
-      {initialized && games.length === 0 ? (
-        <EmptyState title="No games today." href="/games" linkLabel="See all games" />
-      ) : (
-        <GamesList games={games} isLoading={loading} isInitialized={initialized} title="Today's Games" href="/games"/>
-      )}
     </>
   );
 }
