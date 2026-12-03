@@ -37,6 +37,7 @@ export function seasonData(o: {
     users: o.users ?? [{ id: "u1", name: "Zed" }, { id: "u2", name: "Amy" }, { id: "u3", name: "Cy" }],
     games: [...slotGames, ...(o.bowls ?? [])],
     picks: o.picks ?? [],
-    scorePredictions: o.scorePredictions ?? []
+    scorePredictions: o.scorePredictions ?? [],
+    bracket: BRACKET
   };
 }

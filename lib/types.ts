@@ -6,6 +6,7 @@ export type Standing = {
   predictionPoints: number;
   predictionDifference?: number;
   maxPoints?: number;
+  predictedTotal?: number | null; // the player's championship total guess
 }
 
 export type StandingChartColumn = {

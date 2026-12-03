@@ -1,4 +1,5 @@
-import { CHAMPIONSHIP_SLOT } from "@/lib/cfp";
+import { CHAMPIONSHIP_SLOT, type BracketSlot } from "@/lib/cfp";
+import { actualSlotWinners, canWinSlot, possibleEntrants, type ReachContext } from "@/lib/reach";
 import type { Prediction, Standing } from "@/lib/types";
 
 export type ScoringUser = { id: string; name: string };
@@ -26,12 +27,12 @@ export type SeasonScoringData = {
   games: ScoringGame[];
   picks: ScoringPick[];
   scorePredictions: Prediction[];
+  bracket?: BracketSlot[] | null; // team ids; absent or null = elimination rule
 };
 export type TiebreakResult = { points: number; difference: number };
 // gameId -> teamId
 export type Hypothetical = { winners: Record<string, string>; totalScore?: number };
 
-export const CFP_GAME_COUNT = 11;
 export const TIEBREAK_MAX_POINTS = 4;
 export const NO_PREDICTION_DIFFERENCE = 100;
 
@@ -49,8 +50,15 @@ export function getEliminatedTeamIds(games: ScoringGame[]): string[] {
 
 export function getChampionshipTotal(games: ScoringGame[]): number | null {
   const g = games.find((x) => x.cfpSlot === CHAMPIONSHIP_SLOT);
-  if (!g || !g.isComplete) return null;
-  return (g.homeTeamScore || 0) + (g.awayTeamScore || 0);
+  if (!g || !g.isComplete || g.homeTeamScore === null || g.awayTeamScore === null) return null;
+  return g.homeTeamScore + g.awayTeamScore;
+}
+
+export function reachContext(games: ScoringGame[], bracket: BracketSlot[] | null): ReachContext {
+  return {
+    eliminatedTeamIds: getEliminatedTeamIds(games),
+    possible: bracket ? possibleEntrants(bracket, actualSlotWinners(games)) : null
+  };
 }
 
 export function getTiebreakResults(
@@ -77,14 +85,17 @@ export function getTiebreakResults(
 
 export function getMaxPoints(args: {
   currentPoints: number;
-  pendingPicks: { winningTeamId: string; pointValue: number }[];
-  eliminatedTeamIds: string[];
+  pendingPicks: { winningTeamId: string; pointValue: number; cfpSlot: number | null }[];
+  reach: ReachContext;
+  tiebreakOpen: boolean;
 }): number {
-  const { currentPoints, pendingPicks, eliminatedTeamIds } = args;
+  const { currentPoints, pendingPicks, reach, tiebreakOpen } = args;
   let max = currentPoints;
-  if (eliminatedTeamIds.length < CFP_GAME_COUNT) max += TIEBREAK_MAX_POINTS;
+  if (tiebreakOpen) max += TIEBREAK_MAX_POINTS;
   for (const p of pendingPicks) {
-    if (!eliminatedTeamIds.includes(p.winningTeamId)) max += p.pointValue;
+    const alive =
+      p.cfpSlot === null ? !reach.eliminatedTeamIds.includes(p.winningTeamId) : canWinSlot(reach, p.winningTeamId, p.cfpSlot);
+    if (alive) max += p.pointValue;
   }
   return max;
 }
@@ -126,7 +137,9 @@ export function computeStandings(
   const pendingById = new Map(pending.map((g) => [g.id, g]));
   const gameById = new Map(games.map((g) => [g.id, g]));
 
-  const eliminatedTeamIds = getEliminatedTeamIds(games);
+  const reach = reachContext(games, data.bracket ?? null);
+  const finalTotalKnown = getChampionshipTotal(games) !== null;
+  const guessers = new Set(scorePredictions.map((p) => p.userId));
   const tiebreakTotal = hypothetical?.totalScore ?? getChampionshipTotal(games);
   const tiebreak = tiebreakTotal === null ? {} : getTiebreakResults(scorePredictions, tiebreakTotal);
 
@@ -159,15 +172,20 @@ export function computeStandings(
       totalPicks,
       points,
       predictionPoints,
-      predictionDifference: tiebreak[user.id]?.difference ?? NO_PREDICTION_DIFFERENCE
+      predictionDifference: tiebreak[user.id]?.difference ?? NO_PREDICTION_DIFFERENCE,
+      predictedTotal: scorePredictions.find((p) => p.userId === user.id)?.score ?? null
     };
     if (!hypothetical) {
       standing.maxPoints = getMaxPoints({
         currentPoints: points,
         pendingPicks: userPicks
           .filter((p) => pendingById.has(p.gameId))
-          .map((p) => ({ winningTeamId: p.winningTeamId, pointValue: pendingById.get(p.gameId)!.pointValue })),
-        eliminatedTeamIds
+          .map((p) => {
+            const g = pendingById.get(p.gameId)!;
+            return { winningTeamId: p.winningTeamId, pointValue: g.pointValue, cfpSlot: g.cfpSlot };
+          }),
+        reach,
+        tiebreakOpen: !finalTotalKnown && guessers.has(user.id)
       });
     }
     standings.push(standing);
