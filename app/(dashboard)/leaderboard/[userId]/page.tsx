@@ -1,8 +1,10 @@
 'use client';
 
+import { Sticker } from "@/components/ui/sticker";
 import React from 'react';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageShell, PageHeading, SectionHeading } from "@/components/page";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MoreDetails } from '@/components/states/more-details';
 import { SeasonHistory } from '@/components/season-history';
@@ -32,7 +34,7 @@ function LoadingState() {
         <Skeleton className="h-6 w-32" />
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">
           {[...Array(6)].map((_, index) => (
             <GameCardSkeleton key={index} />
           ))}
@@ -76,21 +78,21 @@ export default function PersonPage({
 
   if (failedQuery) {
     return (
-      <div className="w-full mx-auto">
+      <PageShell>
         <Card>
           <CardContent className="flex items-center justify-center py-8">
             <p role="alert" className="text-miss">{failedQuery.error.message}</p>
           </CardContent>
         </Card>
-      </div>
+      </PageShell>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="w-full mx-auto space-y-8">
+      <PageShell className="gap-8">
         <LoadingState />
-      </div>
+      </PageShell>
     );
   }
 
@@ -105,22 +107,22 @@ export default function PersonPage({
   ].filter((g) => g.picks.length > 0);
 
   return (
-    <div className="w-full mx-auto space-y-8">
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <CardTitle className="min-w-0 truncate text-3xl">{name ? `${name}'s picks` : 'Picks'}</CardTitle>
+    <PageShell className="gap-8">
+      <PageHeading
+        title={
+          <span className="flex items-center gap-3">
+            <span className="min-w-0 truncate">{name ? `${name}'s picks` : 'Picks'}</span>
             {isInFirstPlace && (
-              <span className="text-2xl" role="img" aria-label="Crown">
-                👑
-              </span>
+              <Sticker variant="crown" label="First place" />
             )}
             {isInLastPlace && (
-              <span className="text-2xl" role="img" aria-label="Last Place">
-                🚽
-              </span>
+              <Sticker variant="bowl" label="Last place" />
             )}
-          </div>
+          </span>
+        }
+      />
+      <Card>
+        <CardHeader>
           {userInfo && (
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-display text-4xl font-extrabold tabular-nums">
@@ -158,12 +160,12 @@ export default function PersonPage({
           {picksQuery.data?.hidden ? (
             <PicksHidden window={picksQuery.data.window} />
           ) : sections.length > 0 ? (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">
               {sections.map(({ label, picks }) => (
                 <React.Fragment key={label}>
-                  <h2 className="col-span-1 xl:col-span-2 easy:col-span-1 w-full mt-2 font-display text-2xl font-bold first:mt-0">
+                  <SectionHeading className="col-span-1 lg:col-span-2 easy:col-span-1 w-full mt-2 first:mt-0">
                     {label} ({picks.length})
-                  </h2>
+                  </SectionHeading>
                   {picks.map((pick) => (
                     <PlayerGameCard
                       game={pick.game}
@@ -181,6 +183,6 @@ export default function PersonPage({
           )}
         </CardContent>
       </Card>
-    </div>
+    </PageShell>
   );
 }

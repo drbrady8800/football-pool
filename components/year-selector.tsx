@@ -27,7 +27,7 @@ function YearSelectorInner() {
       onValueChange={handleYearChange}
     >
       <SelectTrigger className="h-11 gap-2 sm:h-10">
-        <span className="text-muted-foreground">Season</span>
+        <span className="text-muted-foreground max-sm:sr-only">Season</span>
         <SelectValue placeholder={seasonLabel(currentYear)} />
       </SelectTrigger>
       <SelectContent>

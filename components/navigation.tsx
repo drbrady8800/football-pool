@@ -117,9 +117,9 @@ export function NavItem({ href, label, children }: NavItemProps) {
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'tap-target flex w-full flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-center font-display text-xs leading-tight text-muted-foreground transition-colors hover:text-foreground',
+        'tap-target flex w-full flex-col items-center justify-center gap-1 rounded-control border-b-4 border-transparent px-1 py-1.5 text-center font-sans text-nav font-semibold leading-tight text-muted-foreground transition-colors hover:text-foreground',
         {
-          'border-l-4 border-goldenrod bg-ink text-primary-foreground hover:text-primary-foreground': active
+          'border-pen bg-pen/10 text-pen': active
         }
       )}
     >
@@ -132,7 +132,7 @@ export function NavItem({ href, label, children }: NavItemProps) {
 export function DesktopNav() {
   const items = useNavItems();
   return (
-    <aside className="fixed inset-y-0 left-0 z-50 hidden w-24 flex-col overflow-y-auto border-r bg-background sm:flex">
+    <aside className="fixed inset-y-0 left-0 z-50 hidden w-28 flex-col overflow-y-auto border-r bg-background sm:flex">
       <nav aria-label="Main" className="flex flex-col items-stretch gap-2 px-1.5 sm:py-5">
         {items.map((item) => (
           <NavItem key={item.href} href={item.href} label={item.label}>
@@ -157,7 +157,7 @@ export function MobileNav({ signedOut = false }: { signedOut?: boolean }) {
   return (
     <Sheet open={openAt === pathname} onOpenChange={(o) => setOpenAt(o ? pathname : null)}>
       <SheetTrigger asChild>
-        <Button size="compact" variant="outline" className="shrink-0 gap-2 sm:hidden">
+        <Button size="compact" variant="outline" className="shrink-0 gap-2 md:hidden">
           <Menu aria-hidden className="size-5" />
           Menu
         </Button>
@@ -175,8 +175,8 @@ export function MobileNav({ signedOut = false }: { signedOut?: boolean }) {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-12 items-center gap-4 rounded-control px-3 font-display text-xl text-foreground',
-                    active ? 'border-l-4 border-goldenrod bg-ink text-primary-foreground' : 'hover:bg-accent'
+                    'flex h-12 items-center gap-4 rounded-control border-b-4 border-transparent px-3 text-nav font-semibold text-foreground easy:text-xl',
+                    active ? 'border-pen bg-pen/10 text-pen' : 'hover:bg-accent'
                   )}
                 >
                   {item.icon}

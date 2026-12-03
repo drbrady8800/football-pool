@@ -23,27 +23,27 @@
 
 /* Raw tokens. Every color is also in lib/design-tokens.ts; tests/design-tokens.test.ts keeps them equal. */
 :root {
-  --ink: #020817;
-  --ink-muted: #475569;
+  --ink: #111827;
+  --ink-muted: #4B5563;
   --paper: #FFFFFF;
-  --chalk: #F1F5F9;
-  --pen: #1F3FA0;
+  --chalk: #F3F4F6;
+  --pen: #1E3FAE;
   --pen-ink: #FFFFFF;
   --goldenrod: #F4C542;
   --turf: #15803D;
   --miss: #B91C1C;
-  --drained: #E2E8F0;
-  --drained-ink: #334155;
-  --line: #E2E8F0;
-  --line-strong: #64748B;
-  --scrim: rgb(2 8 23 / 0.6);
+  --drained: #E5E7EB;
+  --drained-ink: #374151;
+  --line: #E5E7EB;
+  --line-strong: #6B7280;
+  --scrim: rgb(17 24 39 / 0.6);
 
-  --chart-1: #257de0;
-  --chart-2: #f47230;
-  --chart-3: #00b894;
-  --chart-4: #f2a600;
-  --chart-5: #ee7fac;
-  --chart-muted: #CBD5E1;
+  --chart-1: #2F5BD3;
+  --chart-2: #D9622B;
+  --chart-3: #0E8A8A;
+  --chart-4: #A87700;
+  --chart-5: #B0428F;
+  --chart-muted: #D1D5DB;
 
   --tap: 2.75rem;
   --tap-gap: 0.5rem;
@@ -52,10 +52,10 @@
 /* "Bigger text and buttons": the root scales every rem, small text is floored at 18px, tap targets grow. */
 [data-easy] {
   font-size: 125%;
-  --ink-muted: #334155;
+  --ink-muted: #374151;
   --turf: #14532D;
   --miss: #991B1B;
-  --line-strong: #475569;
+  --line-strong: #4B5563;
   --text-xs: 0.9rem;
   --text-sm: 0.9rem;
   --tap: 2.8rem;
@@ -105,7 +105,7 @@
 
 /* Not inline: the [data-easy] overrides must reach the utilities through var(). */
 @theme {
-  --font-display: var(--font-sofia), 'Arial Narrow', sans-serif;
+  --font-display: var(--font-instrument), system-ui, sans-serif;
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
@@ -127,11 +127,9 @@
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;
   --radius-pill: 9999px;
-  --shadow-overlay: 0 8px 24px rgb(2 8 23 / 0.16);
+  --shadow-overlay: 0 8px 24px rgb(17 24 39 / 0.16);
 
-  --font-sans:
-    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --default-ring-color: var(--pen);
 
   /* The restored original game cards (components/game-card/*) still use these palette classes. */
@@ -152,11 +150,6 @@
   --color-red-500: #ef4444;
   --color-red-600: #dc2626;
   --color-red-700: #b91c1c;
-
-  /* Until Task 3 removes the callers of rounded-sm/md/lg. */
-  --radius-lg: var(--radius-control);
-  --radius-md: var(--radius-control);
-  --radius-sm: var(--radius-control);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -221,6 +214,15 @@
   body {
     @apply bg-chalk text-ink;
   }
+  h1 {
+    font-stretch: 85%;
+    letter-spacing: -0.015em;
+  }
+  h2,
+  h3,
+  .font-display {
+    font-stretch: 90%;
+  }
   :focus-visible {
     outline: 3px solid var(--pen);
     outline-offset: 2px;
@@ -229,6 +231,18 @@
 
 @utility text-hero {
   font-size: clamp(2.75rem, 9vw, 5.5rem);
+}
+
+/* Nav labels: Semibold 13px, never below the easy-mode 18px floor. */
+@utility text-nav {
+  font-size: max(0.8125rem, var(--text-xs));
+  font-stretch: 90%;
+  line-height: 1.25;
+}
+
+/* Avatar: white with a 1.5px ballpoint ring (the initial wears the same ink). */
+@utility avatar-ring {
+  border: 1.5px solid var(--pen);
 }
 
 @utility tap-target {
@@ -267,26 +281,29 @@ input[type='search']::-ms-clear {
   display: none;
 }
 
-/* PenCircle: the stroke draws once, then stays. */
-@keyframes pen-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+/* Sticker: one die-cut style for every sticker. White outline, slight tilt, small drop shadow. */
+.sticker {
+  display: inline-block;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 1.5px 0 rgb(17 24 39 / 0.25));
 }
-
-.pen-circle-path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: pen-draw var(--pen-duration, 300ms) ease-out var(--pen-delay, 0ms) both;
+.sticker path,
+.sticker circle {
+  stroke: var(--paper);
+  stroke-width: 3;
+  paint-order: stroke;
+  stroke-linejoin: round;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .pen-circle-path {
-    animation: none;
-  }
+.sticker-sm {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.sticker-lg {
+  width: 3.5rem;
+  height: 3.5rem;
 }
 
 html {

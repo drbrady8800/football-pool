@@ -15,13 +15,14 @@ import SeasonLink from '@/components/season-link';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PageShell, PageHeading, SectionHeading } from '@/components/page';
 
-const GRID = 'grid grid-cols-1 xl:grid-cols-2 easy:grid-cols-1 gap-6 justify-items-center';
+const GRID = 'grid grid-cols-1 lg:grid-cols-2 easy:grid-cols-1 gap-6 justify-items-center';
 
 function Section({ title, empty, children }: { title: string; empty: boolean; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-display text-2xl font-bold">{title}</h2>
+      <SectionHeading>{title}</SectionHeading>
       {empty ? <EmptyState title="Nothing here yet." /> : <div className={GRID}>{children}</div>}
     </section>
   );
@@ -65,8 +66,8 @@ export default function AnalysisPage() {
   );
 
   return (
-    <div className="flex flex-col gap-8">
-      <h1 className="font-display text-3xl font-bold">Picks analysis</h1>
+    <PageShell className="gap-8">
+      <PageHeading title="Picks analysis" />
       <Section title="Almost everyone agrees" empty={highlights.locks.length === 0}>
         {highlights.locks.map((l) => {
           const game = gameOf(l.gameId);
@@ -91,7 +92,7 @@ export default function AnalysisPage() {
       </Section>
       <MoreDetails label="More: every game">
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl font-bold">Every game</h2>
+        <SectionHeading>Every game</SectionHeading>
         <div className={GRID}>
           {all.map((game) => (
             <div key={game.id} className="flex w-full max-w-sm flex-col gap-2">
@@ -104,6 +105,6 @@ export default function AnalysisPage() {
         </div>
       </section>
       </MoreDetails>
-    </div>
+    </PageShell>
   );
 }

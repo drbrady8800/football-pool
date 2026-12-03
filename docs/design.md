@@ -2,26 +2,26 @@
 
 One set of tokens, defined once in `app/globals.css` and mirrored in `lib/design-tokens.ts` (Clerk and the contrast tests read that copy). `tests/design-tokens.test.ts` fails if the two differ, if any text pair misses AA (AAA in easy mode), or if a component uses a raw color, a palette class, an arbitrary size or a stock shadow.
 
-Direction: a game-day scoreboard read on phones by people of every age. Flat cards, one bold accent (the pen blue), a condensed display face for numbers and titles. The game cards are the original (pre-v2) cards, restored verbatim by owner decision (2026-12-03); they are outside this design system.
+Direction (owner decision: Direction A, with Direction C's stickers): a pick sheet and pen. One family, Instrument Sans; flat white cards on a cool grey page; one ballpoint blue; a single set of die-cut stickers as the only playful layer. The game cards are the original (pre-v2) cards, restored verbatim by owner decision (2026-12-03); they are outside this design system.
 
 ## Colors
 
 | Token | Normal | Easy | Class | Use for | Never for |
 |---|---|---|---|---|---|
-| `--ink` | `#020817` | same | `text-ink`, `foreground` | body text, active nav, selected segment | large fills except the active state |
-| `--ink-muted` | `#475569` | `#334155` | `text-muted-foreground` | secondary text (dates, captions) | anything the person must act on |
+| `--ink` | `#111827` | same | `text-ink`, `foreground` | body text, active nav, selected segment | large fills except the active state |
+| `--ink-muted` | `#4B5563` | `#374151` | `text-muted-foreground` | secondary text (dates, captions) | anything the person must act on |
 | `--paper` | `#FFFFFF` | same | `bg-background`, `bg-card`, `bg-popover` | cards, menus, inputs | page background |
-| `--chalk` | `#F1F5F9` | same | `bg-chalk`, `bg-muted` | page background, quiet hover | text |
-| `--pen` | `#1F3FA0` | same | `bg-primary`, `text-pen`, `ring` | primary buttons, links, focus ring | status (won/lost) |
+| `--chalk` | `#F3F4F6` | same | `bg-chalk`, `bg-muted` | page background, quiet hover | text |
+| `--pen` | `#1E3FAE` | same | `bg-primary`, `text-pen`, `ring` | primary buttons, links, focus ring | status (won/lost) |
 | `--pen-ink` | `#FFFFFF` | same | `text-primary-foreground` | text on pen and miss fills | |
 | `--goldenrod` | `#F4C542` | same | `bg-goldenrod` | stake chip, active-nav edge | text, borders |
 | `--turf` | `#15803D` | `#14532D` | `text-turf`, `bg-turf`, `success` | won, saved | buttons |
 | `--miss` | `#B91C1C` | `#991B1B` | `text-miss`, `bg-miss`, `destructive` | lost, errors, destructive buttons | |
-| `--drained` / `--drained-ink` | `#E2E8F0` / `#334155` | same | `bg-drained`, `text-drained-foreground` | a pick that can no longer score; skeletons | |
-| `--line` | `#E2E8F0` | same | `border-border` (default) | card edges, dividers | input borders |
-| `--line-strong` | `#64748B` | `#475569` | `border-input` | input, select, outline-button borders (3:1) | text |
-| `--scrim` | `rgb(2 8 23 / 0.6)` | same | `bg-scrim` | dialog and sheet overlay | |
-| `--chart-1..5`, `--chart-muted` | chart values, `#CBD5E1` | same | chart strokes | trend lines | text |
+| `--drained` / `--drained-ink` | `#E5E7EB` / `#374151` | same | `bg-drained`, `text-drained-foreground` | a pick that can no longer score; skeletons | |
+| `--line` | `#E5E7EB` | same | `border-border` (default) | card edges, dividers | input borders |
+| `--line-strong` | `#6B7280` | `#4B5563` | `border-input` | input, select, outline-button borders (3:1) | text |
+| `--scrim` | `rgb(17 24 39 / 0.6)` | same | `bg-scrim` | dialog and sheet overlay | |
+| `--chart-1..5`, `--chart-muted` | chart values `#2F5BD3 #D9622B #0E8A8A #A87700 #B0428F`, others `#D1D5DB` | same | chart strokes | trend lines | text |
 
 Team colors come from data (`teams.primary_color`) through inline `style`, never a literal.
 
@@ -32,7 +32,7 @@ The game cards (`components/game-card/*`) are the original (pre-v2) cards, resto
 
 ## Type
 
-`font-display` (Sofia Sans Extra Condensed 700/800): page titles, card titles, scores, team abbreviations, nav labels. System sans for everything else. Left-aligned; paragraphs `max-w-prose`.
+Instrument Sans everywhere (`next/font/google`, `lib/fonts.ts`; no handwriting font). Titles (`h1`) Bold at 85% width; section headings (`h2`/`h3`, `font-display`) Semibold at 90%; body Regular; nav labels Semibold 13px (`text-nav`, floored at 18px in easy mode); scores Bold with `tabular-nums`. Left-aligned; paragraphs `max-w-prose`. Won (`turf`) and lost (`miss`) are the only success and danger colors. The nav's active item is a light pen tint with a 4px pen underline. Avatars are white with a 1.5px pen ring and a pen initial (`avatar-ring`).
 
 | Class | Size | Use |
 |---|---|---|
@@ -42,6 +42,10 @@ The game cards (`components/game-card/*`) are the original (pre-v2) cards, resto
 | `text-lg` | 18px | the one sentence on an empty state, lead text |
 | `text-xl` / `text-2xl` | 21 / 24px | card titles |
 | `text-3xl` / `text-4xl` | 36 / 48px | page titles, big scores |
+
+## Stickers (the playful layer)
+
+One `Sticker` component (`components/ui/sticker.tsx`), one style (`.sticker` in `app/globals.css`: white outline by `paint-order` stroke, 8 degree tilt, small drop shadow). Variants: `crown` (goldenrod) first place; `bowl` (light pen tint) last place; `star` (pen) your pick in the bracket and the sign-in panel; `trophy` (goldenrod) the champion band. Give meaningful ones a `label`; leave decorative ones without. Sizes follow rem, so they grow with easy mode. Allowed only on first or last place, a bracket pick, the champion, empty states and sign-in. Never on buttons, forms, numbers, tables or game cards, and never two touching.
 
 ## Space, size, shape
 

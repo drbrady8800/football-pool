@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { PenCircle } from "@/components/auth/pen-circle";
+import { Sticker } from "@/components/ui/sticker";
 import { useViewer } from "@/components/auth/viewer-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUserHistory } from "@/lib/api/hooks/use-users";
@@ -30,14 +30,9 @@ function Row({ s, userId, current, circled }: { s: Season; userId: string; curre
           ) : (
             <>
               {parts.prefix}
-              {circled ? (
-                <PenCircle delayMs={0} durationMs={0}>
-                  {parts.ordinal}
-                </PenCircle>
-              ) : (
-                parts.ordinal
-              )}
+              {circled ? <strong>{parts.ordinal}</strong> : parts.ordinal}
               {parts.suffix}
+              {circled && <Sticker variant="crown" size="sm" label="Won" className="ml-2 align-middle" />}
             </>
           )}
         </span>
@@ -55,7 +50,7 @@ function Row({ s, userId, current, circled }: { s: Season; userId: string; curre
       ) : (
         <Link
           href={withYear(`/leaderboard/${userId}`, s.season)}
-          className={`${cls} rounded-sm hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
+          className={`${cls} rounded-control hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
         >
           {body}
         </Link>

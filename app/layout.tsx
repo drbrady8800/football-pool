@@ -11,7 +11,7 @@ import { getBowlYear } from '@/lib/utils';
 import { clerkAppearance } from '@/lib/clerk-appearance';
 import { EasyModeProvider } from '@/components/easy-mode/easy-mode-provider';
 import { getEasyMode } from '@/lib/server/easy-mode';
-import { sofia } from '@/lib/fonts';
+import { instrument } from '@/lib/fonts';
 
 export const metadata = {
   title: "Big George's Football Pool",
@@ -26,7 +26,7 @@ export default async function RootLayout({
 }) {
   const { easy, canSave } = await getEasyMode();
   return (
-    <html lang="en" data-easy={easy ? '' : undefined} className={sofia.variable}>
+    <html lang="en" data-easy={easy ? '' : undefined} className={instrument.variable}>
       <body className="flex min-h-screen w-full flex-col">
         <ClerkProvider appearance={clerkAppearance(easy)} afterSignOutUrl="/" signInUrl="/sign-in" signInFallbackRedirectUrl="/continue" signUpFallbackRedirectUrl="/continue">
           <QueryProvider>

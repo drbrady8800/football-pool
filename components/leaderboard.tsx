@@ -5,7 +5,8 @@ import { useEasyMode } from "@/components/easy-mode/easy-mode-provider"
 import { Button } from "@/components/ui/button"
 
 import { ArrowDown, ArrowUp, Ban, Trophy } from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Sticker } from "@/components/ui/sticker"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useYear } from "@/lib/contexts/year-context"
@@ -44,7 +45,7 @@ function LeaderboardSkeleton({ count = 5 }: { count?: number }) {
       {[...Array(count)].map((_, i) => (
         <div
           key={i}
-          className="flex items-center justify-between p-4 rounded-lg border bg-card"
+          className="flex items-center justify-between p-4 rounded-control border bg-card"
         >
           <div className="flex items-center gap-4">
             <Skeleton className="w-8 h-8 rounded-full" />
@@ -139,16 +140,15 @@ export default function Leaderboard({
               key={standing.userId}
               className="block"
             >
-              <div className="flex items-center justify-between gap-2 p-3 sm:p-4 border bg-card hover:bg-accent/50 transition-colors rounded-lg cursor-pointer">
+              <div className="flex items-center justify-between gap-2 p-3 sm:p-4 border bg-card hover:bg-accent/50 transition-colors rounded-control cursor-pointer">
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <span className="text-sm font-bold">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
+                    <span className="text-sm font-bold tabular-nums">
                       {displayRank}
                     </span>
                   </div>
                   <Avatar className="hidden md:block h-10 w-10">
-                    <AvatarImage src={`https://avatar.vercel.sh/${standing.name}`} />
-                    <AvatarFallback>{standing.name[0]}</AvatarFallback>
+                    <AvatarFallback className="avatar-ring bg-card font-bold text-pen">{standing.name[0]}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{standing.name}</p>
@@ -161,26 +161,16 @@ export default function Leaderboard({
                     )}
                   </div>
                   {isInFirstPlace && !condensed && (
-                    <span className="text-2xl" role="img" aria-label="Crown">
-                      👑
-                    </span>
+                    <Sticker variant="crown" label="First place" />
                   )}
                   {isInLastPlace && !condensed && (
-                    <span className="text-2xl" role="img" aria-label="Last Place">
-                      🚽
-                    </span>
+                    <Sticker variant="bowl" label="Last place" />
                   )}
                 </div>
 
                 <div className="flex shrink-0 flex-col items-end gap-2">
                   <Badge 
-                    variant={
-                      isInFirstPlace 
-                        ? "success"
-                        : isInLastPlace 
-                          ? "destructive" 
-                          : "outline"
-                    }
+                    variant={isInFirstPlace ? "success" : "outline"}
                     className="text-sm"
                   >
                     {standing.points} points

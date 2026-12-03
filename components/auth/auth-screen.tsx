@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 
-import { PenCircle } from "@/components/auth/pen-circle";
-import { sofia } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
+import { Sticker } from "@/components/ui/sticker";
 
 const scoringLines: { round: string; points: ReactNode }[] = [
   { round: "Bowl game", points: "1 point" },
   { round: "Quarterfinal", points: "2 points" },
   { round: "Semifinal", points: "3 points" },
-  { round: "Championship", points: <PenCircle delayMs={300} durationMs={700}>4 points</PenCircle> }
+  { round: "Championship", points: <strong>4 points</strong> }
 ];
 
 type AuthScreenProps = {
@@ -22,14 +20,12 @@ export function AuthScreen({ scoring = false, corner, children }: AuthScreenProp
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground lg:flex-row easy:flex-col">
       <section className="bg-goldenrod p-6 lg:flex lg:w-5/12 lg:flex-col lg:justify-between lg:p-12">
-        <p
-          className={cn(
-            sofia.className,
-            "text-hero leading-[0.9] font-extrabold text-balance"
-          )}
-        >
-          Big George&apos;s Football Pool
-        </p>
+        <div>
+          <p className="text-hero font-display leading-[0.95] font-bold text-balance" style={{ fontStretch: "85%" }}>
+            Big George&apos;s Football Pool
+          </p>
+          <Sticker variant="star" size="lg" className="mt-4" />
+        </div>
         {scoring && (
           <dl className="hidden max-w-sm space-y-2 text-lg lg:block">
             {scoringLines.map(({ round, points }) => (

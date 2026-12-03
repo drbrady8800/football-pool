@@ -64,7 +64,7 @@ export function GamesStrip({ games, live }: { games: GameWithTeams[]; live?: Sco
             <h2 className="font-display text-xl font-bold">{dayLabel(group.day, now, timeZone)}</h2>
             <div className="flex gap-2">
               {group.games.map((game) => (
-                <div key={game.id} className="w-38 shrink-0">
+                <div key={game.id} className="w-48 shrink-0">
                   <InfoGameCard game={game} />
                 </div>
               ))}
@@ -72,7 +72,7 @@ export function GamesStrip({ games, live }: { games: GameWithTeams[]; live?: Sco
           </section>
         ))}
       </div>
-      <div className="flex gap-tap">
+      <div className="flex flex-wrap gap-tap">
         <Button variant="outline" className="tap-target" disabled={current <= 0} onClick={() => move(-1)}>
           <ChevronLeft aria-hidden className="size-4" />
           Earlier games

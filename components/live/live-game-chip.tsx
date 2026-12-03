@@ -35,7 +35,7 @@ function TeamLine({ team, leader, picked }: { team: ScoreboardTeam; leader: bool
   return (
     <div
       className={cn(
-        "flex h-10 items-center gap-2 rounded-md px-2 font-display text-xl leading-none",
+        "flex h-10 items-center gap-2 rounded-control px-2 font-display text-xl leading-none",
         leader ? "font-extrabold" : "font-bold",
         !picked && "border bg-card"
       )}
@@ -49,7 +49,7 @@ function TeamLine({ team, leader, picked }: { team: ScoreboardTeam; leader: bool
       {team.score !== null && (
         <span
           key={team.score}
-          className={cn("rounded-sm px-1 text-right tabular-nums", flashed === team.score && "score-flash")}
+          className={cn("rounded-control px-1 text-right tabular-nums", flashed === team.score && "score-flash")}
         >
           {team.score}
         </span>

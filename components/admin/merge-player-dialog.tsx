@@ -142,7 +142,7 @@ export function MergePlayerDialog({ from, players, onClose, onMerged, returnFocu
   };
 
   const rowClass =
-    "flex min-h-11 cursor-pointer items-center gap-4 rounded-md px-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
+    "flex min-h-11 cursor-pointer items-center gap-4 rounded-control px-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
 
   return (
     <Dialog open={from !== null} onOpenChange={(open) => !open && close()}>

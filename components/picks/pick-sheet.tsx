@@ -21,6 +21,7 @@ import { useGames } from "@/lib/api/hooks/use-games";
 import { useSeasonScoring } from "@/lib/api/hooks/use-scoring";
 import { reachContext, type ScoringGame } from "@/lib/scoring";
 import { usePickSheet, useSavePicks } from "@/lib/api/hooks/use-pick-sheet";
+import { PageHeading } from "@/components/page";
 import { useYear } from "@/lib/contexts/year-context";
 import { pickProgress } from "@/lib/pick-sheet";
 
@@ -63,7 +64,7 @@ export function PickSheetView() {
     focusPickCard(card);
   };
 
-  const title = <h1 className="font-display text-3xl font-bold">My picks</h1>;
+  const title = <PageHeading title="My picks" />;
 
   if (!isLoaded) return <div className="flex flex-col gap-4">{title}<Skeleton className="h-24 w-full" /></div>;
   if (!isSignedIn) return <div className="flex flex-col gap-4">{title}<SignInPrompt action="make your picks" /></div>;

@@ -4,7 +4,7 @@ import { UserButton } from "@clerk/nextjs";
 import { History, ListChecks, Square, SquareCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 
 import { useEasyMode } from "@/components/easy-mode/easy-mode-provider";
 import { Button } from "@/components/ui/button";
@@ -14,10 +14,26 @@ import { useYearHref } from "@/lib/contexts/year-context";
 
 const avatar = { elements: { avatarBox: { width: "2rem", height: "2rem" } } };
 
+const subscribe = () => () => {};
+// False on the server and during hydration, true afterwards.
+function useMounted() {
+  return useSyncExternalStore(subscribe, () => true, () => false);
+}
+
 // 32px avatar in a 44px box; the skeleton holds the same space while Clerk loads.
 export function HeaderUserButton({ playerId }: { playerId: string | null }) {
   const yearHref = useYearHref();
   const { easy, setEasy } = useEasyMode();
+  // Clerk adds a host node on the client only when it is already loaded, so the first client render
+  // would not match the server HTML. Show the same skeleton until mounted.
+  const mounted = useMounted();
+  if (!mounted) {
+    return (
+      <div className="flex h-11 w-11 items-center justify-center">
+        <Skeleton className="h-8 w-8 rounded-full" />
+      </div>
+    );
+  }
   return (
     <div className="flex h-11 w-11 items-center justify-center">
       <UserButton appearance={avatar} fallback={<Skeleton className="h-8 w-8 rounded-full" />}>
