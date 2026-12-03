@@ -20,9 +20,11 @@ const day = (row: ControlRow) => format(new Date(row.gameDate), "MMM d")
 
 export function TrendRangeControl({ rows, range, onChange }: { rows: ControlRow[]; range: TrendRange; onChange: (r: TrendRange) => void }) {
   const games = rows.filter((r) => r.gameId !== TIEBREAK_ROW_ID)
-  const visible = sliceTimeline(games, range)
+  const visible = sliceTimeline(rows, range).filter((r) => r.gameId !== TIEBREAK_ROW_ID)
   const first = visible[0]
   const last = visible.at(-1)
+  // Ending on the last game keeps the tie breaker row, so the chart still ends at the leaderboard totals
+  const endId = (id: string) => (id === games.at(-1)?.gameId && rows.length > games.length ? TIEBREAK_ROW_ID : id)
   const hasCfp = games.some((r) => r.isCfp)
 
   const summary =
@@ -62,7 +64,7 @@ export function TrendRangeControl({ rows, range, onChange }: { rows: ControlRow[
           <Label htmlFor="trend-from">From</Label>
           <Select
             value={first?.gameId ?? ""}
-            onValueChange={(id) => onChange({ preset: "custom", fromGameId: id, toGameId: last?.gameId ?? id })}
+            onValueChange={(id) => onChange({ preset: "custom", fromGameId: id, toGameId: endId(last?.gameId ?? id) })}
           >
             <SelectTrigger id="trend-from"><SelectValue placeholder="First game" /></SelectTrigger>
             <SelectContent>{options}</SelectContent>
@@ -72,7 +74,7 @@ export function TrendRangeControl({ rows, range, onChange }: { rows: ControlRow[
           <Label htmlFor="trend-to">To</Label>
           <Select
             value={last?.gameId ?? ""}
-            onValueChange={(id) => onChange({ preset: "custom", fromGameId: first?.gameId ?? id, toGameId: id })}
+            onValueChange={(id) => onChange({ preset: "custom", fromGameId: first?.gameId ?? id, toGameId: endId(id) })}
           >
             <SelectTrigger id="trend-to"><SelectValue placeholder="Last game" /></SelectTrigger>
             <SelectContent>{options}</SelectContent>

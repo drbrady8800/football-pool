@@ -6,7 +6,6 @@ import { GameCard } from "./game-card";
 interface PlayerGameCardProps {
   game: GameWithTeams;
   selectedWinningTeam: Team;
-  selectedLosingTeam: Team;
   eliminatedTeams: string[];
   pointsEarned: number | null;
 }

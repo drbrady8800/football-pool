@@ -33,6 +33,8 @@ function LoadingState() {
   );
 }
 
+const NONE: string[] = [];
+
 export default function PersonPage({
   params,
 }: {
@@ -43,7 +45,7 @@ export default function PersonPage({
   const picksQuery = usePicks({ userId, year });
   const standingsQuery = useStandings(year);
   const { data: player } = useUserById(userId);
-  const { data: eliminatedTeams = [] } = useEliminatedTeams(year);
+  const { data: eliminatedTeams = NONE, isLoading: eliminatedLoading } = useEliminatedTeams(year);
   const { data: picksData = [], isLoading: picksLoading } = picksQuery;
   const { data: standingsData = [], isLoading: standingsLoading } = standingsQuery;
 
@@ -51,7 +53,7 @@ export default function PersonPage({
 
   const standings = standingsData;
 
-  const isLoading = picksLoading || standingsLoading;
+  const isLoading = picksLoading || standingsLoading || eliminatedLoading;
 
   const userInfo = standings.find(standing => standing.userId === userId);
   const isInFirstPlace = userInfo && hasSpread(standings) ? isFirstPlace(userInfo, standings) : false;
@@ -128,7 +130,6 @@ export default function PersonPage({
                     <PlayerGameCard
                       game={pick.game}
                       selectedWinningTeam={pick.winningTeam}
-                      selectedLosingTeam={pick.losingTeam}
                       eliminatedTeams={eliminatedTeams}
                       pointsEarned={pick.pointsEarned === null ? null : Number(pick.pointsEarned)}
                       key={pick.id}

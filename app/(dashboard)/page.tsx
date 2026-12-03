@@ -65,9 +65,13 @@ export default function HomePage() {
                 ))}
               </SelectContent>
             </Select>
-            <Button asChild disabled={!effectiveUser}>
-              <SeasonLink href={`/leaderboard/${effectiveUser?.id}`}>View Picks</SeasonLink>
-            </Button>
+            {effectiveUser ? (
+              <Button asChild>
+                <SeasonLink href={`/leaderboard/${effectiveUser.id}`}>View Picks</SeasonLink>
+              </Button>
+            ) : (
+              <Button disabled>View Picks</Button>
+            )}
           </div>
         </CardContent>
       </Card>

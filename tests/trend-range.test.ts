@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sliceTimeline } from "@/lib/trend-range";
+import { assignSlots, sliceTimeline, topPlayers } from "@/lib/trend-range";
 
 const row = (gameId: string, gameDate: string, isCfp = false) => ({ gameId, gameDate, isCfp });
 const rows = [
@@ -29,4 +29,8 @@ test("custom is inclusive, and a reversed pair is swapped", () => {
 test("custom ids from another season show everything; empty input stays empty", () => {
   assert.equal(cut({ preset: "custom", fromGameId: "zz", toGameId: "c" }), "abcdef");
   for (const preset of ["all", "cfp", "last7"] as const) assert.equal(cut({ preset }, []), "");
+});
+test("highlight slots: a player keeps their slot, a new one takes the first free; top players by points then id", () => {
+  assert.deepEqual(assignSlots(["a", "b", "c"], ["a", "c", "d"]), ["a", "d", "c"]);
+  assert.deepEqual(topPlayers([{ points: { z: 3, b: 5, a: 5 } }], 2), ["a", "b"]);
 });
