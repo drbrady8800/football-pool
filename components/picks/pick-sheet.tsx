@@ -153,9 +153,7 @@ export function PickSheetView() {
         score={sheet.score}
         locked={final}
         onSave={save.saveScore}
-        status={save.status}
-        scoreSaving={save.lastKind === "score"}
-        error={save.error}
+        failure={save.scoreFailure}
         onState={onTiebreaker}
       />
       {!final && (

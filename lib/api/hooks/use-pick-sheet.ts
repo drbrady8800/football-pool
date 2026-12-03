@@ -36,6 +36,7 @@ export function useSavePicks(season: number) {
   const [error, setError] = useState<string | null>(null);
   const [errorId, setErrorId] = useState(0);
   const [cleared, setCleared] = useState<ClearedGamePick[]>([]);
+  const [scoreFailure, setScoreFailure] = useState<{ score: number; error: string } | null>(null);
   const [lastAdvance, setLastAdvance] = useState<Advance>(null);
   const confirmed = useRef<PickSheet | null>(null);
   const pending = useRef<Entry[]>([]);
@@ -82,6 +83,8 @@ export function useSavePicks(season: number) {
     },
     onError: (e, { entry }) => {
       drop(entry.id);
+      // the tiebreaker's own failure, kept apart from the shared status that a later pick save overwrites
+      if ("score" in entry.save) setScoreFailure({ score: entry.save.score, error: e instanceof ApiError ? e.message : pickSaveMessage("network") });
       setCleared(render());
       setError(e instanceof ApiError ? e.message : pickSaveMessage("network"));
       setStatus("error");
@@ -107,6 +110,7 @@ export function useSavePicks(season: number) {
       pending.current = [...pending.current, entry];
       setStatus("saving");
       setError(null);
+      if ("score" in save) setScoreFailure(null);
       setLastKind("choice" in save ? "pick" : "score");
       setCleared(render());
       if ("choice" in save) {
@@ -124,7 +128,7 @@ export function useSavePicks(season: number) {
   const pick = useCallback((choice: PickChoice) => send({ choice }), [send]);
   const saveScore = useCallback((score: number) => send({ score }), [send]);
   const dismissCleared = useCallback(() => setCleared([]), []);
-  return { pick, saveScore, status, lastKind, error, errorId, cleared, lastAdvance, dismissCleared };
+  return { pick, saveScore, scoreFailure, status, lastKind, error, errorId, cleared, lastAdvance, dismissCleared };
 }
 
 // Makes the saved draft final. A refusal that means the sheet changed under us (already

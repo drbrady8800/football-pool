@@ -11,9 +11,7 @@ type Props = {
   score: number | null;
   locked: boolean; // read-only: the picks are locked or already submitted
   onSave: (score: number) => void;
-  status: "idle" | "saving" | "saved" | "error";
-  scoreSaving: boolean; // the last save was this field's
-  error: string | null;
+  failure: { score: number; error: string } | null; // this field's own last save, when it failed
   onState: (state: TiebreakerState) => void;
 };
 
@@ -22,7 +20,7 @@ const SAVE_AFTER_MS = 600;
 // Saves to the draft as you type (after a short pause, and when you leave the field); there is no
 // save button. A value that is not a whole number from 0 to 200 shows a message and blocks Submit.
 // A save that fails is not retried by itself: it is tried again when you leave the field or edit.
-export function TiebreakerField({ score, locked, onSave, status, scoreSaving, error, onState }: Props) {
+export function TiebreakerField({ score, locked, onSave, failure, onState }: Props) {
   const id = useId();
   const [text, setText] = useState(score === null ? "" : String(score));
   const [touched, setTouched] = useState(false);
@@ -46,8 +44,8 @@ export function TiebreakerField({ score, locked, onSave, status, scoreSaving, er
 
   // remember a save of ours that came back with an error, so it is not sent again on its own
   useEffect(() => {
-    if (status === "error" && scoreSaving && attempted.current !== null) setFailedFor(attempted.current);
-  }, [status, scoreSaving]);
+    if (failure) setFailedFor(failure.score);
+  }, [failure]);
 
   useEffect(() => {
     onState({ problem: trimmed !== "" && !valid, blank: trimmed === "", failed, saving: unsaved && !failed });
@@ -56,6 +54,7 @@ export function TiebreakerField({ score, locked, onSave, status, scoreSaving, er
   useEffect(() => {
     if (locked || !unsaved || attempted.current === n) return;
     const timer = setTimeout(() => {
+      if (attempted.current === n) return; // already sent by leaving the field
       attempted.current = n;
       saveRef.current(n);
     }, SAVE_AFTER_MS);
@@ -102,7 +101,7 @@ export function TiebreakerField({ score, locked, onSave, status, scoreSaving, er
           className="h-14 w-full rounded-control border border-input bg-card px-3 font-display text-2xl tabular-nums focus-visible:ring-2 focus-visible:ring-ring"
         />
         {failed && !problem && (
-          <p role="alert" className="text-base text-miss">{error && scoreSaving ? error : "Not saved."} Tap outside the box to try again.</p>
+          <p role="alert" className="text-base text-miss">{failure ? failure.error : "Not saved."} Tap outside the box to try again.</p>
         )}
         {problem && <p id={`${id}-err`} role="alert" className="text-base text-miss">{problem}</p>}
         <p aria-live="polite" className="flex min-h-6 items-center gap-1.5 text-base">
@@ -112,7 +111,7 @@ export function TiebreakerField({ score, locked, onSave, status, scoreSaving, er
               Saving
             </>
           )}
-          {!unsaved && scoreSaving && status === "saved" && !problem && (
+          {!unsaved && edited.current && score !== null && !problem && (
             <span className="flex items-center gap-1.5 font-semibold text-turf">
               <Check aria-hidden className="size-4" />
               Saved
