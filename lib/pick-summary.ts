@@ -49,7 +49,7 @@ export function pickHighlights(data: SeasonScoringData, summaries: Record<string
   const at = (g: ScoringGame) => new Date(g.gameDate).getTime();
   const locks: (Highlights["locks"][number] & { at: number })[] = [];
   const against: (Highlights["againstTheCrowd"][number] & { at: number })[] = [];
-  const upsets: Highlights["upsets"] = [];
+  const upsets: (Highlights["upsets"][number] & { at: number })[] = [];
 
   for (const g of data.games) {
     const summary = summaries[g.id];
@@ -68,7 +68,7 @@ export function pickHighlights(data: SeasonScoringData, summaries: Record<string
       const share = summary.teams.find((t) => t.teamId === g.winningTeamId)?.share ?? 0;
       if (share < UPSET_SHARE) {
         const count = summary.teams.find((t) => t.teamId === g.winningTeamId)?.count ?? 0;
-        upsets.push({ gameId: g.id, teamId: g.winningTeamId, count, pickers: summary.pickers, share });
+        upsets.push({ gameId: g.id, teamId: g.winningTeamId, count, pickers: summary.pickers, share, at: at(g) });
       }
     }
   }
@@ -77,6 +77,6 @@ export function pickHighlights(data: SeasonScoringData, summaries: Record<string
   return {
     locks: locks.sort((a, b) => b.share - a.share || a.at - b.at).slice(0, MAX_ITEMS).map(strip),
     againstTheCrowd: against.sort((a, b) => a.share - b.share || a.at - b.at).slice(0, MAX_ITEMS).map(strip),
-    upsets: upsets.sort((a, b) => a.share - b.share).slice(0, MAX_ITEMS)
+    upsets: upsets.sort((a, b) => a.share - b.share || a.at - b.at).slice(0, MAX_ITEMS).map(strip)
   };
 }

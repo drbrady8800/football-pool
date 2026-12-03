@@ -1,7 +1,7 @@
 import { resolveMatchups, type CfpSlot } from "@/lib/cfp";
 import { actualSlotWinners } from "@/lib/reach";
 import type { Scenario } from "@/lib/scenario";
-import { computeStandings, getChampionshipTotal, getTiebreakResults, type ScoringGame, type SeasonScoringData } from "@/lib/scoring";
+import { computeStandings, getChampionshipTotal, getEliminatedTeamIds, getTiebreakResults, type ScoringGame, type SeasonScoringData } from "@/lib/scoring";
 
 export type CompareRow = {
   gameId: string;
@@ -69,9 +69,18 @@ export function passPlan(data: SeasonScoringData, meId: string, opponentId: stri
 
   // Bowls are independent: the best winner for each.
   const bowlChoices: { game: ScoringGame; teamId: string; value: number }[] = [];
+  const eliminated = getEliminatedTeamIds(data.games);
   for (const g of bowls) {
     let best: { teamId: string; value: number } | null = null;
-    for (const t of [g.homeTeamId, g.awayTeamId]) {
+    const teams: (string | null)[] = [g.homeTeamId, g.awayTeamId];
+    // Teams not known yet (a playoff game with no bracket): consider each player's pick that is not out.
+    if (teams.includes(null)) {
+      for (const u of [meId, opponentId]) {
+        const t = pickOf.get(`${u}:${g.id}`);
+        if (t !== undefined && !eliminated.includes(t)) teams.push(t);
+      }
+    }
+    for (const t of new Set(teams)) {
       if (t === null) continue;
       const value = swing(g, t);
       if (best === null || value > best.value) best = { teamId: t, value };
@@ -145,30 +154,42 @@ export function passPlan(data: SeasonScoringData, meId: string, opponentId: stri
     }
   }
   candidates.sort((a, b) => b.pointValue - a.pointValue || a.at - b.at);
-  const enough = (sum: number) => (outlook === "can-pass" ? sum > gap : sum >= gap);
-  const needed: typeof candidates = [];
-  let sum = 0;
-  for (const c of candidates) {
-    if (enough(sum)) break;
-    needed.push(c);
-    sum += c.pointValue;
-  }
-  const needsTiebreak = !enough(sum);
+  const enough = (net: number) => (outlook === "can-pass" ? net > gap : net >= gap);
+  const forcedTiebreak = Math.min(tiebreakSwing, 0);
+  const gameById = new Map(data.games.map((g) => [g.id, g]));
 
-  const winners: Record<string, string> = {};
-  for (const n of needed) winners[n.gameId] = n.teamId;
-  const addFeeders = (slot: number, team: string) => {
-    const s = bracket?.find((x) => x.slot === slot);
-    for (const e of s?.entrants ?? []) {
-      if (!("winnerOf" in e)) continue;
-      const feeder = slotGame.get(e.winnerOf);
-      if (feeder && best.winners[e.winnerOf] === team) {
-        winners[feeder.id] = team;
-        addFeeders(e.winnerOf, team);
+  // The scenario for a set of needed games: those plus the feeder games that bring my team there.
+  const scenarioFor = (list: typeof candidates) => {
+    const winners: Record<string, string> = {};
+    for (const n of list) winners[n.gameId] = n.teamId;
+    const addFeeders = (slot: number, team: string) => {
+      const s = bracket?.find((x) => x.slot === slot);
+      for (const e of s?.entrants ?? []) {
+        if (!("winnerOf" in e)) continue;
+        const feeder = slotGame.get(e.winnerOf);
+        if (feeder && best.winners[e.winnerOf] === team) {
+          winners[feeder.id] = team;
+          addFeeders(e.winnerOf, team);
+        }
       }
-    }
+    };
+    for (const n of list) if (n.slot !== null) addFeeders(n.slot, n.teamId);
+    // The real net: every game in the scenario, unavoidable losses included, plus a forced tiebreak loss.
+    const net = Object.entries(winners).reduce((sum, [id, team]) => sum + swing(gameById.get(id)!, team), 0) + forcedTiebreak;
+    return { winners, net };
   };
-  for (const n of needed) if (n.slot !== null) addFeeders(n.slot, n.teamId);
+
+  const chosen: typeof candidates = [];
+  let plan = scenarioFor(chosen);
+  for (const c of candidates) {
+    if (enough(plan.net)) break;
+    chosen.push(c);
+    plan = scenarioFor(chosen);
+  }
+  const needsTiebreak = !enough(plan.net);
+  // Feeder games that are also my gains are needed too.
+  const needed = candidates.filter((c) => plan.winners[c.gameId] !== undefined);
+  const winners = plan.winners;
 
   return {
     opponentId,

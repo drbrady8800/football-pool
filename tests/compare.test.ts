@@ -72,3 +72,23 @@ test("tiebreak can be the difference; a finished game with no winner never count
   const p = c.passPlan(data, "u1", "u2")!;
   assert.deepEqual([p.gap, p.bestSwing, p.outlook, p.needsTiebreak, p.needed], [3, 4, "can-pass", true, []]);
 });
+
+test("needed counts the real net: a feeder game I lose, and a forced tiebreak loss, both raise the bar", () => {
+  // gap 3; s9 (3 pts) is theirs, so my champion's path costs 3; b4 (2 pts) is mine
+  const feeder = seasonData({
+    results: RESULTS,
+    bowls: [done("b1", 1, { pointValue: 3 }), bowl("b4", 20, { pointValue: 2 })],
+    picks: [pick("u2", "b1", "hb1", 3), pick("u1", "b1", "ab1", 0), pick("u1", "s11", "C"), pick("u1", "b4", "hb4"), pick("u2", "s9", "C"), pick("u2", "b4", "ab4")]
+  });
+  const p = c.passPlan(feeder, "u1", "u2")!;
+  assert.deepEqual([p.outlook, p.needed.map((n) => n.gameId)], ["can-tie", ["s11", "b4"]]);
+  assert.deepEqual(p.scenario.winners, { s9: "C", s11: "C", b4: "hb4" });
+  // gap 2; only u2 has a guess, so -4 is certain; b4 (5) alone nets 1, b5 (1) is needed too
+  const forced = seasonData({
+    bowls: [done("b1", 1, { pointValue: 2 }), bowl("b4", 20, { pointValue: 5 }), bowl("b5", 21)],
+    picks: [pick("u2", "b1", "hb1", 2), pick("u1", "b1", "ab1", 0), pick("u1", "b4", "hb4"), pick("u2", "b4", "ab4"), pick("u1", "b5", "hb5"), pick("u2", "b5", "ab5")],
+    scorePredictions: [{ userId: "u2", score: 50 }]
+  });
+  const q = c.passPlan(forced, "u1", "u2")!;
+  assert.deepEqual([q.bestSwing, q.outlook, q.needed.map((n) => n.gameId), q.needsTiebreak], [2, "can-tie", ["b4", "b5"], false]);
+});

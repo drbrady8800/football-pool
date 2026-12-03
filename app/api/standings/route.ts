@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { loadSeasonScoringData } from "@/db/utils/load-season";
-import { isLocked } from "@/lib/pick-lock";
+import { hideUntilLock, isLocked } from "@/lib/pick-lock";
 import { computeStandings } from "@/lib/scoring";
 import { withPublic } from "@/lib/server/viewer";
 import { getBowlYear } from "@/lib/utils";
@@ -41,7 +41,8 @@ export const POST = withPublic(async (request: NextRequest) => {
     const season = body.year ? Number(body.year) : getBowlYear();
     if (isNaN(season)) return invalidYear();
 
-    const data = await loadSeasonScoringData(season);
+    // Guesses stay hidden before the lock, as in GET.
+    const { data } = hideUntilLock(await loadSeasonScoringData(season), new Date());
     const standings = computeStandings(data, {
       hypothetical: { winners: body.predictions, totalScore: body.totalScorePrediction }
     });
