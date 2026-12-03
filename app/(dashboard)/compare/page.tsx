@@ -6,9 +6,9 @@ import { useYear, useYearHref } from '@/lib/contexts/year-context';
 import { useSeasonScoring } from '@/lib/api/hooks/use-scoring';
 import { useViewer } from '@/components/auth/viewer-context';
 import { picksWindow } from '@/lib/pick-lock';
-import { compareRows, passPlan } from '@/lib/compare';
+import { compareRows, groupRows, overlap, passPlan } from '@/lib/compare';
 import { compareStandings, computeStandings } from '@/lib/scoring';
-import { CompareTable } from '@/components/compare-table';
+import { ComparePicks } from '@/components/compare-picks';
 import { PassSummary } from '@/components/pass-summary';
 import { PicksHidden } from '@/components/picks-hidden';
 import { EmptyState } from '@/components/states/empty-state';
@@ -17,9 +17,11 @@ import MultiSelect from '@/components/multi-select';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { PageShell, PageHeading, SectionHeading } from '@/components/page';
+import { PageShell, PageHeading } from '@/components/page';
 
 const MAX_OPPONENTS = 3;
+// One summary card per opponent, side by side on wide screens.
+const SUMMARY_COLS: Record<number, string> = { 1: '', 2: 'lg:grid-cols-2 easy:grid-cols-1', 3: 'lg:grid-cols-3 easy:grid-cols-1' };
 
 export default function ComparePage() {
   return (
@@ -97,10 +99,10 @@ function Compare() {
         </div>
       </div>
       {vs.length === 0 ? (
-        <p className="text-muted-foreground">Choose a player to compare with.</p>
+        <EmptyState title="Choose at least one player above to compare picks with." />
       ) : (
         <>
-          <div className="grid gap-4 lg:grid-cols-2 easy:grid-cols-1">
+          <section aria-label="Summary" className={`grid items-start gap-4 ${SUMMARY_COLS[vs.length] ?? ''}`}>
             {vs.map((id) => {
               const plan = passPlan(data, meChosen, id);
               if (!plan) return null;
@@ -110,14 +112,20 @@ function Compare() {
                   key={id}
                   opponentName={nameOf(id)}
                   plan={plan}
+                  overlap={overlap(rows, meChosen, id)}
                   theyCanPass={theirs ? theirs.outlook === 'can-pass' || theirs.outlook === 'can-tie' : null}
                   games={data.games}
                   teamName={teamName}
                 />
               );
             })}
-          </div>
-          <CompareTable rows={rows} players={[meChosen, ...vs].map((id) => ({ id, name: id === meChosen ? `${nameOf(id)} (you)` : nameOf(id) }))} games={data.games} teams={data.teams} />
+          </section>
+          <ComparePicks
+            groups={groupRows(rows)}
+            players={[meChosen, ...vs].map((id) => ({ id, name: nameOf(id), you: id === meChosen }))}
+            games={data.games}
+            teams={data.teams}
+          />
         </>
       )}
     </PageShell>

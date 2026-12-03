@@ -26,7 +26,7 @@ function YearSelectorInner() {
       value={year.toString()}
       onValueChange={handleYearChange}
     >
-      <SelectTrigger className="h-11 gap-2 sm:h-10">
+      <SelectTrigger className="h-11 w-auto justify-start gap-2 px-4 py-0 text-sm [&>svg]:ml-1">
         <span className="text-muted-foreground max-sm:sr-only">Season</span>
         <SelectValue placeholder={seasonLabel(currentYear)} />
       </SelectTrigger>
@@ -43,7 +43,7 @@ function YearSelectorInner() {
 
 export function YearSelector() {
   return (
-    <Suspense fallback={<div className="h-11 w-28 sm:h-10" />}>
+    <Suspense fallback={<div className="h-11 w-28" />}>
       <YearSelectorInner />
     </Suspense>
   );

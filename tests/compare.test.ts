@@ -25,6 +25,42 @@ test("rows: pending first, then finished, each by date; only games either player
   assert.deepEqual(rows[0].picks, { u1: "hb2", u2: null });
 });
 
+test("groups: differences still to play, then finished, most points first; agreements last; who gained; overlap per pair", () => {
+  const data = seasonData({
+    bowls: [done("f1", 1), done("f2", 2, { pointValue: 3 }), bowl("p1", 5), bowl("p2", 6, { pointValue: 4 }), bowl("p3", 7)],
+    picks: [
+      pick("u1", "f1", "hf1", 1), pick("u2", "f1", "af1", 0),
+      pick("u1", "f2", "af2", 0), pick("u2", "f2", "hf2", 3),
+      pick("u1", "p1", "hp1"), pick("u2", "p1", "ap1"),
+      pick("u1", "p2", "hp2"), pick("u2", "p2", "ap2"),
+      pick("u1", "p3", "hp3"), pick("u2", "p3", "hp3")
+    ]
+  });
+  const rows = c.compareRows(data, ["u1", "u2"]);
+  const g = c.groupRows(rows);
+  assert.deepEqual([g.undecided.map((r) => r.gameId), g.decided.map((r) => r.gameId), g.agreed.map((r) => r.gameId)], [["p2", "p1"], ["f2", "f1"], ["p3"]]);
+  assert.deepEqual(g.decided.map(c.gainers), [["u2"], ["u1"]]);
+  assert.deepEqual(c.gainers(g.undecided[0]), []);
+  assert.deepEqual(c.overlap(rows, "u1", "u2"), { games: 5, agree: 1, differ: 4, undecided: 2, atStake: 5, decided: 2, gained: { me: 1, them: 3 } });
+});
+
+test("overlap is per pair: a third player's picks and games neither of the two picked do not count", () => {
+  const data = seasonData({
+    bowls: [bowl("p1", 5), bowl("p2", 6)],
+    picks: [pick("u1", "p1", "hp1"), pick("u2", "p1", "hp1"), pick("u3", "p1", "ap1"), pick("u3", "p2", "hp2")]
+  });
+  const rows = c.compareRows(data, ["u1", "u2", "u3"]);
+  assert.deepEqual(rows.map((r) => r.differs), [true, true]);
+  assert.deepEqual(c.overlap(rows, "u1", "u2"), { games: 1, agree: 1, differ: 0, undecided: 0, atStake: 0, decided: 0, gained: { me: 0, them: 0 } });
+  assert.equal(c.overlap(rows, "u1", "u3").undecided, 2);
+});
+
+test("a pick on a team already knocked out is marked out on games still to play", () => {
+  const data = seasonData({ results: RESULTS, picks: [pick("u1", "s11", "A"), pick("u2", "s11", "B")] });
+  const row = c.compareRows(data, ["u1", "u2"]).find((r) => r.gameId === "s11")!;
+  assert.deepEqual([row.status, row.out], ["pending", ["u1"]]);
+});
+
 // u2 leads u1 by `lead` (negative: u1 leads); b4 (2 pts), b5 (1), b6 (1) pending, u1 and u2 pick opposite teams
 const bowls = (lead: number) => seasonData({
   bowls: [done("b1", 1), bowl("b4", 20, { pointValue: 2 }), bowl("b5", 21), bowl("b6", 22)],

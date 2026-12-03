@@ -178,11 +178,11 @@ export function BaseGameCard({
     >
       {/* Background gradients */}
       <div 
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 rounded-card opacity-20"
         style={{ background: leftGradient }}
       />
       <div 
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 rounded-card opacity-20"
         style={{ background: rightGradient }}
       />
 
@@ -195,7 +195,7 @@ export function BaseGameCard({
         </>
       )}
       
-      <div className="relative flex flex-col @lg:grid @lg:grid-cols-12 items-center p-6">
+      <div className="relative flex flex-1 flex-col @lg:grid @lg:grid-cols-12 items-center p-6">
         <div className="w-full grid grid-cols-2 @lg:col-span-12 @lg:grid-cols-12 items-center">
           {/* Home Team */}
           <div 
@@ -207,7 +207,7 @@ export function BaseGameCard({
               <TeamLogoImage team={leftTeam} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-lg break-words [overflow-wrap:anywhere]">{leftTeam.name}</h3>
+              <h3 className="font-bold text-lg break-words hyphens-auto">{leftTeam.name}</h3>
               <p className="text-sm text-gray-600">{leftTeam.mascot}</p>
             </div>
           </div>
@@ -224,7 +224,7 @@ export function BaseGameCard({
             {...(rightSelectable ? selectProps(rightTeam) : {})}
           >
             <div className="text-right min-w-0">
-              <h3 className="font-bold text-lg break-words [overflow-wrap:anywhere]">{rightTeam.name}</h3>
+              <h3 className="font-bold text-lg break-words hyphens-auto">{rightTeam.name}</h3>
               <p className="text-sm text-gray-600">{rightTeam.mascot}</p>
             </div>
             <div className="relative w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center p-2">
@@ -234,12 +234,17 @@ export function BaseGameCard({
         </div>
 
         {/* Game Info - Mobile */}
-        <div className="w-full mt-4 @lg:hidden">
+        <div className="relative w-full mt-4 @lg:hidden">
           <GameInfo />
+          {onClick && (
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-2">
+              <ArrowRight className="w-10 h-10 text-gray-600" />
+            </div>
+          )}
         </div>
 
         {/* Game Name Row */}
-        <div className="w-full @lg:col-span-8 @lg:col-start-3 mt-2 flex items-center justify-center gap-2">
+        <div className="w-full @lg:col-span-8 @lg:col-start-3 mt-auto pt-2 flex items-center justify-center gap-2">
           {name && <h2 className="min-w-0 text-sm text-center text-gray-800">{name}</h2>}
           <PointsMarker value={game.pointValue} />
         </div>
@@ -248,7 +253,7 @@ export function BaseGameCard({
       </div>
 
       {onClick && (
-        <div className="absolute right-4 -translate-y-1/2 top-1/2 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-4 z-50">
+        <div className="absolute right-4 -translate-y-1/2 top-1/2 hidden @lg:block transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-4 z-50">
           <ArrowRight className="w-10 h-10 text-gray-600" />
         </div>
       )}
