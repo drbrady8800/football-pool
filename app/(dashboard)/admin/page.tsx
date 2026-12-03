@@ -100,7 +100,7 @@ export default function AdminPage() {
       <CardContent className="flex flex-col gap-4 align-center">
         <PlayersSection />
         <h2 className="text-lg font-semibold">Teams</h2>
-        <div className="flex grow gap-4 align-center">
+        <div className="flex grow flex-col gap-4 sm:flex-row">
           <LoadingButton 
             season={year}
             action={() => ingestTeams(year)}
@@ -115,7 +115,7 @@ export default function AdminPage() {
           />
         </div>
         <h2 className="text-lg font-semibold">Games</h2>
-        <div className="flex grow gap-4 align-center">
+        <div className="flex grow flex-col gap-4 sm:flex-row">
           <LoadingButton 
             season={year}
             action={() => ingestGames(year)}
@@ -135,7 +135,7 @@ export default function AdminPage() {
         </div>
         {gamesReport && <ImportReport report={gamesReport} ref={gamesMessage} />}
         <h2 className="text-lg font-semibold">Picks</h2>
-        <div className="flex grow gap-4 align-center">
+        <div className="flex grow flex-col gap-4 sm:flex-row">
           <Input 
             type="file" 
             accept=".csv" 

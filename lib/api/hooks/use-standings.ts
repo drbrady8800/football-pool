@@ -1,7 +1,7 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { getStandings, getStandingsChartData, getHypotheticalStandings } from '@/lib/api/standings';
 import { queryKeys } from '@/lib/api/query-keys';
-import { type Standing, type StandingChartColumn } from '@/lib/types';
+import { type Standing, type StandingChartRow } from '@/lib/types';
 
 export function useStandings(year: number, numGames?: number) {
   return useQuery<Standing[]>({
@@ -11,7 +11,7 @@ export function useStandings(year: number, numGames?: number) {
 }
 
 export function useStandingsChart(year: number) {
-  return useQuery<StandingChartColumn[]>({
+  return useQuery<StandingChartRow[]>({
     queryKey: queryKeys.standings.chart(year),
     queryFn: () => getStandingsChartData(year),
   });

@@ -218,3 +218,38 @@ export function formatOrdinal(n: number): string {
 export function finishParts(rank: number, tied: boolean, players: number): { prefix: string; ordinal: string; suffix: string } {
   return { prefix: tied ? "Tied " : "", ordinal: formatOrdinal(rank), suffix: ` of ${players}` };
 }
+
+export type TimelineRow = { gameId: string; gameDate: string; isCfp: boolean; points: Record<string, number> };
+export const TIEBREAK_ROW_ID = "tiebreak";
+
+// Running season total per player after each finished game, one row per game.
+// Players are anyone with a pick on a finished game; they are on every row.
+export function computeTimeline(data: SeasonScoringData): TimelineRow[] {
+  const picksByGame = new Map<string, ScoringPick[]>();
+  for (const p of data.picks) picksByGame.set(p.gameId, [...(picksByGame.get(p.gameId) ?? []), p]);
+  const finished = data.games
+    .filter((g) => g.isComplete && picksByGame.has(g.id))
+    .toSorted((a, b) => time(a.gameDate) - time(b.gameDate) || a.id.localeCompare(b.id));
+  const players = new Set(finished.flatMap((g) => picksByGame.get(g.id)!.map((p) => p.userId)));
+  const known = new Set(data.users.map((u) => u.id));
+
+  const totals: Record<string, number> = {};
+  for (const id of players) if (known.has(id)) totals[id] = 0;
+  const rows: TimelineRow[] = finished.map((g) => {
+    for (const p of picksByGame.get(g.id)!) if (p.userId in totals) totals[p.userId] += Number(p.pointsEarned) || 0;
+    return { gameId: g.id, gameDate: new Date(g.gameDate).toISOString(), isCfp: g.cfpSlot !== null, points: { ...totals } };
+  });
+
+  const total = getChampionshipTotal(data.games);
+  const last = rows.at(-1);
+  const final = data.games.find((g) => g.cfpSlot === CHAMPIONSHIP_SLOT);
+  if (total !== null && last && final) {
+    const tiebreak = getTiebreakResults(data.scorePredictions, total);
+    if (Object.keys(totals).some((id) => id in tiebreak)) {
+      const points: Record<string, number> = {};
+      for (const id of Object.keys(totals)) points[id] = last.points[id] + (tiebreak[id]?.points ?? 0);
+      rows.push({ gameId: TIEBREAK_ROW_ID, gameDate: new Date(final.gameDate).toISOString(), isCfp: true, points });
+    }
+  }
+  return rows;
+}

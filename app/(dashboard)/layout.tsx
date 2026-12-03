@@ -1,5 +1,6 @@
 import DashboardBreadcrumbs from '@/components/dashboard-breadcrumbs';
 import { DesktopNav, MobileNav } from '@/components/navigation';
+import PageTitle from '@/components/page-title';
 import { YearSelector } from '@/components/year-selector';
 import { HeaderSignInButton, HeaderUserButton } from '@/components/auth/header-user-button';
 import { JoinBanner } from '@/components/auth/join-banner';
@@ -23,15 +24,16 @@ export default async function DashboardLayout({
   return (
     <ViewerProvider viewer={clientViewer}>
       <TooltipProvider>
-        <main className="flex min-h-screen w-full flex-col bg-muted/40">
+        <div className="flex min-h-screen w-full flex-col bg-chalk">
           <DesktopNav />
           <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
-            <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-              <div>
+            <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b bg-background px-3 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+              <div className="flex min-w-0 items-center gap-2">
                 <MobileNav />
+                <PageTitle />
                 <DashboardBreadcrumbs />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <YearSelector />
                 {viewer.state === 'signed_out' ? (
                   <HeaderSignInButton />
@@ -40,13 +42,13 @@ export default async function DashboardLayout({
                 )}
               </div>
             </header>
-            <main className="grid flex-1 items-start gap-2 p-4 sm:px-6 sm:py-0 md:gap-4 bg-muted/40">
+            <main className="grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-2 p-3 sm:px-6 sm:py-0 md:gap-4">
               {viewer.state === 'unlinked' && <JoinBanner />}
               {children}
             </main>
           </div>
           <Analytics />
-        </main>
+        </div>
       </TooltipProvider>
     </ViewerProvider>
   );

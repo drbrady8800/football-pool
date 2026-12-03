@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { useRouter } from "next/navigation"
+import SeasonLink from "@/components/season-link"
 import {
   Card,
   CardContent,
@@ -23,12 +23,10 @@ import { useGames } from "@/lib/api/hooks/use-games";
 import { useUsers } from "@/lib/api/hooks/use-users";
 import { type User } from "@/db/types";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/states/empty-state";
 import { Separator } from "@/components/ui/separator";
-import { useYearHref } from "@/lib/contexts/year-context";
 
 export default function HomePage() {
-  const router = useRouter()
-  const yearHref = useYearHref()
   const { year } = useYear()
   const { data: allGames = [], isLoading: gamesLoading } = useGames(year)
   const { data: users = [], isLoading: usersLoading } = useUsers(year)
@@ -50,7 +48,7 @@ export default function HomePage() {
           <Leaderboard userCount={5} />
           <Separator />
           <h2 className="text-lg font-bold">View Your Picks</h2>
-          <div className="flex flex-row items-center gap-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <Select
               defaultValue={effectiveUser?.id}
               onValueChange={(value) => {
@@ -58,7 +56,7 @@ export default function HomePage() {
                 setSelectedUser(user || null)
               }}
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Select a person" />
               </SelectTrigger>
               <SelectContent>
@@ -67,7 +65,13 @@ export default function HomePage() {
                 ))}
               </SelectContent>
             </Select>
-            <Button onClick={() => router.push(yearHref(`/leaderboard/${effectiveUser?.id}`))}>View Picks</Button>
+            {effectiveUser ? (
+              <Button asChild>
+                <SeasonLink href={`/leaderboard/${effectiveUser.id}`}>View Picks</SeasonLink>
+              </Button>
+            ) : (
+              <Button disabled>View Picks</Button>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -77,7 +81,11 @@ export default function HomePage() {
           <PointsTrend miniature={true} />
         </CardContent>
       </Card>
-      <GamesList games={games} isLoading={loading} isInitialized={initialized} title="Today's Games" href="/games"/>
+      {initialized && games.length === 0 ? (
+        <EmptyState title="No games today." href="/games" linkLabel="See all games" />
+      ) : (
+        <GamesList games={games} isLoading={loading} isInitialized={initialized} title="Today's Games" href="/games"/>
+      )}
     </>
   );
 }
