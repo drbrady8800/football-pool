@@ -1,6 +1,6 @@
 "use client";
 
-import { GameCard } from "@/components/game-card";
+import { PickGameCard } from "@/components/picks/pick-game-card";
 import type { GameWithTeams } from "@/db/types";
 import type { StoredPick } from "@/lib/pick-sheet";
 import { getPickState } from "@/lib/pick-state";
@@ -13,7 +13,7 @@ type Props = {
   onPick: (gameId: string, teamId: string) => void;
 };
 
-export const GRID = "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 easy:grid-cols-1";
+export const GRID = "grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center";
 
 // The pick-card for one game: tapping a team saves it; after the lock it shows the pick instead.
 export function PickCard({
@@ -21,15 +21,13 @@ export function PickCard({
 }: { game: GameWithTeams; pick?: StoredPick; locked: boolean; eliminated: string[]; onPick: (gameId: string, teamId: string) => void }) {
   const winner = pick ? [game.homeTeam, game.awayTeam].find((t) => t?.id === pick.winningTeamId) : undefined;
   return (
-    <div id={`game-${game.id}`} data-picked={pick ? "yes" : "no"} className="min-w-0">
-      {locked ? (
-        <GameCard
-          game={game}
-          pick={winner ? { winner, state: getPickState(game, winner.id, eliminated), pointsEarned: null } : undefined}
-        />
-      ) : (
-        <GameCard game={game} selection={{ teamId: pick?.winningTeamId, onSelect: (teamId) => onPick(game.id, teamId) }} />
-      )}
+    <div id={`game-${game.id}`} data-picked={pick ? "yes" : "no"} className="w-full max-w-md min-w-0">
+      <PickGameCard
+        game={game}
+        selectedTeamId={pick?.winningTeamId}
+        onTeamSelect={locked ? undefined : (teamId) => onPick(game.id, teamId)}
+        locked={locked && winner ? { winner, state: getPickState(game, winner.id, eliminated) } : null}
+      />
       {locked && !pick && <p className="pt-1 text-xs text-muted-foreground">No pick</p>}
     </div>
   );
