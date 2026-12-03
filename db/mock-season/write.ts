@@ -136,7 +136,10 @@ export async function writeMockSeason(tx: Tx, data: MockSeason): Promise<MockSum
         isComplete: g.state === "final",
         season: data.season,
         cfpSlot: g.cfpSlot,
-        pointValue: g.pointValue
+        pointValue: g.pointValue,
+        liveStatus: g.state === "final" ? ("completed" as const) : g.state === "in_progress" ? ("in_progress" as const) : ("scheduled" as const),
+        period: g.state === "in_progress" ? 2 : null,
+        clock: g.state === "in_progress" ? "7:42" : null
       }))
     )
     .returning({ id: games.id, name: games.name, cfpSlot: games.cfpSlot });
