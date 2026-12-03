@@ -1,9 +1,8 @@
 "use client";
 
 import { Suspense } from 'react';
-import { getBowlYear } from '@/lib/utils';
+import { seasonLabel } from '@/config/seasons';
 import { useYear } from '@/lib/contexts/year-context';
-import { FIRST_YEAR } from '@/lib/year';
 import {
   Select,
   SelectContent,
@@ -13,12 +12,7 @@ import {
 } from '@/components/ui/select';
 
 function YearSelectorInner() {
-  const { year, setYear } = useYear();
-  const currentYear = getBowlYear();
-
-  const startYear = FIRST_YEAR;
-  const endYear = currentYear;
-  const years = Array.from({ length: endYear - startYear + 1 }, (_, i) => startYear + i).reverse();
+  const { year, setYear, seasons, currentYear } = useYear();
 
   const handleYearChange = (yearString: string) => {
     const newYear = parseInt(yearString, 10);
@@ -32,13 +26,13 @@ function YearSelectorInner() {
       value={year.toString()}
       onValueChange={handleYearChange}
     >
-      <SelectTrigger className="w-[120px]">
+      <SelectTrigger className="w-[140px]">
         <SelectValue placeholder={currentYear.toString()} />
       </SelectTrigger>
       <SelectContent>
-        {years.map((y) => (
+        {seasons.map((y) => (
           <SelectItem key={y} value={y.toString()}>
-            {y}
+            {seasonLabel(y)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -48,7 +42,7 @@ function YearSelectorInner() {
 
 export function YearSelector() {
   return (
-    <Suspense fallback={<div className="w-[120px] h-10" />}>
+    <Suspense fallback={<div className="w-[140px] h-10" />}>
       <YearSelectorInner />
     </Suspense>
   );

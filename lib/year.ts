@@ -3,9 +3,15 @@ export const YEAR_STORAGE_KEY = "fp:year";
 export const FIRST_YEAR = 2024;
 
 // A whole-number year from FIRST_YEAR to currentYear (inclusive), else null.
-export function parseYear(raw: string | null | undefined, currentYear: number): number | null {
+// A year in extraSeasons (the local Test season) is valid too.
+export function parseYear(
+  raw: string | null | undefined,
+  currentYear: number,
+  extraSeasons: readonly number[] = []
+): number | null {
   if (typeof raw !== "string" || !/^\d{4}$/.test(raw)) return null;
   const year = Number(raw);
+  if (extraSeasons.includes(year)) return year;
   return year >= FIRST_YEAR && year <= currentYear ? year : null;
 }
 
@@ -14,11 +20,12 @@ export function parseYear(raw: string | null | undefined, currentYear: number): 
 export function resolveYear(
   urlRaw: string | null,
   storedRaw: string | null,
-  currentYear: number
+  currentYear: number,
+  extraSeasons: readonly number[] = []
 ): { year: number; fixUrl: boolean } {
-  const fromUrl = parseYear(urlRaw, currentYear);
+  const fromUrl = parseYear(urlRaw, currentYear, extraSeasons);
   if (fromUrl !== null) return { year: fromUrl, fixUrl: false };
-  const stored = parseYear(storedRaw, currentYear);
+  const stored = parseYear(storedRaw, currentYear, extraSeasons);
   if (stored !== null) return { year: stored, fixUrl: stored !== currentYear };
   return { year: currentYear, fixUrl: false };
 }

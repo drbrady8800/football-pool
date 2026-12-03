@@ -6,6 +6,7 @@ import { QueryProvider } from '@/lib/providers/query-provider';
 import { YearProvider } from '@/lib/contexts/year-context';
 import { Suspense } from 'react';
 import { ClerkProvider } from '@clerk/nextjs';
+import { currentSeason, extraSeasons } from '@/lib/server/current-season';
 import { clerkAppearance } from '@/lib/clerk-appearance';
 
 export const metadata = {
@@ -25,7 +26,7 @@ export default function RootLayout({
         <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/" signInUrl="/sign-in">
           <QueryProvider>
             <Suspense fallback={null}>
-              <YearProvider>
+              <YearProvider currentYear={currentSeason()} extraSeasons={extraSeasons()}>
                 {children}
               </YearProvider>
             </Suspense>

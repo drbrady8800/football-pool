@@ -154,4 +154,6 @@ The year chosen in the top bar sticks across pages. It is kept in the browser ta
 - Six players: Mock No Picks (no picks), Mock Some Picks (the bowls only), and Mock All Picks, Mock Favorite, Mock Underdog and Mock Coinflip (every game plus a score guess).
 - Choose a mock player on `/welcome`. Players, then Unlink frees you to choose another.
 - A re-seed resets the season's picks (including any made on the site) and moves kickoff times to "now", but keeps who has claimed which mock player.
+- `POOL_CURRENT_SEASON=2099` (or `2025`) in `.env.local` makes that season the current one for local testing. It is ignored unless `POSTGRES_URL` is local and the value is a valid season.
+- The Test season and `POOL_CURRENT_SEASON` work only under `npm run dev`; the local-database check refuses `NODE_ENV=production`, so `npm run build` and `npm start` do not show them.
 - The scripts refuse any `POSTGRES_URL` that is not on this computer, and the Test season shows in the year selector only when the app runs against a local database.
