@@ -12,7 +12,7 @@ import { claimablePlayers, safeReturnPath } from "@/lib/access";
 import { getViewer } from "@/lib/server/viewer";
 
 export const metadata = {
-  title: "Choose your player in George's Football Pool"
+  title: "Choose your player in Big George's Football Pool"
 };
 
 type WelcomeProps = { searchParams: Promise<{ from?: string | string[] }> };

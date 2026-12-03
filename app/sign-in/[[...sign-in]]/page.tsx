@@ -4,7 +4,7 @@ import { SignIn } from "@clerk/nextjs";
 import { AuthScreen } from "@/components/auth/auth-screen";
 
 export const metadata = {
-  title: "Sign in to George's Football Pool"
+  title: "Sign in to Big George's Football Pool"
 };
 
 export default function SignInPage() {

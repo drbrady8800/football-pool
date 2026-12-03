@@ -14,7 +14,7 @@ import { getEasyMode } from '@/lib/server/easy-mode';
 import { sofia } from '@/lib/fonts';
 
 export const metadata = {
-  title: "George's Football Pool",
+  title: "Big George's Football Pool",
   description:
     'A college football pickem pool for the Kunberger family.',
 };
