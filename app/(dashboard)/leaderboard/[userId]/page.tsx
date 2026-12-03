@@ -12,7 +12,7 @@ import { useYear } from '@/lib/contexts/year-context';
 import { type PickWithGameTeamUser } from '@/db/types';
 import { usePicks } from '@/lib/api/hooks/use-picks';
 import { useSeasonScoring } from '@/lib/api/hooks/use-scoring';
-import { reachContext } from '@/lib/scoring';
+import { getChampionshipTotal, reachContext } from '@/lib/scoring';
 import { useStandings } from '@/lib/api/hooks/use-standings';
 import { useUserById } from '@/lib/api/hooks/use-users';
 import { groupPicks } from '@/lib/pick-state';
@@ -90,6 +90,8 @@ export default function PersonPage({
     );
   }
 
+  const finalTotal = scoringQuery.data ? getChampionshipTotal(scoringQuery.data.games) : null;
+  const guess = userInfo?.predictedTotal ?? null;
   const name = userInfo?.name ?? player?.name ?? picksData[0]?.user.name;
   const hasAlive = groups.alive.length > 0;
   const sections = [
@@ -123,6 +125,15 @@ export default function PersonPage({
               {hasAlive && userInfo.maxPoints != null && userInfo.maxPoints > userInfo.points && (
                 <span className="text-sm text-muted-foreground">Up to {userInfo.maxPoints - userInfo.points} more</span>
               )}
+            </p>
+          )}
+          {userInfo && !picksQuery.data?.hidden && (
+            <p className="text-sm text-muted-foreground">
+              {guess === null
+                ? 'No tiebreaker guess'
+                : finalTotal === null
+                  ? `Tiebreaker guess: ${guess} total points in the final`
+                  : `Tiebreaker guess: ${guess} total points in the final (actual ${finalTotal})`}
             </p>
           )}
         </CardHeader>

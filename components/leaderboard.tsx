@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useYear } from "@/lib/contexts/year-context"
 import { useStandings } from "@/lib/api/hooks/use-standings"
-import { rankByPoints } from "@/lib/scoring"
+import { useSeasonScoring } from "@/lib/api/hooks/use-scoring"
+import { getChampionshipTotal, rankByPoints } from "@/lib/scoring"
 import { type Standing } from "@/lib/types"
 import { isLastPlace, isFirstPlace, hasSpread } from '@/lib/utils';
 
@@ -55,6 +56,9 @@ export default function Leaderboard({
 }: LeaderboardProps) {
   const { year } = useYear()
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year, gameCount)
+
+  const scoring = useSeasonScoring(year)
+  const finalTotal = scoring.data ? getChampionshipTotal(scoring.data.games) : null
 
   const allGameCompleted = standings.every(standing => standing.maxPoints === standing.points);
   
@@ -117,6 +121,12 @@ export default function Leaderboard({
                   </Avatar>
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{standing.name}</p>
+                    {!condensed && standing.predictedTotal != null && (
+                      <p className="truncate text-sm text-muted-foreground">
+                        Tiebreaker {standing.predictedTotal}
+                        {finalTotal !== null && `, off by ${Math.abs(standing.predictedTotal - finalTotal)}`}
+                      </p>
+                    )}
                   </div>
                   {isInFirstPlace && !condensed && (
                     <span className="text-2xl" role="img" aria-label="Crown">
