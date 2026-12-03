@@ -15,18 +15,27 @@ export function refuseUnlessLocal(): string {
 
 function causeChain(error: unknown): { code?: unknown; message?: unknown }[] {
   const chain: { code?: unknown; message?: unknown }[] = [];
-  let current: unknown = error;
-  for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
+  const queue: unknown[] = [error];
+  while (queue.length && chain.length < 20) {
+    const current = queue.shift();
+    if (typeof current !== "object" || current === null) continue;
     chain.push(current as { code?: unknown; message?: unknown });
-    current = (current as { cause?: unknown }).cause;
+    const { cause, errors } = current as { cause?: unknown; errors?: unknown };
+    queue.push(cause);
+    if (Array.isArray(errors)) queue.push(...errors);
   }
   return chain;
 }
+
+const CONNECTION_CODES = ["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "57P03"];
 
 export function describeDatabaseError(error: unknown): string {
   const chain = causeChain(error);
   if (chain.some((e) => e.code === "42703" || e.code === "42P01")) {
     return "The database is missing tables or columns this code needs. Run npm run db:migrate first.";
+  }
+  if (chain.some((e) => typeof e.code === "string" && CONNECTION_CODES.includes(e.code))) {
+    return "Couldn't reach the database. Is it running?";
   }
   const withCode = chain.find((e) => typeof e.code === "string") ?? chain[chain.length - 1];
   const message = typeof withCode?.message === "string" && withCode.message ? withCode.message : String(error);
