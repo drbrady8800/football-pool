@@ -10,6 +10,7 @@ export type CompareRow = {
   winningTeamId: string | null;
   picks: Record<string, string | null>; // null = no pick
   differs: boolean;
+  out: string[]; // players whose pick for a game still to play is already knocked out
 };
 export type Outlook = "ahead" | "can-pass" | "can-tie" | "out-of-reach";
 export type PassPlan = {
@@ -27,6 +28,7 @@ const time = (g: ScoringGame) => new Date(g.gameDate).getTime();
 export function compareRows(data: SeasonScoringData, userIds: string[]): CompareRow[] {
   const pickOf = new Map(data.picks.map((p) => [`${p.userId}:${p.gameId}`, p.winningTeamId]));
   const rows: { row: CompareRow; at: number }[] = [];
+  const eliminated = new Set(getEliminatedTeamIds(data.games));
   for (const g of data.games) {
     const picks = Object.fromEntries(userIds.map((u) => [u, pickOf.get(`${u}:${g.id}`) ?? null]));
     const values = Object.values(picks);
@@ -39,12 +41,66 @@ export function compareRows(data: SeasonScoringData, userIds: string[]): Compare
         pointValue: g.pointValue,
         winningTeamId: g.winningTeamId,
         picks,
-        differs: new Set(values).size > 1
+        differs: new Set(values).size > 1,
+        out: g.isComplete ? [] : userIds.filter((u) => picks[u] !== null && eliminated.has(picks[u]!))
       }
     });
   }
   const order = (r: CompareRow) => (r.status === "pending" ? 0 : 1);
   return rows.sort((a, b) => order(a.row) - order(b.row) || a.at - b.at).map((x) => x.row);
+}
+
+export type CompareGroups = { undecided: CompareRow[]; decided: CompareRow[]; agreed: CompareRow[] };
+
+// Differences first: still to play, then finished, each with the most points first (then by date).
+// Games everyone picked the same way go last, in the compareRows order.
+export function groupRows(rows: CompareRow[]): CompareGroups {
+  const byPoints = (list: CompareRow[]) => list.toSorted((a, b) => b.pointValue - a.pointValue);
+  return {
+    undecided: byPoints(rows.filter((r) => r.differs && r.status === "pending")),
+    decided: byPoints(rows.filter((r) => r.differs && r.status === "final")),
+    agreed: rows.filter((r) => !r.differs)
+  };
+}
+
+// The players whose pick won a finished game.
+export function gainers(row: CompareRow): string[] {
+  if (row.status !== "final" || row.winningTeamId === null) return [];
+  return Object.keys(row.picks).filter((u) => row.picks[u] === row.winningTeamId);
+}
+
+export type Overlap = {
+  games: number; // games either of the two picked
+  agree: number;
+  differ: number;
+  undecided: number; // differences still to play
+  atStake: number; // their points
+  decided: number; // finished differences
+  gained: { me: number; them: number }; // points each won on the finished differences
+};
+
+export function overlap(rows: CompareRow[], meId: string, otherId: string): Overlap {
+  const o: Overlap = { games: 0, agree: 0, differ: 0, undecided: 0, atStake: 0, decided: 0, gained: { me: 0, them: 0 } };
+  for (const r of rows) {
+    const mine = r.picks[meId] ?? null;
+    const theirs = r.picks[otherId] ?? null;
+    if (mine === null && theirs === null) continue;
+    o.games++;
+    if (mine === theirs) {
+      o.agree++;
+      continue;
+    }
+    o.differ++;
+    if (r.status === "pending") {
+      o.undecided++;
+      o.atStake += r.pointValue;
+    } else {
+      o.decided++;
+      if (r.winningTeamId !== null && mine === r.winningTeamId) o.gained.me += r.pointValue;
+      if (r.winningTeamId !== null && theirs === r.winningTeamId) o.gained.them += r.pointValue;
+    }
+  }
+  return o;
 }
 
 type Completion = { winners: Record<number, string>; value: number; mine: number[] };
