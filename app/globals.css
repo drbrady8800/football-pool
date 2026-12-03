@@ -330,3 +330,13 @@ html {
     animation: none;
   }
 }
+
+/* SketchMark draw-in: a left-to-right reveal, only used under motion-safe. */
+@keyframes sketch-reveal {
+  from {
+    clip-path: inset(-50% 100% -50% 0);
+  }
+  to {
+    clip-path: inset(-50% -10% -50% 0);
+  }
+}
