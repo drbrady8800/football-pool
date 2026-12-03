@@ -50,7 +50,7 @@ export default async function DashboardLayout({
               </div>
             </header>
             <ScoreboardStrip />
-            <main className="grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-4 md:gap-6">
+            <main className="grid flex-1 pt-4 sm:pt-0 grid-cols-[minmax(0,1fr)] items-start gap-4 md:gap-6">
               {viewer.state === 'unlinked' && (
                 <PageShell className="pb-0"><JoinBanner /></PageShell>
               )}
