@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getPickStatus, getTint, orderSides, hasResult } from "@/components/game-card/card-logic";
+import { getPickStatus, getTint, orderSides, hasResult, pickNotShown, shouldShowScore } from "@/components/game-card/card-logic";
 import { getDisplayGame } from "@/components/game-card/display-game";
 
 const [A, B, C] = ["A", "B", "C"].map((id) => ({ id })) as any[];
@@ -64,10 +64,29 @@ test("display game: a pick whose team missed the game shows the real final, TBD 
   assert.deepEqual([d.homeTeam!.id, d.awayTeam!.id], ["C", "A"]);
 });
 
-import { pickNeverReached } from "@/components/game-card/card-logic";
-test("never reached: only when both sides are confirmed teams and the pick is neither", () => {
-  assert.equal(pickNeverReached(["A", "B"], "C"), true);
-  assert.equal(pickNeverReached(["A", "B"], "A"), false);
-  assert.equal(pickNeverReached(["A", null], "C"), false);
-  assert.equal(pickNeverReached([null, null], "C"), false);
+test("never shown: the pick note fires whenever the pick is not one of the shown teams", () => {
+  assert.equal(pickNotShown(["A", "B"], "C"), true);
+  assert.equal(pickNotShown(["A", "B"], "A"), false);
+  assert.equal(pickNotShown(["A", null], "C"), true);
+  assert.equal(pickNotShown([null, null], "C"), true);
+});
+test("score shows when final, or live/completed with both scores; null scores never show", () => {
+  const s = (o: object) => shouldShowScore({ isComplete: false, liveStatus: null, homeTeamScore: 1, awayTeamScore: 2, ...o } as any);
+  assert.equal(s({ isComplete: true }), true);
+  assert.equal(s({ liveStatus: "in_progress" }), true);
+  assert.equal(s({ liveStatus: "completed" }), true);
+  assert.equal(s({ liveStatus: "scheduled" }), false);
+  assert.equal(s({ liveStatus: "in_progress", homeTeamScore: null }), false);
+});
+test("out pick is red on the picked team wherever it sits", () => {
+  const o = { game: g(), selectable: false, selectedTeamId: "A", forceIncorrectPick: true };
+  assert.equal(getTint({ ...o, teamId: "A", isLeft: false }), "forced-incorrect");
+  assert.equal(getTint({ ...o, teamId: "B", isLeft: true }), "white");
+});
+test("display game: swapped-in teams lose the real scores", () => {
+  const live = Object.freeze({ id: "g", isComplete: false, homeTeam: A, awayTeam: B, homeTeamScore: 7, awayTeamScore: 3 }) as any;
+  const d = getDisplayGame(live, C, A);
+  assert.deepEqual([d.homeTeamScore, d.awayTeamScore], [null, null]);
+  assert.deepEqual([live.homeTeamScore, live.awayTeamScore], [7, 3]);
+  assert.equal(getDisplayGame(live, B, A).homeTeamScore, 7);
 });

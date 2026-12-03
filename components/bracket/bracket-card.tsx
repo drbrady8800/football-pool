@@ -1,7 +1,9 @@
+"use client";
+
 import { useRouter } from "next/navigation";
 
 import { BaseGameCard } from "@/components/game-card";
-import { getPickStatus, pickNeverReached } from "@/components/game-card/card-logic";
+import { getPickStatus, pickNotShown } from "@/components/game-card/card-logic";
 import { useYearHref } from "@/lib/contexts/year-context";
 import { type Side, slotSides } from "@/lib/bracket-display";
 import type { SeasonBracket, BracketSlotView } from "@/lib/season-bracket";
@@ -31,8 +33,8 @@ export function BracketCard({ bracket, view, picks, winners, eliminated }: Props
     : { ...game, homeTeam: teamOf(sides[0]), awayTeam: teamOf(sides[1]), homeTeamId: null, awayTeamId: null };
   const pick = picks?.get(game.id);
   const predicted = sides.some((s) => "team" in s && s.predicted);
-  const confirmed = sides.map((s) => ("team" in s && !s.predicted ? s.team.id : null));
-  const neverReached = !!pick && pickNeverReached(confirmed, pick.winningTeamId);
+  const shownIds = sides.map((s) => ("team" in s ? s.team.id : null));
+  const notShown = !!pick && pickNotShown(shownIds, pick.winningTeamId);
   return (
     <div className="flex h-full flex-col gap-1">
       <BaseGameCard
@@ -40,11 +42,13 @@ export function BracketCard({ bracket, view, picks, winners, eliminated }: Props
         undecidedLabels={{ home: labelOf(sides[0]), away: labelOf(sides[1]) }}
         status={pick ? getPickStatus(game, pick.winningTeamId, eliminated) : "none"}
         selectedTeamId={pick?.winningTeamId}
+        keepOrder
+        forceIncorrectPick={!!pick && !game.isComplete && eliminated.includes(pick.winningTeamId)}
         className="isolate cursor-pointer transition-all duration-300"
         onClick={() => router.push(yearHref(`/games/${game.id}`))}
       />
       {picks && !pick && <p className="text-xs text-muted-foreground">No pick</p>}
-      {neverReached && pick && <p className="text-xs text-muted-foreground">Their pick, {pick.winningTeam.name}, never reached this game</p>}
+      {notShown && pick && <p className="text-xs text-muted-foreground">Their pick, {pick.winningTeam.name}, is not in this game</p>}
       {predicted && <p className="text-xs text-muted-foreground">Team shown is their pick to get here</p>}
     </div>
   );

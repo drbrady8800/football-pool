@@ -9,7 +9,8 @@ export function getDisplayGame(game: GameWithTeams, winner: Team, loser: Team): 
     !game.awayTeam ||
     (!game.isComplete && (!teamIds.has(winner.id) || !teamIds.has(loser.id)))
   ) {
-    return { ...game, homeTeam: winner, awayTeam: loser };
+    // The real scores belong to the real teams, so they are dropped with them.
+    return { ...game, homeTeam: winner, awayTeam: loser, homeTeamScore: null, awayTeamScore: null };
   }
   return game;
 }

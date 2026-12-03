@@ -25,7 +25,7 @@ export function getTint(opts: {
   forceIncorrectPick?: boolean;
 }): Tint {
   const { game, teamId, isLeft, selectedTeamId, selectable, forceIncorrectPick } = opts;
-  if (forceIncorrectPick && isLeft) return 'forced-incorrect';
+  if (forceIncorrectPick && (selectedTeamId ? teamId === selectedTeamId : isLeft)) return 'forced-incorrect';
   if (selectable) return teamId === selectedTeamId ? 'selected' : 'white';
   if (!selectedTeamId) return 'default';
   if (teamId !== selectedTeamId) return 'white';
@@ -41,7 +41,12 @@ export function orderSides<T extends { id: string }>(home: T, away: T, selectedT
   return swap ? [away, home, true] : [home, away, false];
 }
 
-// True when a pick's team is not in a matchup that is fully known (both sides
-// are real, confirmed teams), so it can no longer reach the game.
-export const pickNeverReached = (confirmedSideIds: (string | null)[], pickedTeamId: string) =>
-  confirmedSideIds.length === 2 && confirmedSideIds.every((id) => id !== null) && !confirmedSideIds.includes(pickedTeamId);
+// True when a pick's team is not one of the teams shown on the card.
+export const pickNotShown = (shownSideIds: (string | null)[], pickedTeamId: string) => !shownSideIds.includes(pickedTeamId);
+
+// Scores show once the game is final, or while/after play when both scores exist
+// (the sync can mark liveStatus completed a moment before isComplete).
+export function shouldShowScore(game: Pick<GameWithTeams, 'isComplete' | 'liveStatus' | 'homeTeamScore' | 'awayTeamScore'>) {
+  if (game.isComplete) return true;
+  return (game.liveStatus === 'in_progress' || game.liveStatus === 'completed') && game.homeTeamScore != null && game.awayTeamScore != null;
+}
