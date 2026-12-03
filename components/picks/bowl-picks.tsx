@@ -28,7 +28,7 @@ export function PickCard({
         onTeamSelect={locked ? undefined : (teamId) => onPick(game.id, teamId)}
         locked={locked && winner ? { winner, state: getPickState(game, winner.id, eliminated) } : null}
       />
-      {locked && !pick && <p className="pt-1 text-xs text-muted-foreground">No pick</p>}
+      {locked && !pick && <p className="pt-1 text-base text-muted-foreground">No pick</p>}
     </div>
   );
 }

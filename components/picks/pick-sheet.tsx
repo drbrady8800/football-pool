@@ -50,8 +50,7 @@ export function PickSheetView() {
   const goNext = () => {
     const ids = [...bowls, ...games.filter((g) => g.cfpSlot !== null)].map((g) => g.id);
     const taken = new Set(sheet?.picks.map((p) => p.gameId));
-    const next = ids.find((id) => !taken.has(id));
-    const card = next ? document.getElementById(`game-${next}`) : null;
+    const card = ids.filter((id) => !taken.has(id)).map((id) => document.getElementById(`game-${id}`)).find((el) => el !== null) ?? null;
     if (!card) return;
     card.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     card.querySelector<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true });
@@ -106,7 +105,7 @@ export function PickSheetView() {
         eliminated={eliminated}
         save={save}
       />
-      <TiebreakerField score={sheet.score} locked={!!locked} onSave={save.saveScore} saved={save.status === "saved"} />
+      <TiebreakerField score={sheet.score} locked={!!locked} onSave={save.saveScore} saved={save.status === "saved" && save.lastKind === "score"} />
     </div>
   );
 }

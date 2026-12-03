@@ -8,7 +8,8 @@ import { clearedPickMessage } from "@/lib/user-bracket";
 export function ClearedNotice({
   cleared, teamName, onDismiss
 }: { cleared: ClearedGamePick[]; teamName: (id: string) => string; onDismiss: () => void }) {
-  if (cleared.length === 0) return null;
+  // always mounted, so a screen reader announces the text when it appears
+  if (cleared.length === 0) return <div role="status" />;
   return (
     <div role="status" className="flex flex-col items-start gap-2 border-l-4 border-miss bg-card py-2 pl-3 pr-2">
       {cleared.map((c) => (

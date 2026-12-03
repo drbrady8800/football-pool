@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { getSeasonConfig } from "@/config/seasons";
 import { toIdBracket } from "@/lib/user-bracket";
 import {
-  parsePickSaveBody, pickProgress, pickSaveMessage, planPickSave,
+  parsePickSaveBody, pickProgress, replayPending, pickSaveMessage, planPickSave,
   type PickChoice, type SheetGame, type StoredPick
 } from "@/lib/pick-sheet";
 
@@ -81,4 +81,14 @@ test("a CSV pick re-pointed without being chosen stays a CSV pick", () => {
   const p = ok(plan(stored, [{ gameId: "g2", winningTeamId: "t:Texas A&M" }]));
   assert.deepEqual(p.upserts.find((u) => u.gameId === "g5"), { gameId: "g5", winningTeamId: "t:Ohio State", losingTeamId: "t:Texas A&M", source: "csv" });
   assert.equal(p.picks.find((x) => x.gameId === "g5")?.source, "csv");
+});
+
+test("replaying pending saves: a failed save drops out, the rest stay", () => {
+  const base = { bracket, games, picks: [] as StoredPick[], score: null };
+  const a = { choice: { gameId: "b1", winningTeamId: "t:Navy" } };
+  const b = { choice: { gameId: "g2", winningTeamId: "t:Miami" } };
+  const both = replayPending({ ...base, pending: [a, b, { score: 51 }] });
+  assert.deepEqual([both.picks.map((p) => p.gameId), both.score], [["b1", "g2"], 51]);
+  const onlyB = replayPending({ ...base, pending: [b] });
+  assert.deepEqual(onlyB.picks.map((p) => p.gameId), ["g2"]);
 });

@@ -144,3 +144,30 @@ const MESSAGES: Record<PickSaveCode | "network", string> = {
 export function pickSaveMessage(code: PickSaveCode | "network"): string {
   return MESSAGES[code];
 }
+
+export type PendingSave = { choice: PickChoice } | { score: number };
+
+// The sheet as the player sees it: the last server-confirmed picks with every save still waiting
+// or running applied on top, in tap order. A save that failed is simply no longer in the list.
+export function replayPending(input: {
+  bracket: BracketSlot[] | null;
+  games: SheetGame[];
+  picks: StoredPick[];
+  score: number | null;
+  pending: PendingSave[];
+}): { picks: StoredPick[]; score: number | null; cleared: ClearedGamePick[] } {
+  let { picks, score } = input;
+  let cleared: ClearedGamePick[] = [];
+  for (const save of input.pending) {
+    if ("score" in save) {
+      score = save.score;
+      continue;
+    }
+    const r = planPickSave({ bracket: input.bracket, games: input.games, stored: picks, choices: [save.choice] });
+    if (r.ok) {
+      picks = r.plan.picks;
+      cleared = r.plan.cleared;
+    }
+  }
+  return { picks, score, cleared };
+}

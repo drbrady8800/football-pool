@@ -1,7 +1,7 @@
 "use client";
 
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ClearedNotice } from "@/components/picks/cleared-notice";
 import { GRID } from "@/components/picks/bowl-picks";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import type { GameWithTeams } from "@/db/types";
 import type { BracketResult } from "@/lib/api/bracket";
 import type { useSavePicks } from "@/lib/api/hooks/use-pick-sheet";
-import { placeholderTeam } from "@/lib/bracket-display";
+import { placeholderTeam, slotSides, type Side } from "@/lib/bracket-display";
 import { CHAMPIONSHIP_SLOT, getRound, resolveMatchups, type CfpSlot } from "@/lib/cfp";
 import type { StoredPick } from "@/lib/pick-sheet";
 import { getPickState } from "@/lib/pick-state";
@@ -42,6 +42,11 @@ function Heading({ children }: { children: React.ReactNode }) {
 
 export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: PlayoffProps) {
   const [tapped, setTapped] = useState<CfpSlot | null>(null);
+  // cleared cards say "Pick again" until they are picked, whatever else happens meanwhile
+  const [again, setAgain] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (save.cleared.length > 0) setAgain((prev) => new Set([...prev, ...save.cleared.map((c) => c.gameId)]));
+  }, [save.cleared]);
 
   if (bracketQuery.isLoading) {
     return (
@@ -71,10 +76,15 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
   const pickByGame = new Map(picks.map((p) => [p.gameId, p]));
   const matchups = resolveMatchups(bracket.slots, winners);
   const teamName = (id: string) => bracket.teams[id]?.name ?? "that team";
-  const clearedGames = new Set(save.cleared.map((c) => c.gameId));
-
   const advance = save.lastAdvance;
   const advanceView = advance ? views.get(advance.slot) : undefined;
+  const teamOf = (side: Side) => ("team" in side ? side.team : placeholderTeam(side.placeholder));
+  const announce =
+    !locked && tapped !== null && advance && winners[tapped]
+      ? tapped === CHAMPIONSHIP_SLOT
+        ? `${teamName(advance.teamId)} is your champion.`
+        : `${teamName(advance.teamId)} moves on to the ${roundLabel(getRound(advance.slot))}.`
+      : "";
 
   const card = (view: BracketSlotView) => {
     const { game, slot } = view;
@@ -82,11 +92,18 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
     const home = a ? bracket.teams[a] : null;
     const away = b ? bracket.teams[b] : null;
     const known = !!home && !!away;
-    const shown: GameWithTeams = {
+    const predicted: GameWithTeams = {
       ...game,
       homeTeam: home ?? placeholderTeam(placeholderLabel(bracket, slot, 0)),
       awayTeam: away ?? placeholderTeam(placeholderLabel(bracket, slot, 1))
     };
+    // after the lock the card shows the real game (as /bracket does) with the pick marked on it
+    const sides = slotSides(bracket, view, winners);
+    const shown: GameWithTeams = !locked
+      ? predicted
+      : game.homeTeam && game.awayTeam
+        ? game
+        : { ...game, homeTeam: teamOf(sides[0]), awayTeam: teamOf(sides[1]), homeTeamId: null, awayTeamId: null };
     const pick = pickByGame.get(game.id);
     const winner = pick ? bracket.teams[pick.winningTeamId] : undefined;
     const arriving = advance?.slot === slot;
@@ -97,9 +114,17 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
       >
         <div
           id={`game-${game.id}`}
-          key={arriving ? `${slot}-${advance.teamId}` : slot}
-          className={cn("min-w-0", arriving && "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300")}
+          className="relative min-w-0"
         >
+          {arriving && !locked && (
+            // a brief ring that fades out; only this span remounts, never the team buttons
+            <span
+              key={advance.teamId}
+              aria-hidden
+              style={{ animationFillMode: "forwards" }}
+              className="pointer-events-none absolute inset-0 rounded-card ring-2 ring-ink motion-safe:animate-out motion-safe:fade-out motion-safe:duration-700 motion-reduce:hidden"
+            />
+          )}
           <PickGameCard
             game={shown}
             selectedTeamId={pick?.winningTeamId}
@@ -115,15 +140,11 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
           />
         </div>
         {!locked && !known && <p className="text-base text-muted-foreground">Pick the games before this one first.</p>}
-        {locked && !pick && <p className="text-xs text-muted-foreground">No pick</p>}
-        {!locked && clearedGames.has(game.id) && !pick && <p className="text-base font-semibold text-miss">Pick again</p>}
+        {locked && !pick && <p className="text-base text-muted-foreground">No pick</p>}
+        {!locked && again.has(game.id) && !pick && <p className="text-base font-semibold text-miss">Pick again</p>}
         {!locked && tapped === slot && advance && advanceView && winners[slot] && (
-          <p aria-live="polite" className="flex flex-wrap items-center gap-x-3 text-base">
-            <span>
-              {slot === CHAMPIONSHIP_SLOT
-                ? `${teamName(advance.teamId)} is your champion.`
-                : `${teamName(advance.teamId)} moves on to the ${roundLabel(getRound(advance.slot))}.`}
-            </span>
+          <p className="flex flex-wrap items-center gap-x-3 text-base">
+            <span aria-hidden>{announce}</span>
             {slot !== CHAMPIONSHIP_SLOT && (
               <Button type="button" variant="outline" className="min-h-11" onClick={() => focusCard(advanceView.game.id)}>
                 Show me
@@ -141,6 +162,7 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
   return (
     <section aria-labelledby="the-playoff" className="flex flex-col gap-6">
       <Heading>The playoff</Heading>
+      <p role="status" className="sr-only">{announce}</p>
       {bracketTreeColumns(bracket.slots).map((column) => (
         <div key={column[0]} className="flex flex-col gap-3">
           <h3 className="font-display text-xl">{roundHeading(getRound(column[0]))}</h3>

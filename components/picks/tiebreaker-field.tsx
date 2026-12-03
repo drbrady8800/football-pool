@@ -62,7 +62,7 @@ export function TiebreakerField({ score, locked, onSave, saved }: Props) {
         {problem && <p id={`${id}-err`} role="alert" className="text-base text-miss">{problem}</p>}
         <div className="flex items-center gap-3">
           <Button type="submit" className="min-h-11">Save tiebreaker</Button>
-          {justSaved && saved && !problem && <span aria-live="polite" className="text-base font-semibold text-turf">Saved</span>}
+          <span aria-live="polite" className="text-base font-semibold text-turf">{justSaved && saved && !problem ? "Saved" : ""}</span>
         </div>
       </form>
     </section>

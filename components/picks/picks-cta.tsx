@@ -45,7 +45,7 @@ export function PicksCta() {
       <p className="text-base">{progress.label}.</p>
       <LockCountdown window={sheet.data.window} />
       <Button asChild className="min-h-11">
-        <SeasonLink href="/picks">Make my picks</SeasonLink>
+        <SeasonLink href={`/picks?year=${currentYear}`}>Make my picks</SeasonLink>
       </Button>
     </section>
   );
