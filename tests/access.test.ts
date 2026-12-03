@@ -63,7 +63,7 @@ test("request body: exactly one of playerId or name, as a string", () => {
 });
 
 test("access: 401 signed out, 403 without a player, admin only from the pool user", () => {
-  const user: a.PoolUser = { id: "1", name: "Zed", email: null, isAdmin: false, clerkUserId: "ck1" };
+  const user: a.PoolUser = { id: "1", name: "Zed", email: null, isAdmin: false, clerkUserId: "ck1", easyMode: false };
   const got = (w: a.Viewer, n: "player" | "admin") => {
     const d = a.decideAccess(w, n);
     return d.ok ? "ok" : `${d.status} ${d.code}`;

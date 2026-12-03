@@ -14,6 +14,7 @@ const users = pgTable('users', {
   email: text('email').unique(),
   isAdmin: boolean('is_admin').notNull().default(false),
   clerkUserId: text('clerk_user_id').unique(),
+  easyMode: boolean('easy_mode').notNull().default(false),
 }, (table) => [
   uniqueIndex('users_name_lower_uidx').on(sql`lower(btrim(${table.name}))`)
 ]);

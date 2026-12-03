@@ -1,6 +1,6 @@
 import { normalizePlayerName, playerNameKey } from "@/lib/players";
 
-export type PoolUser = { id: string; name: string; email: string | null; isAdmin: boolean; clerkUserId: string | null };
+export type PoolUser = { id: string; name: string; email: string | null; isAdmin: boolean; clerkUserId: string | null; easyMode: boolean };
 export type PlayerRow = { id: string; name: string; clerkUserId: string | null; lastSeason: number | null };
 export type ClaimablePlayer = { id: string; name: string; lastSeason: number | null };
 export type ClerkEmails = { primaryId: string | null; emails: { id: string; address: string; verified: boolean }[] };

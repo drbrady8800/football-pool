@@ -78,6 +78,13 @@
       "when": 1796276467845,
       "tag": "0010_live-scores-and-sync-state",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796306919910,
+      "tag": "0011_easy-mode",
+      "breakpoints": true
     }
   ]
 }

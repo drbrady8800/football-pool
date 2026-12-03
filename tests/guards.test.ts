@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 import type { PoolUser, Viewer } from "@/lib/access";
 import { AccessError, createGuards } from "@/lib/server/guards";
 
-const player: PoolUser = { id: "u1", name: "Pat", email: "pat@x.com", isAdmin: false, clerkUserId: "ck1" };
+const player: PoolUser = { id: "u1", name: "Pat", email: "pat@x.com", isAdmin: false, clerkUserId: "ck1", easyMode: false };
 const admin: PoolUser = { ...player, id: "u2", isAdmin: true, clerkUserId: "ck2" };
 const viewers: Record<string, Viewer> = {
   signedOut: { state: "signed_out" },
