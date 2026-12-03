@@ -9,6 +9,7 @@ type Guard = "withPublic" | "withSession" | "withUser" | "withAdmin";
 const EXPECTED: Record<string, Record<string, Guard>> = {
   "admin/users": { GET: "withAdmin" },
   "admin/users/[userId]/unlink": { POST: "withAdmin" },
+  "admin/users/[userId]/merge": { GET: "withAdmin", POST: "withAdmin" },
   "games": { GET: "withPublic", POST: "withAdmin", PUT: "withAdmin" },
   "games/[gameId]": { GET: "withPublic" },
   "onboarding": { POST: "withSession" },

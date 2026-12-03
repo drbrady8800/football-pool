@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
+import { MergePlayerDialog } from "@/components/admin/merge-player-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { ApiError } from "@/lib/api/client";
@@ -28,6 +29,7 @@ export function PlayersSection() {
   const [target, setTarget] = useState<AdminPlayer | null>(null);
   // Kept after closing so the title does not go blank during the closing animation.
   const [lastTarget, setLastTarget] = useState<AdminPlayer | null>(null);
+  const [mergeFrom, setMergeFrom] = useState<AdminPlayer | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const rows = useRef(new Map<string, HTMLLIElement>());
   const opener = useRef<HTMLElement | null>(null);
@@ -96,7 +98,7 @@ export function PlayersSection() {
                   else rows.current.delete(player.id);
                 }}
                 tabIndex={-1}
-                className="flex items-center justify-between gap-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex flex-col gap-1 py-2 outline-none sm:flex-row sm:items-center sm:justify-between sm:gap-3 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="min-w-0">
                   <p className="truncate font-medium">{player.name.trim()}</p>
@@ -109,26 +111,53 @@ export function PlayersSection() {
                     <span className="block">{lastPlayed(player)}</span>
                   </p>
                 </div>
-                {player.linked && (
+                <div className="flex shrink-0 gap-1">
                   <Button
                     variant="ghost"
                     className="h-11 shrink-0"
                     onClick={(e) => {
                       opener.current = e.currentTarget;
                       returnTo.current = null;
-                      setTarget(player);
-                      setLastTarget(player);
+                      setMergeFrom(player);
                     }}
-                    aria-label={`Unlink ${player.name.trim()}`}
+                    aria-label={`Merge ${player.name.trim()} into another player`}
                   >
-                    Unlink
+                    Merge into…
                   </Button>
-                )}
+                  {player.linked && (
+                    <Button
+                      variant="ghost"
+                      className="h-11 shrink-0"
+                      onClick={(e) => {
+                        opener.current = e.currentTarget;
+                        returnTo.current = null;
+                        setTarget(player);
+                        setLastTarget(player);
+                      }}
+                      aria-label={`Unlink ${player.name.trim()}`}
+                    >
+                      Unlink
+                    </Button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
         </>
       )}
+
+      <MergePlayerDialog
+        from={mergeFrom}
+        players={players ?? []}
+        onClose={() => setMergeFrom(null)}
+        returnFocus={() => (returnTo.current ?? opener.current)?.focus()}
+        onMerged={(intoId) => {
+          // The merged-away row is gone: focus goes to the row that was kept.
+          returnTo.current = rows.current.get(intoId) ?? null;
+          setMergeFrom(null);
+          router.refresh();
+        }}
+      />
 
       <Dialog open={target !== null} onOpenChange={(open) => !open && close()}>
         <DialogContent
