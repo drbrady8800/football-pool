@@ -23,8 +23,11 @@
 - Copy: sentence case, plain verbs, no middle dots, no `→` after link text.
 - 2 spaces, no trailing commas; do not run `npm run prettier`. Every task ends with `npm test && npm run typecheck && npm run build` passing.
 - **Runs after Phases 0, 1 and 2, in that order; where this plan names Phase 0 scoring helpers, Phase 2's replace them:** `isCfpGame(game.name)` → `game.cfpSlot !== null`; `getGamePointValue(game.name)` → `game.pointValue`; `PickGame` picks `cfpSlot` instead of `name`; every `ScoringGame` fixture gets `cfpSlot: null, pointValue: 1` by default, and CFP fixtures a slot and its value. The stake chip is Phase 2's `<PointsMarker value />`, moved into the new card rather than rebuilt. If Phase 2 has not landed, stop: do not reintroduce name-based rules.
+- **Runs after Part A of `2026-12-02-phase-9-design-and-easy-mode.md` (9.1 tokens) merges** (spec: "9.1 tokens before or with the UI plan"). Use only its tokens, classes and components (`docs/design.md`); `tests/design-tokens.test.ts` fails on any raw hex, palette class, arbitrary size or stray shadow in `app/` or `components/`. A value this plan needs that is missing (e.g. chart colors) is added to `app/globals.css` and `lib/design-tokens.ts`, never inline.
 - Keep whatever Phase 1 put in the header's right group (user button), and any guard it put on an API route. Add an Admin link to the nav, shown only to admins (Phase 1's `useViewer`-style admin flag; if Phase 1 exposes none to the client, leave it out and note it).
 - **Use `?year=2025` (or 2024) for every browser check.** `getBowlYear()` is already 2026 and has no data.
+- **9.2 always on, for everyone** (spec): WCAG AA contrast; plain words on every button and label; no hover-only or gesture-only actions; "Saved" after every change; plain-language errors that say what to do next; the pick deadline as a countdown (Phase 5's `<LockCountdown>`); works at 200% browser zoom.
+- **Own worktree and database:** `.worktrees/v2-independent-ui` (branch `v2-independent-ui`), database `fp_independent_ui` in the shared `football-pool-postgres` container, copied read-only from `verceldb` as the 9.1 plan's Task 1 Step 1 does, `.env.local` pointed at it with `sed -i ''` (never printed), `npm run db:migrate && npm run db:seed-mock`. `pg_dump` into `.baseline/` before any step that writes to it; never `verceldb`, never production.
 
 ## Design
 
@@ -76,7 +79,7 @@ Range control: one joined segmented control ("All", "CFP only", "Last 7 days"; s
 | `components/game-card/{team-row,team-logo}.tsx` (new) | One team line; logo with fallback |
 | `components/trend-range-control.tsx` (new) | Presets + From/To |
 | `components/ui/toggle-group.tsx` (new, shadcn) | Segmented control |
-| `components/empty-state.tsx` (new) | One sentence and an optional link |
+| `components/states/empty-state.tsx` (from 9.1 Part A) | One sentence and an optional link |
 
 ---
 
@@ -90,10 +93,10 @@ Range control: one joined segmented control ("All", "CFP only", "Last 7 days"; s
 - Produces: `SeasonLink(props: React.ComponentProps<typeof Link>)` (default export); `navItems`, `isActiveRoute(pathname: string, href: string): boolean` from `components/navigation.tsx`; CSS utilities `font-display`, `bg-goldenrod`, `bg-turf`/`text-turf`, `bg-miss`/`text-miss`, `bg-drained`/`text-drained-foreground`.
 
 - [ ] **Step 1: Branch.** `git switch -c v2-independent-ui` from the branch holding Phases 0–2.
-- [ ] **Step 2: Tokens.** In `app/layout.tsx` load `Sofia_Sans_Extra_Condensed({ weight: ["700", "800"], subsets: ["latin"], variable: "--font-sofia" })` on `<html>`. Phase 1 draws its sign-in pages in the same face and goldenrod: if its font instance or `--color-goldenrod` exists, reuse it instead of adding a second. In `globals.css` put the Design table in CSS variables and expose them through `@theme inline`, with `--font-display: var(--font-sofia)`. `<html>` has no `.dark` toggle, so light values only. Do not touch existing shadcn tokens.
-- [ ] **Step 3: `SeasonLink`.** Appends `year=<viewed year>` to a string `href` unless the year equals `getBowlYear()` or `href` already has `year=`. Use it for every internal link in the files above; `CardHeaderWithLink` becomes one real link, with its arrow always visible (hover does not exist on touch); home "View Picks" becomes `<Button asChild><SeasonLink …>`.
+- [ ] **Step 2: Tokens.** Already in place from 9.1 Part A: `font-display` (Sofia on `<html>`), `ink`, `chalk`, `goldenrod`, `turf`, `miss`, `drained`, `drained-foreground` with the Design table's values. Check they exist; add nothing.
+- [ ] **Step 3: `SeasonLink`.** A `Link` whose string `href` goes through Phase 2 Task 11's `useYearHref()` (always the viewed year) unless it already has `year=`. Use it for every internal link in the files above; `CardHeaderWithLink` becomes one real link, with its arrow always visible (hover does not exist on touch); home "View Picks" becomes `<Button asChild><SeasonLink …>`.
 - [ ] **Step 4: `isActiveRoute`.** `/` matches only `/`; any other href matches itself and paths under `href + "/"`, so `/leaderboard/<id>` lights Leaderboard. The matching link gets `aria-current="page"`, ink fill, white text and, in the sheet, a 4px goldenrod left edge. Both `<nav>`s get `aria-label="Main"`. Leave Predictions commented out.
-- [ ] **Step 5: Sheet.** Controlled, with no effect: state is `openAt: string | null`; `open = openAt === pathname`; `onOpenChange = (o) => setOpenAt(o ? pathname : null)`. Links are `<SheetClose asChild><SeasonLink>`. The state covers browser Back with the menu open; `SheetClose` covers tapping the page you are on. Rows are 48px, `font-display text-xl`; `<SheetTitle>` reads `Big George's Football Pool`; trigger is `size-11` with `aria-label="Open menu"`.
+- [ ] **Step 5: Sheet.** Controlled, with no effect: state is `openAt: string | null`; `open = openAt === pathname`; `onOpenChange = (o) => setOpenAt(o ? pathname : null)`. Links are `<SheetClose asChild><SeasonLink>`. The state covers browser Back with the menu open; `SheetClose` covers tapping the page you are on. Rows are 48px, `font-display text-xl`; `<SheetTitle>` reads `Big George's Football Pool`; trigger is a `compact` button showing the icon and the word `Menu` (9.2: never an icon alone).
 - [ ] **Step 6: Layout.** Outer `<main>` → `<div>` (today there are two nested). Header is one flex row: left group (`min-w-0 flex items-center gap-2`) = `MobileNav`, `PageTitle` (`font-display text-xl truncate md:hidden`, the active nav item's label, else the first path segment capitalized), `DashboardBreadcrumbs` (unchanged, with long names truncated); right group = `YearSelector` and whatever Phase 1 added. Content `<main>`: `grid-cols-[minmax(0,1fr)]`, `p-3 sm:px-6`, so wide children cannot stretch the page. Add `html { scroll-padding-top: 3.5rem }`.
 - [ ] **Step 7: Verify in the browser.** At 320 and 375px: header on one line; open menu → tap Games → closed, Games lit, focus back on the trigger; tap the current page → closed; open menu → browser Back → closed; Escape closes. `/games?year=2025` → game → player → Leaderboard: URL keeps `year=2025` throughout. At 1280px: rail lit on `/leaderboard/<id>`; Cmd-click opens a new tab. No Radix title warning in the console.
 - [ ] **Step 8: Commit** — `git add -A && git commit -m "feat: self-closing mobile menu, active routes, season-keeping links"`
@@ -186,7 +189,7 @@ type GameCardProps = {
   pick?: { winner: Team; state: PickState; pointsEarned: number | null };
   selection?: { teamId?: string; onSelect: (teamId: string) => void };
 };
-readableInk(hex: string): "#020817" | "#FFFFFF"   // higher WCAG contrast; malformed hex → "#020817"
+readableInk(hex: string): "#020817" | "#FFFFFF"   // higher WCAG contrast (9.1's contrastRatio, lib/contrast.ts); malformed hex → "#020817"
 ```
 
 - [ ] **Step 1: `TeamLogo`.** `<img>` with `http://` rewritten to `https://` (ESPN serves both), `width`/`height` attributes, `loading="lazy"`, `alt=""` (the name is always beside it), in a white circle so a logo never sits on its own color. No URL or `onError` → the abbreviation in a drained circle.
@@ -378,7 +381,7 @@ test("custom ids from another season show everything; empty input stays empty", 
 - [ ] **Step 3: Implement `sliceTimeline`.** `last7` = `gameDate >= max(gameDate) − 7 × 24h`. It takes no "now": in-season, the last finished game is the useful anchor too (the window is never empty in the gap before the semifinals).
 - [ ] **Step 4: Run.** `npm test && npm run typecheck` → pass.
 - [ ] **Step 5: Control.** `npx shadcn@latest add toggle-group` (revert any other file it rewrites). `TrendRangeControl` = `ToggleGroup type="single"` with `aria-label="Games shown"` and the three presets; ignore the empty value Radix sends when the selected item is tapped again; disable "CFP only" when no row is CFP. Then "From" and "To" `Select`s (two columns, full width below `sm`) whose options read `Dec 27, BYU vs GT`, showing the first and last visible row; changing either switches to `custom`. Under it, one sentence: `Showing 28 games, Dec 26 to Jan 2` (the tie breaker row is not counted). Not in the URL; resets on year change by `key={year}`.
-- [ ] **Step 6: Chart.** 34 rainbow lines cannot be told apart, and a 34-row tooltip is taller than a phone. So: every player is a 1px `#CBD5E1` line, and up to five are highlighted on top, 2.5px, in `--chart-1..5` = `#257de0 #f47230 #00b894 #f2a600 #ee7fac` (passes the dataviz validator on white; four of them are under 3:1, so the legend with visible names and points is required, not optional). `highlights` is a slot array: a player keeps their slot, and so their color, when others are added or removed; a new one takes the first free slot. Default when none chosen: top five of the season's last row (points desc, then id), independent of range.
+- [ ] **Step 6: Chart.** 34 rainbow lines cannot be told apart, and a 34-row tooltip is taller than a phone. So: every player is a 1px `--chart-muted` (`#CBD5E1`) line, and up to five are highlighted on top, 2.5px, in `--chart-1..5` = `#257de0 #f47230 #00b894 #f2a600 #ee7fac` (all six are 9.1 tokens: add them to `globals.css` and `lib/design-tokens.ts` if Part A has not) (passes the dataviz validator on white; four of them are under 3:1, so the legend with visible names and points is required, not optional). `highlights` is a slot array: a player keeps their slot, and so their color, when others are added or removed; a new one takes the first free slot. Default when none chosen: top five of the season's last row (points desc, then id), independent of range.
   - X axis: `dataKey="gameId"` (labels repeat, ids do not), `ticks` = first visible row of each local day, formatted `MMM d`, `interval="preserveStartEnd"`, `minTickGap={24}`, no rotation. Margins `left: 0, right: 12, bottom: 0`.
   - Y domain: `[max(0, min − 1), max + 1]` over visible rows and *all* visible players, integers only.
   - Lines use a function `dataKey` (`(row) => row.points[id]`), `type="linear"`, gray ones `isAnimationActive={false} activeDot={false}`; `dot` only when one row is visible, because a line through one point draws nothing.
@@ -394,14 +397,14 @@ test("custom ids from another season show everything; empty input stays empty", 
 ### Task 6: Phone pass over every route (4.2)
 
 **Files:**
-- Create: `components/empty-state.tsx`
+- Use (from 9.1 Part A, do not create): `components/states/empty-state.tsx`
 - Modify: `components/ui/{button,select,input}.tsx`, `app/(dashboard)/{page,games/page,games/[gameId]/page,leaderboard/page,predictions/page,admin/page}.tsx`, `components/{leaderboard,games-list,points-trend}.tsx`
 
 **Interfaces:**
-- Produces: `EmptyState({ title: string; href?: string; linkLabel?: string })`.
+- Consumes (9.1 Part A): `EmptyState({ title: string; href?: string; linkLabel?: string })`.
 
-- [ ] **Step 1: Shared primitives.** `Button` default and icon sizes, `SelectTrigger`, `Input`: `h-11 sm:h-10`; `Input` is `text-base sm:text-sm` (below 16px iOS zooms the page). Check each caller still fits.
-- [ ] **Step 2: Known issues from the spec.** Remove the outer `px-4` on `/games` and `/games/[gameId]` (done on the player page); selects `w-full sm:w-[180px]`; leaderboard row `p-3 sm:p-4` with the badge column `shrink-0` and the name `min-w-0 truncate`; player pills on `/games/[gameId]` `min-h-10`, names truncated, arrows visible only with hover.
+- [ ] **Step 1: Shared primitives.** Sizes already come from 9.1 Part A (`tap-target`: 44px, `Input` `text-base`). Check each caller still fits; change no primitive.
+- [ ] **Step 2: Known issues from the spec.** Remove the outer `px-4` on `/games` and `/games/[gameId]` (done on the player page); selects `w-full sm:w-[180px]`; leaderboard row `p-3 sm:p-4` with the badge column `shrink-0` and the name `min-w-0 truncate`; player pills on `/games/[gameId]` `min-h-10`, names truncated, arrows always visible (9.2: nothing only on hover).
 - [ ] **Step 3: No false skeletons.** `/games` uses `isLoading` only (today every background refetch flashes skeletons). `Leaderboard` shows a skeleton while loading only, not for an empty result.
 - [ ] **Step 4: Empty states**, exact copy:
   - Leaderboard: `Standings start when the first game ends.`
@@ -418,10 +421,12 @@ test("custom ids from another season show everything; empty input stays empty", 
 ## Found while planning, left for later phases
 
 - 2025 Duke's Mayo Bowl is complete (29–43) with no winner and 32 picks have null points: rerun Update Games after the 3.2 fix.
-- `SeasonLink` covers "keep year in URL" for links; `setYear` and remembering the last season stay in 3.1.
+- `SeasonLink` covers "keep year in URL" for links; `setYear` and remembering the last season are Phase 2 Task 11.
 - Standings rows have no `CFP only` total. The chart shows season totals at CFP games (see open question 2).
 
 ## Open questions for the owner
+
+All four are answered by the spec's Owner decisions (2026-11-29: five highlighted players, "CFP only" shows season totals, no bottom tab bar, one game card everywhere); kept for the record.
 
 1. **Chart highlights five players (the rest in gray) instead of 34 colored lines.** Recommended: yes; 34 colors cannot be told apart on a phone. The plan assumes yes.
 2. **"CFP only": season totals after each CFP game, or points won in CFP games only?** Recommended: season totals, because it matches the leaderboard and the spec's "slice client-side". The plan assumes season totals.
