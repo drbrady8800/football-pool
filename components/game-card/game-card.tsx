@@ -67,7 +67,7 @@ export function GameCard({ game, href, pick, selection }: GameCardProps) {
   const fillFor = (team: { id: string }): RowFill => {
     if (pick) {
       if (team.id !== pick.winner.id) return null;
-      return pick.state === "alive" || pick.state === "correct" ? "team" : "drained";
+      return pick.state === "correct" ? "win" : pick.state === "incorrect" ? "loss" : pick.state === "alive" ? "team" : "drained";
     }
     if (selection) return team.id === selection.teamId ? "team" : null;
     return game.isComplete && game.winningTeamId === team.id ? "team" : null;
