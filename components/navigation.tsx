@@ -22,6 +22,7 @@ import {
   SheetTrigger
 } from '@/components/ui/sheet';
 import SeasonLink from '@/components/season-link';
+import { EasyModeToggle } from '@/components/easy-mode/easy-mode-toggle';
 import { useViewer } from '@/components/auth/viewer-context';
 import {
   Tooltip,
@@ -131,7 +132,7 @@ export function DesktopNav() {
 // Open state is tied to the page it was opened on, so any change of page (a link, the
 // browser Back button) closes it without an effect. Tapping the current page closes it
 // through SheetClose.
-export function MobileNav() {
+export function MobileNav({ signedOut = false }: { signedOut?: boolean }) {
   const pathname = usePathname();
   const items = useNavItems();
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -170,6 +171,7 @@ export function MobileNav() {
             );
           })}
         </nav>
+        {signedOut && <EasyModeToggle label="Bigger text and buttons" className="mt-4 w-full" />}
       </SheetContent>
     </Sheet>
   );

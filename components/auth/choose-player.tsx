@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
 
+import { EasyModeOffer } from "@/components/easy-mode/easy-mode-offer";
 import { PenCircle } from "@/components/auth/pen-circle";
 import { Button } from "@/components/ui/button";
 import { apiFetch, ApiError } from "@/lib/api/client";
@@ -41,9 +42,11 @@ type ChoosePlayerProps = {
   players: ClaimablePlayer[];
   // A same-site path (already checked by safeReturnPath) to open once claimed.
   returnTo?: string;
+  // The text-size setting the visitor already has (their cookie); copied to the account at claim.
+  easyOn?: boolean;
 };
 
-export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
+export function ChoosePlayer({ players, returnTo = "/", easyOn = false }: ChoosePlayerProps) {
   const router = useRouter();
   const yearHref = useYearHref();
   const ids = useId();
@@ -54,6 +57,7 @@ export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
   const [choice, setChoice] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const [claimed, setClaimed] = useState(false);
 
   const chosen = choice === NEW ? null : players.find((p) => p.id === choice) ?? null;
   const typedName = newName.trim();
@@ -70,8 +74,9 @@ export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
         errorMessage: "Couldn't save your choice. Try again."
       }),
     onSuccess: () => {
-      // A full load: the header, the banner and every cached query start over as a player.
-      window.location.replace(yearHref(returnTo));
+      // The one-time size offer comes before leaving; it ends with a full load (header, banner and
+      // every cached query start over as a player). The page is not refreshed, so it stays here.
+      setClaimed(true);
     },
     onError: (error, request) => {
       const name = "playerId" in request ? players.find((p) => p.id === request.playerId)?.name ?? "that player" : "";
@@ -111,6 +116,8 @@ export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
   const rowClass =
     "flex min-h-11 cursor-pointer items-center gap-4 rounded-md px-3 hover:bg-slate-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-pen";
   const radioClass = "h-4 w-4 shrink-0 accent-pen focus-visible:outline-none";
+
+  if (claimed) return <EasyModeOffer current={easyOn} next={yearHref(returnTo)} />;
 
   return (
     <form onSubmit={submit} className="pb-36 lg:pb-0" noValidate>
