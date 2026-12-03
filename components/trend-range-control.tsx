@@ -53,7 +53,7 @@ export function TrendRangeControl({ rows, range, onChange }: { rows: ControlRow[
             key={p.value}
             value={p.value}
             disabled={p.value === "cfp" && !hasCfp}
-            className="h-auto min-h-11 flex-1 rounded-none px-4 data-[state=on]:bg-primary data-[state=on]:font-bold data-[state=on]:text-primary-foreground sm:min-h-10"
+            className="h-auto min-h-11 flex-1 whitespace-nowrap rounded-none px-3 sm:px-4 data-[state=on]:bg-primary data-[state=on]:font-bold data-[state=on]:text-primary-foreground sm:min-h-10"
           >
             {p.label}
           </ToggleGroupItem>

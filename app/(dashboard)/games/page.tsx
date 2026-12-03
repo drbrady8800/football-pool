@@ -12,7 +12,9 @@ export default function GamesPage() {
   const { data: games = [], isLoading } = useGames(year)
   
   // Separate active and completed games
-  const activeGames = games.filter(game => !game.isComplete);
+  const isLive = (game: (typeof games)[number]) => !game.isComplete && game.liveStatus === 'in_progress';
+  const liveGames = games.filter(isLive);
+  const activeGames = games.filter(game => !game.isComplete && !isLive(game));
   const completedGames = games.filter(game => game.isComplete);
   
   const loading = isLoading
@@ -25,6 +27,9 @@ export default function GamesPage() {
         <EmptyState title="No games yet for this season." />
       ) : (
         <>
+          {liveGames.length > 0 && (
+            <GameList games={liveGames} isLoading={false} isInitialized title="Live now" />
+          )}
           {(loading || activeGames.length > 0) && (
             <GameList games={activeGames} isLoading={loading} isInitialized={initialized} title="Upcoming Games" />
           )}

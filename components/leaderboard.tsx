@@ -161,10 +161,10 @@ export default function Leaderboard({
                     )}
                   </div>
                   {isInFirstPlace && !condensed && (
-                    <Sticker variant="crown" label="First place" />
+                    <Sticker variant="crown" label="First place" className="shrink-0" />
                   )}
                   {isInLastPlace && !condensed && (
-                    <Sticker variant="bowl" label="Last place" />
+                    <Sticker variant="bowl" label="Last place" className="shrink-0" />
                   )}
                 </div>
 
@@ -173,14 +173,14 @@ export default function Leaderboard({
                     variant={isInFirstPlace ? "success" : "outline"}
                     className="text-sm"
                   >
-                    {standing.points} points
+                    {standing.points} {standing.points === 1 ? "point" : "points"}
                   </Badge>
                   {standing.maxPoints && !allGameCompleted && (
                     <Badge 
                       variant="outline"
                       className={`text-sm ${foldMax}`}
                     >
-                      Max: {standing.maxPoints} points
+                      Max: {standing.maxPoints} {standing.maxPoints === 1 ? "point" : "points"}
                     </Badge>
                   )}
                 </div>

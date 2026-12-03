@@ -17,7 +17,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageShell, PageHeading, SectionHeading } from '@/components/page';
 
-const GRID = 'grid grid-cols-1 lg:grid-cols-2 easy:grid-cols-1 gap-6 justify-items-center';
+const GRID = 'grid grid-cols-1 lg:grid-cols-2 easy:grid-cols-1 gap-6';
 
 function Section({ title, empty, children }: { title: string; empty: boolean; children: React.ReactNode }) {
   return (
@@ -30,7 +30,7 @@ function Section({ title, empty, children }: { title: string; empty: boolean; ch
 
 function Item({ game, children }: { game: GameWithTeams; children: React.ReactNode }) {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-2">
+    <div className="flex w-full min-w-0 flex-col gap-2">
       <InfoGameCard game={game} />
       <p>{children}</p>
     </div>
@@ -70,7 +70,7 @@ export default function AnalysisPage() {
     ids.map((id, i) => {
       const name = data.users.find((u) => u.id === id)?.name ?? 'Someone';
       const sep = i === 0 ? '' : i === ids.length - 1 ? ' and ' : ', ';
-      return <React.Fragment key={id}>{sep}<SeasonLink href={`/leaderboard/${id}`} className="font-semibold underline underline-offset-4">{name}</SeasonLink></React.Fragment>;
+      return <React.Fragment key={id}>{sep}<SeasonLink href={`/leaderboard/${id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{name}</SeasonLink></React.Fragment>;
     });
 
   const all = [...(gamesQuery.data ?? [])].sort(
@@ -107,7 +107,7 @@ export default function AnalysisPage() {
         <SectionHeading>Every game</SectionHeading>
         <div className={GRID}>
           {all.map((game) => (
-            <div key={game.id} className="flex w-full max-w-sm flex-col gap-2">
+            <div key={game.id} className="flex w-full min-w-0 flex-col gap-2">
               <InfoGameCard game={game} />
               {game.homeTeam && game.awayTeam && (
                 <PickSplit split={cardSplit(summaries[game.id], game.homeTeam.id, game.awayTeam.id)} home={game.homeTeam} away={game.awayTeam} />

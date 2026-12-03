@@ -8,7 +8,7 @@ export function PointsMarker({ value, live = true }: { value: number; live?: boo
   return (
     <span
       className={`inline-block shrink-0 whitespace-nowrap rounded px-2 py-0.5 text-xs font-bold tabular-nums ${
-        big ? 'bg-goldenrod text-ink' : 'border border-border bg-transparent text-foreground'
+        big ? 'bg-goldenrod text-ink' : 'border border-foreground/40 bg-card text-foreground'
       }`}
     >
       {label}
