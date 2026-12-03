@@ -27,7 +27,7 @@ export function PickSplit({ split, home, away }: { split: Split; home: SplitTeam
     { key: "other", n: split.other, style: { backgroundColor: "var(--chart-muted)" } }
   ].filter((s) => s.n > 0);
   return (
-    <MoreDetails>
+    <MoreDetails label={`More: who picked ${home.name} or ${away.name}`}>
     <div role="img" aria-label={aria} className="flex w-full max-w-xs flex-col gap-1">
       <div className="flex h-2 gap-0.5 overflow-hidden rounded-pill">
         {segments.map((s) => (

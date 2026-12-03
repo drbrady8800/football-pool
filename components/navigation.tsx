@@ -132,7 +132,7 @@ export function NavItem({ href, label, children }: NavItemProps) {
 export function DesktopNav() {
   const items = useNavItems();
   return (
-    <aside className="fixed inset-y-0 left-0 z-50 hidden w-24 flex-col border-r bg-background sm:flex">
+    <aside className="fixed inset-y-0 left-0 z-50 hidden w-24 flex-col overflow-y-auto border-r bg-background sm:flex">
       <nav aria-label="Main" className="flex flex-col items-stretch gap-2 px-1.5 sm:py-5">
         {items.map((item) => (
           <NavItem key={item.href} href={item.href} label={item.label}>

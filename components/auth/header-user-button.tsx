@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
-import { EasyModeToggle } from "@/components/easy-mode/easy-mode-toggle";
 import { useEasyMode } from "@/components/easy-mode/easy-mode-provider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,12 +66,8 @@ function SignInLinkHere({ label }: { label?: string }) {
 // A plain link, so it works before the page hydrates; it comes back here after signing in.
 export function HeaderSignInButton({ label }: { label?: string } = {}) {
   return (
-    <>
-      {/* From sm up; below that the same switch lives at the bottom of the menu sheet. */}
-      <EasyModeToggle className="hidden sm:inline-flex" />
-      <Suspense fallback={<SignInLink label={label} />}>
-        <SignInLinkHere label={label} />
-      </Suspense>
-    </>
+    <Suspense fallback={<SignInLink label={label} />}>
+      <SignInLinkHere label={label} />
+    </Suspense>
   );
 }

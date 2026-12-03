@@ -78,6 +78,8 @@ export default function Leaderboard({
   // Bigger text and buttons: tiebreaker and max points start folded, behind one button under the list.
   const [more, setMore] = useState(false)
   const fold = easy && !more ? "hidden" : ""
+  const foldMax = sortBy === "max" ? "" : fold
+  const listId = React.useId()
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year, gameCount)
 
   const scoring = useSeasonScoring(year)
@@ -108,8 +110,13 @@ export default function Leaderboard({
     return b.points - a.points
   })
 
+  // Only offer "More" when it would reveal something.
+  const hasSecondary = sortedStandings.some(
+    (s) => (!condensed && s.predictedTotal != null) || (sortBy !== "max" && !!s.maxPoints && !allGameCompleted)
+  )
+
   return (
-    <div className="space-y-4">
+    <div id={listId} className="space-y-4">
       {sortedStandings
         .filter((standing) => !visibleIds || visibleIds.has(standing.userId))
         .slice(0, userCount)
@@ -181,7 +188,7 @@ export default function Leaderboard({
                   {standing.maxPoints && !allGameCompleted && (
                     <Badge 
                       variant="outline"
-                      className={`text-sm ${fold}`}
+                      className={`text-sm ${foldMax}`}
                     >
                       Max: {standing.maxPoints} points
                     </Badge>
@@ -191,8 +198,8 @@ export default function Leaderboard({
             </SeasonLink>
           )
         })}
-      {easy && (
-        <Button type="button" variant="outline" aria-expanded={more} onClick={() => setMore(!more)}>
+      {easy && hasSecondary && (
+        <Button type="button" variant="outline" aria-expanded={more} aria-controls={listId} onClick={() => setMore(!more)}>
           {more ? "Less" : "More: tiebreakers and max points"}
         </Button>
       )}

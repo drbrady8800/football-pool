@@ -22,8 +22,8 @@ export function EasyModeOffer({ current, next }: { current: boolean; next: strin
     mutationFn: async (on: boolean) => {
       if (on !== current) {
         // The account is a player now, so it is saved there; the cookie keeps signed-out visits the same.
-        document.cookie = easyCookie(on);
         await saveEasyMode(on);
+        document.cookie = easyCookie(on);
       }
     },
     onSuccess: () => window.location.replace(next),
@@ -54,8 +54,8 @@ export function EasyModeOffer({ current, next }: { current: boolean; next: strin
               <span style={{ fontSize: choice.text }} className="leading-snug">Pick your games, then save.</span>
               <span
                 aria-hidden
-                style={{ height: choice.button, fontSize: choice.text }}
-                className="inline-flex items-center rounded-control bg-primary px-4 font-semibold text-primary-foreground"
+                style={{ minHeight: choice.button, fontSize: choice.text }}
+                className="inline-flex items-center rounded-control bg-primary px-3 py-1 font-semibold text-primary-foreground"
               >
                 Save my picks
               </span>

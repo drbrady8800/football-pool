@@ -20,7 +20,7 @@ type AuthScreenProps = {
 
 export function AuthScreen({ scoring = false, corner, children }: AuthScreenProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-background text-foreground lg:flex-row easy:flex-col">
       <section className="bg-goldenrod p-6 lg:flex lg:w-5/12 lg:flex-col lg:justify-between lg:p-12">
         <p
           className={cn(

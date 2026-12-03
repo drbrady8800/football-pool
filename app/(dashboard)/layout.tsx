@@ -2,6 +2,7 @@ import DashboardBreadcrumbs from '@/components/dashboard-breadcrumbs';
 import { DesktopNav, MobileNav } from '@/components/navigation';
 import PageTitle from '@/components/page-title';
 import { YearSelector } from '@/components/year-selector';
+import { EasyModeToggle } from '@/components/easy-mode/easy-mode-toggle';
 import { HeaderSignInButton, HeaderUserButton } from '@/components/auth/header-user-button';
 import { ScoreboardStrip } from '@/components/live/scoreboard-strip';
 import { JoinBanner } from '@/components/auth/join-banner';
@@ -37,7 +38,11 @@ export default async function DashboardLayout({
               <div className="flex shrink-0 items-center gap-2">
                 <YearSelector />
                 {viewer.state === 'signed_out' ? (
-                  <HeaderSignInButton />
+                  <>
+                    {/* From sm up; below that the same switch lives at the bottom of the menu sheet. */}
+                    <EasyModeToggle className="hidden sm:inline-flex" />
+                    <HeaderSignInButton />
+                  </>
                 ) : (
                   <HeaderUserButton playerId={clientViewer?.playerId ?? null} />
                 )}

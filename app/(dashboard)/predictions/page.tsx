@@ -154,8 +154,8 @@ function WhatIf() {
         <p className="max-w-prose text-muted-foreground">This is only a what-if. Nothing here changes anyone&apos;s picks.</p>
         <Button variant="outline" className="tap-target" onClick={clearAll} disabled={!hasChanges}>Clear all</Button>
       </div>
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <Card className="lg:sticky lg:top-4 lg:order-2 lg:w-96 lg:shrink-0">
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start easy:flex-col">
+        <Card className="lg:sticky lg:top-4 lg:order-2 lg:w-96 lg:shrink-0 easy:static easy:w-full">
           <CardHeader><CardTitle>Projected standings</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Leaderboard condensed standingsOverride={projected} projection={projection} visibleIds={showEveryone ? undefined : shown} />
