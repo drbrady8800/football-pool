@@ -309,3 +309,10 @@ test("rank: players with equal points share it and the next rank is skipped, lik
 test("ordinals", () => {
   assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 111].map(s.formatOrdinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "111th"]);
 });
+test("finish parts: winner, tied winner, non-winner, tied non-winner", () => {
+  const text = (r: number, t: boolean, n: number) => Object.values(s.finishParts(r, t, n)).join("");
+  assert.deepEqual(s.finishParts(1, false, 5), { prefix: "", ordinal: "1st", suffix: " of 5" });
+  assert.deepEqual(s.finishParts(1, true, 5), { prefix: "Tied ", ordinal: "1st", suffix: " of 5" });
+  assert.equal(text(3, false, 34), "3rd of 34");
+  assert.equal(text(3, true, 34), "Tied 3rd of 34");
+});

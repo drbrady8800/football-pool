@@ -6,15 +6,10 @@ import { PenCircle } from "@/components/auth/pen-circle";
 import { useViewer } from "@/components/auth/viewer-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUserHistory } from "@/lib/api/hooks/use-users";
-import { formatOrdinal } from "@/lib/scoring";
+import { finishParts } from "@/lib/scoring";
 import { type SeasonHistory as Season } from "@/lib/types";
 
 const unit = (n: number) => (n === 1 ? "point" : "points");
-
-function finishText(s: Season): string {
-  if (s.rank === null) return "Not started";
-  return `${s.tied ? "Tied " : ""}${formatOrdinal(s.rank)} of ${s.players}`;
-}
 
 function pointsText(s: Season): string {
   if (s.maxPoints !== null) return `${s.points} ${unit(s.points)}, up to ${s.maxPoints} possible`;
@@ -23,21 +18,26 @@ function pointsText(s: Season): string {
 }
 
 function Row({ s, userId, current, circled }: { s: Season; userId: string; current: boolean; circled: boolean }) {
-  const finish = finishText(s);
+  const parts = s.rank === null ? null : finishParts(s.rank, s.tied, s.players);
   const body = (
     <>
       <span className={`w-12 shrink-0 tabular-nums ${current ? "font-bold" : "text-muted-foreground"}`}>{s.season}</span>
       <span className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-3">
         <span className="font-semibold">
-          {circled ? (
-            <>
-              <PenCircle delayMs={0} durationMs={0}>
-                {formatOrdinal(1)}
-              </PenCircle>
-              {finish.slice(formatOrdinal(1).length)}
-            </>
+          {parts === null ? (
+            "Not started"
           ) : (
-            finish
+            <>
+              {parts.prefix}
+              {circled ? (
+                <PenCircle delayMs={0} durationMs={0}>
+                  {parts.ordinal}
+                </PenCircle>
+              ) : (
+                parts.ordinal
+              )}
+              {parts.suffix}
+            </>
           )}
         </span>
         <span className="text-sm text-muted-foreground">{pointsText(s)}</span>

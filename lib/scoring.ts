@@ -195,3 +195,8 @@ export function formatOrdinal(n: number): string {
   const suffix = { 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th";
   return `${n}${suffix}`;
 }
+
+// The finish line in parts, so a view can mark the ordinal: "Tied " + "3rd" + " of 34".
+export function finishParts(rank: number, tied: boolean, players: number): { prefix: string; ordinal: string; suffix: string } {
+  return { prefix: tied ? "Tied " : "", ordinal: formatOrdinal(rank), suffix: ` of ${players}` };
+}
