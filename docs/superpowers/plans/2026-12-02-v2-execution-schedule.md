@@ -4,6 +4,10 @@ How the remaining plans run in parallel once Phase 2 (`2026-11-29-phase-2-data-m
 
 Binding: `docs/v2-plan.md`. Where a plan disagrees with this schedule about order or ownership, this schedule wins; the plans were edited to match it on 2026-12-02.
 
+## Outcome (2026-12-03)
+
+All waves ran and merged: #5 9.1A, #6 4/7A, #7 P3 1–7 + 9.5, #8 UI, #9 P3 8–9, #11 P5, #13 4/7B (+ the original game cards, owner decision), #14 P6, #15 9.2B, then #16/#17 a UI/UX polish pass. Deviations: P5 Tasks 1–3, 9.2B Tasks 4–6 and P6 Tasks 1–2 started before UI merged (owner: parallelize); the UI plan's team-color card was replaced by the original cards; one card per row on phones. Migrations so far: 0010 (P3), 0011 (9.2B); next: `pick-submissions` (all-or-nothing picks).
+
 ## Plans
 
 | Short name | Plan | Branch / worktree |
