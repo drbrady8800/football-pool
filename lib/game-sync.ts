@@ -45,7 +45,7 @@ const FIELDS = [
   "homeTeamScore", "awayTeamScore", "isComplete", "cfpSlot", "pointValue"
 ] as const;
 
-// The winner is whoever has more points, even while the game is in progress.
+// The winner is whoever has more points; a tie has none. Callers pass only final games (an API game counts once CFBD says completed).
 export function winnerFromScore(
   game: Pick<ApiGame, "homePoints" | "awayPoints">,
   homeId: string | null,
@@ -143,7 +143,7 @@ export function planGameSync({ config, teamIds, dbGames, apiGames, insert }: Gam
       awayTeamId: away,
       homeTeamScore: homeScore ?? null,
       awayTeamScore: awayScore ?? null,
-      winningTeamId: winnerFromScore({ homePoints: homeScore, awayPoints: awayScore }, home, away),
+      winningTeamId: api.completed && scored ? winnerFromScore({ homePoints: homeScore, awayPoints: awayScore }, home, away) : null,
       isComplete: api.completed && scored,
       ...(api.notes != null ? { name: api.notes } : {})
     };

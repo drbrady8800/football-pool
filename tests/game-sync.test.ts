@@ -127,3 +127,16 @@ test("a season without a config names the file to add", () => {
   assert.throws(() => requireSeasonConfig(2027), (e: unknown) => e instanceof NoSeasonConfigError &&
     e.message === "No config for season 2027. Add config/seasons/2027.ts.");
 });
+test("a game in progress has no winner, even with a lead; its scores are kept", () => {
+  const db = apply(fresh, run(fresh, [api("Oklahoma", "Alabama", { homePoints: 3, awayPoints: 9 })]));
+  assert.deepEqual([slot(db, 1).winningTeamId, slot(db, 1).homeTeamScore, slot(db, 1).awayTeamScore], [null, 3, 9]);
+});
+test("an early winner left by the old rule is cleared while the game is unfinished", () => {
+  const early = fresh.map((g) => g.cfpSlot === 1 ? { ...g, winningTeamId: "Alabama", homeTeamScore: 3, awayTeamScore: 9 } : g);
+  const p = run(early, [api("Oklahoma", "Alabama", { homePoints: 10, awayPoints: 9 })]);
+  assert.equal(p.updates.find((u) => u.id === slot(early, 1).id)?.set.winningTeamId, null);
+});
+test("a tie at full time is no winner until CFBD says completed with different scores", () => {
+  const db = apply(fresh, run(fresh, [api("Oklahoma", "Alabama", { homePoints: 21, awayPoints: 21 })]));
+  assert.equal(slot(db, 1).winningTeamId, null);
+});
