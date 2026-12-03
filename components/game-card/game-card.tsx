@@ -9,9 +9,11 @@ import { type PickState } from "@/lib/pick-state";
 import { type GameWithTeams, type Team } from "@/db/types";
 import SeasonLink from "@/components/season-link";
 import { PointsMarker } from "@/components/points-marker";
-import { genericTeam } from "./generic-team";
 import { TeamLogo } from "./team-logo";
 import { TeamRow, type RowFill } from "./team-row";
+
+// A side whose team is not known yet.
+const toBeDecided = { id: "N/A", name: "To be decided", abbreviation: "TBD", logoUrl: "", primaryColor: "currentColor" };
 
 const ROUND_NAMES: Record<CfpRound, string> = {
   first: "CFP First Round",
@@ -58,8 +60,8 @@ function Status({ game, pick, selectionMode }: { game: GameWithTeams; pick: Game
 }
 
 export function GameCard({ game, href, pick, selection }: GameCardProps) {
-  const home = game.homeTeam ?? genericTeam;
-  const away = game.awayTeam ?? genericTeam;
+  const home = game.homeTeam ?? toBeDecided;
+  const away = game.awayTeam ?? toBeDecided;
   const name = game.cfpSlot !== null ? ROUND_NAMES[getRound(game.cfpSlot)] : game.name;
   const showScores = game.homeTeamScore !== null && game.awayTeamScore !== null;
   const pickInGame = pick && (pick.winner.id === home.id || pick.winner.id === away.id);
@@ -85,7 +87,7 @@ export function GameCard({ game, href, pick, selection }: GameCardProps) {
       isPick={pick?.winner.id === team.id}
       lost={game.isComplete && game.winningTeamId !== null && game.winningTeamId !== team.id}
       selected={selection ? team.id === selection.teamId : undefined}
-      disabled={team === genericTeam}
+      disabled={team === toBeDecided}
       onSelect={selection ? () => selection.onSelect(team.id) : undefined}
     />
   ));

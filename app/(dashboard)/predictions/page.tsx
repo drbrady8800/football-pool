@@ -3,6 +3,9 @@ import React from 'react';
 import { useYear } from '@/lib/contexts/year-context';
 import { useGames } from '@/lib/api/hooks/use-games';
 import { useStandings, useHypotheticalStandings } from '@/lib/api/hooks/use-standings';
+import { LockCountdown } from '@/components/lock-countdown';
+import { useSeasonBracket } from '@/lib/api/hooks/use-bracket';
+import { ApiError } from '@/lib/api/client';
 import GameList from '@/components/games-list';
 import Leaderboard from '@/components/leaderboard';
 import {
@@ -22,6 +25,7 @@ function PredictionsContent() {
   const { year } = useYear()
   const { data: games = [], isLoading: gamesLoading } = useGames(year)
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year)
+  const picksWindow = useSeasonBracket(year).data?.window
   const [predictions, setPredictions] = React.useState<Record<string, string>>({});
   const [scorePredictions, setScorePredictions] = React.useState<Record<string, { homeScore: number; awayScore: number }>>({});
 
@@ -77,7 +81,13 @@ function PredictionsContent() {
             <CardTitle>Predicted Standings</CardTitle>
           </CardHeader>
           <CardContent>
-            {hypothetical.isError && (
+            {hypothetical.error instanceof ApiError && hypothetical.error.code === 'picks_hidden' && (
+              <div className="mb-4 space-y-2">
+                <p role="alert">Scenarios open when picks lock.</p>
+                {picksWindow && <LockCountdown window={picksWindow} />}
+              </div>
+            )}
+            {hypothetical.isError && !(hypothetical.error instanceof ApiError && hypothetical.error.code === 'picks_hidden') && (
               <p role="alert" className="mb-4 text-sm text-miss">
                 {hypothetical.error.message}
               </p>

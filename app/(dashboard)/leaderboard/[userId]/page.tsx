@@ -5,15 +5,19 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SeasonHistory } from '@/components/season-history';
+import { PicksHidden } from '@/components/picks-hidden';
 import { PlayerGameCard, GameCardSkeleton } from '@/components/game-card';
 
 import { useYear } from '@/lib/contexts/year-context';
+import { type PickWithGameTeamUser } from '@/db/types';
 import { usePicks } from '@/lib/api/hooks/use-picks';
 import { useEliminatedTeams } from '@/lib/api/hooks/use-games';
 import { useStandings } from '@/lib/api/hooks/use-standings';
 import { useUserById } from '@/lib/api/hooks/use-users';
 import { groupPicks } from '@/lib/pick-state';
 import { isLastPlace, isFirstPlace, hasSpread } from '@/lib/utils'; 
+
+const NO_PICKS: PickWithGameTeamUser[] = [];
 
 function LoadingState() {
   return (
@@ -42,11 +46,13 @@ export default function PersonPage({
 }) {
   const { userId } = React.use(params);
   const { year } = useYear();
+  // Phase 6: when this is the viewer's own page and picks are open, add a `Change my picks` link here.
   const picksQuery = usePicks({ userId, year });
   const standingsQuery = useStandings(year);
   const { data: player } = useUserById(userId);
   const { data: eliminatedTeams = NONE, isLoading: eliminatedLoading } = useEliminatedTeams(year);
-  const { data: picksData = [], isLoading: picksLoading } = picksQuery;
+  const picksData = picksQuery.data?.picks ?? NO_PICKS;
+  const picksLoading = picksQuery.isLoading;
   const { data: standingsData = [], isLoading: standingsLoading } = standingsQuery;
 
   const groups = React.useMemo(() => groupPicks(picksData, eliminatedTeams), [picksData, eliminatedTeams]);
@@ -119,7 +125,9 @@ export default function PersonPage({
         </CardHeader>
         <SeasonHistory userId={userId} year={year} />
         <CardContent>
-          {sections.length > 0 ? (
+          {picksQuery.data?.hidden ? (
+            <PicksHidden window={picksQuery.data.window} />
+          ) : sections.length > 0 ? (
             <div className="grid grid-cols-2 gap-2 sm:gap-4">
               {sections.map(({ label, picks }) => (
                 <React.Fragment key={label}>
