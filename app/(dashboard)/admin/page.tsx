@@ -20,6 +20,7 @@ import { ingestPicks } from '@/lib/api/picks';
 import { PlayersSection } from '@/components/admin/players-section';
 import { ImportError, ImportReport } from '@/components/import-report';
 import { type GameSyncReport, type PicksImportReport } from '@/lib/admin-report';
+import { seasonConfigs } from '@/config/seasons';
 import { getSyncStatus, type SyncStatusView } from '@/lib/api/scoreboard';
 import { useAdminMutation } from '@/lib/api/hooks/use-admin';
 
@@ -58,8 +59,9 @@ const LoadingButton = <T extends { message: string }>({
   );
 };
 
-function syncLine(s: SyncStatusView): string {
+function syncLine(s: SyncStatusView, closed: boolean): string {
   const ago = (iso: string) => formatDistanceToNowStrict(new Date(iso), { addSuffix: true });
+  if (closed) return 'This season is closed, so it is not auto-updated. Update Games still works.';
   if (!s.enabled) return 'Auto-update is off here (AUTO_SYNC).';
   if (s.lastError && s.lastErrorAt) {
     return `Auto-update failed ${ago(s.lastErrorAt)}: ${s.lastError}. It tries again in 10 minutes.`;
@@ -72,7 +74,7 @@ function syncLine(s: SyncStatusView): string {
 function AutoUpdateStatus({ season }: { season: number }) {
   const { data } = useQuery({ queryKey: ['admin-sync-status', season], queryFn: () => getSyncStatus(season) });
   if (!data) return null;
-  return <p className="text-sm text-muted-foreground">{syncLine(data)}</p>;
+  return <p className="text-sm text-muted-foreground">{syncLine(data, !!seasonConfigs.find((c) => c.season === season)?.closed)}</p>;
 }
 
 export default function AdminPage() {

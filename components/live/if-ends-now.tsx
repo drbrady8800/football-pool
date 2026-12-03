@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -12,8 +12,7 @@ function Move({ move }: { move: number }) {
   return <span className="flex items-center gap-1 font-bold text-muted-foreground"><Minus aria-hidden className="size-4" />Same</span>;
 }
 
-export function IfEndsNow({ rows, playerId }: { rows: ProjectedRow[]; playerId: string | null }) {
-  const [open, setOpen] = useState(false);
+export function IfEndsNow({ rows, playerId, open, onToggle }: { rows: ProjectedRow[]; playerId: string | null; open: boolean; onToggle: () => void }) {
   const id = useId();
   const sorted = [...rows].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
   const shown = sorted.slice(0, 5);
@@ -21,7 +20,7 @@ export function IfEndsNow({ rows, playerId }: { rows: ProjectedRow[]; playerId: 
   if (mine && !shown.includes(mine)) shown.push(mine);
   return (
     <div className="flex flex-col gap-2">
-      <Button variant="link" size="compact" className="self-start" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+      <Button variant="link" size="compact" className="self-start" aria-expanded={open} aria-controls={id} onClick={onToggle}>
         If games ended now
       </Button>
       {open && (
@@ -30,7 +29,7 @@ export function IfEndsNow({ rows, playerId }: { rows: ProjectedRow[]; playerId: 
           <ul className="flex max-w-md flex-col divide-y rounded-card border bg-card">
             {shown.map((r) => (
               <li key={r.userId} className="flex items-center gap-3 px-3 py-2">
-                <span className="w-10 font-display text-lg font-bold tabular-nums">{formatOrdinal(r.rank)}</span>
+                <span className="w-10 font-display text-lg font-bold tabular-nums">{r.tied ? "T-" : ""}{formatOrdinal(r.rank)}</span>
                 <span className="min-w-0 flex-1 truncate font-medium">{r.name}{r.userId === playerId && " (you)"}</span>
                 <span className="tabular-nums">{r.points} {r.points === 1 ? "pt" : "pts"}</span>
                 <span className="w-20 text-right text-sm"><Move move={r.move} /></span>

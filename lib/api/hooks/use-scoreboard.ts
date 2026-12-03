@@ -7,13 +7,28 @@ import { type Scoreboard } from '@/lib/scoreboard';
 
 export function useScoreboard(season: number): UseQueryResult<Scoreboard> {
   const client = useQueryClient();
+  // Consecutive failed loads: the retry delay doubles (30s, 60s, 120s) and never stops.
+  const failures = useRef(0);
   const query = useQuery<Scoreboard>({
     queryKey: queryKeys.scoreboard(season),
-    queryFn: () => getScoreboard(season),
+    queryFn: async () => {
+      try {
+        const result = await getScoreboard(season);
+        failures.current = 0;
+        return result;
+      } catch (error) {
+        failures.current += 1;
+        throw error;
+      }
+    },
     staleTime: 15_000,
     refetchOnWindowFocus: true,
     // TanStack does not poll a hidden tab.
-    refetchInterval: (q) => q.state.data?.pollAfterMs ?? false
+    // This strip is what drives auto-sync, so a visible tab keeps trying.
+    refetchInterval: (q) =>
+      failures.current > 0
+        ? Math.min(30_000 * 2 ** (failures.current - 1), 120_000)
+        : (q.state.data?.pollAfterMs ?? false)
   });
 
   // A game that turns final after the first load updates the leaderboard, games and player pages.
