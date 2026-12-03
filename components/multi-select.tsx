@@ -85,7 +85,7 @@ export default function MultiSelectClient({
   return (
     <Command 
       ref={commandRef}
-      className={`overflow-visible bg-transparent ${className ?? ""}`}
+      className={`w-full min-w-0 overflow-visible bg-transparent ${className ?? ""}`}
     >
       <div
         className="group border border-input px-3 py-2 text-sm ring-offset-background rounded-md focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
@@ -95,11 +95,13 @@ export default function MultiSelectClient({
             <Badge
               key={option.value}
               variant="outline"
-              className="hover:bg-secondary/80"
+              className="max-w-full hover:bg-secondary/80"
             >
-              {option.label}
+              <span className="min-w-0 truncate">{option.label}</span>
               <button
-                className="ml-1 ring-offset-background rounded-full outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                type="button"
+                aria-label={`Remove ${option.label}`}
+                className="-my-3 -mr-3.5 ml-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center ring-offset-background rounded-full outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     handleUnselect(option.value)
@@ -119,18 +121,18 @@ export default function MultiSelectClient({
             <Badge variant="outline">+{remainingCount} more</Badge>
           )}
           <div 
-            className="flex-1 min-w-20"
+            className="min-w-20 flex-1"
             onClick={() => {
               inputRef.current?.focus()
             }}
           >
-            <div className="flex items-center gap-1">
+            <div className="flex min-w-0 items-center gap-1">
               <Plus className="h-4 w-4 shrink-0 opacity-50" />
               <CommandPrimitive.Input
                 ref={inputRef}
                 id={id}
                 placeholder={placeholder}
-                className="flex h-8 max-w-48 rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-8 w-full min-w-0 rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onFocus={() => setOpen(true)}
               />
             </div>
