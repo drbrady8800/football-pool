@@ -7,6 +7,7 @@ import {
   LineChart,
   Trophy,
   TrendingUpDown,
+  Users,
   Menu,
   Shield,
   ListOrdered
@@ -61,6 +62,11 @@ export const navItems: Array<NavItemInfo> = [
     icon: <TrendingUpDown className="h-5 w-5" />,
     label: 'What if',
     href: '/predictions'
+  },
+  {
+    icon: <Users className="h-5 w-5" />,
+    label: 'Compare',
+    href: '/compare'
   }
 ];
 

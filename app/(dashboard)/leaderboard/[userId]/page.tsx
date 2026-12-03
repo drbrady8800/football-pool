@@ -6,6 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SeasonHistory } from '@/components/season-history';
 import { PicksHidden } from '@/components/picks-hidden';
+import SeasonLink from '@/components/season-link';
+import { Button } from '@/components/ui/button';
+import { useViewer } from '@/components/auth/viewer-context';
 import { PlayerGameCard, GameCardSkeleton } from '@/components/game-card';
 
 import { useYear } from '@/lib/contexts/year-context';
@@ -45,6 +48,7 @@ export default function PersonPage({
 }) {
   const { userId } = React.use(params);
   const { year } = useYear();
+  const viewerId = useViewer()?.playerId ?? null;
   // Phase 6: when this is the viewer's own page and picks are open, add a `Change my picks` link here.
   const picksQuery = usePicks({ userId, year });
   const standingsQuery = useStandings(year);
@@ -126,6 +130,11 @@ export default function PersonPage({
                 <span className="text-sm text-muted-foreground">Up to {userInfo.maxPoints - userInfo.points} more</span>
               )}
             </p>
+          )}
+          {viewerId && viewerId !== userId && !picksQuery.data?.hidden && standings.some((s) => s.userId === viewerId) && (
+            <Button asChild variant="outline" className="tap-target w-fit">
+              <SeasonLink href={`/compare?me=${viewerId}&vs=${userId}`}>Compare with me</SeasonLink>
+            </Button>
           )}
           {userInfo && !picksQuery.data?.hidden && (
             <p className="text-sm text-muted-foreground">
