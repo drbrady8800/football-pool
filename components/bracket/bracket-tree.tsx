@@ -12,7 +12,10 @@ export function BracketTree({ bracket, data }: { bracket: SeasonBracket; data: B
   const bySlot = new Map(bracket.slots.map((s) => [s.slot, s]));
   const span = [1, 1, 2, 4];
   return (
-    <div className="hidden grid-cols-4 gap-x-8 lg:grid easy:hidden" style={{ gridTemplateRows: "auto repeat(4, minmax(0, 1fr))" }}>
+    <div className="hidden lg:block easy:hidden">
+    <p className="mb-2 text-sm text-muted-foreground xl:hidden">Scroll sideways to see every round.</p>
+    <div role="region" aria-label="Bracket tree" tabIndex={0} className="overflow-x-auto rounded-md pb-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+    <div className="grid min-w-[60rem] grid-cols-4 gap-x-8" style={{ gridTemplateRows: "auto repeat(4, minmax(0, 1fr))" }}>
       {columns.map((col, c) => (
         <h2 key={c} className="font-display text-xl font-bold" style={{ gridColumn: c + 1, gridRow: 1 }}>
           {roundHeading(getRound(col[0]))}
@@ -27,11 +30,15 @@ export function BracketTree({ bracket, data }: { bracket: SeasonBracket; data: B
               <div className="w-full">
                 <BracketCard bracket={bracket} view={view} {...data} />
               </div>
-              {c < 3 && <span aria-hidden className="absolute -right-8 top-1/2 w-8 border-t-2 border-border" />}
+              {c > 0 && <span aria-hidden className="absolute -left-4 top-1/2 w-4 border-t-2 border-input" />}
+              {c < 3 && <span aria-hidden className="absolute -right-4 top-1/2 w-4 border-t-2 border-input" />}
+              {c < 3 && <span aria-hidden className={`absolute -right-4 w-0 border-r-2 border-input ${i % 2 === 0 ? "top-1/2 bottom-0" : "top-0 bottom-1/2"}`} />}
             </div>
           );
         })
       )}
+    </div>
+    </div>
     </div>
   );
 }

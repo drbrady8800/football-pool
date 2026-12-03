@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 
+import { ArrowRight } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { BracketCard } from "@/components/bracket/bracket-card";
@@ -49,6 +51,11 @@ export function BracketRounds({ bracket, data }: { bracket: SeasonBracket; data:
             <BracketCard key={slot} bracket={bracket} view={bySlot.get(slot)!} {...data} />
           ))}
         </div>
+        {round < 3 && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <ArrowRight aria-hidden className="size-4 shrink-0" />Winners go on to the {headings[round + 1]}
+          </p>
+        )}
       </div>
       <div className="flex justify-between gap-2">
         <Button variant="outline" className="min-h-11" disabled={round === 0} onClick={() => go(round - 1)}>Previous round</Button>

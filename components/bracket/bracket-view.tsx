@@ -7,7 +7,7 @@ import { useViewer } from "@/components/auth/viewer-context";
 import { BracketRounds } from "@/components/bracket/bracket-rounds";
 import { BracketTree } from "@/components/bracket/bracket-tree";
 import { ChampionBand } from "@/components/bracket/champion-band";
-import { GameCardSkeleton } from "@/components/game-card";
+import { MatchupCellSkeleton } from "@/components/bracket/matchup-cell";
 import { LockCountdown } from "@/components/lock-countdown";
 import { PicksHidden } from "@/components/picks-hidden";
 import { EmptyState } from "@/components/states/empty-state";
@@ -84,7 +84,7 @@ export function BracketView() {
         <p role="alert" className="text-miss">Couldn&apos;t load the bracket. Reload the page to try again.</p>
       ) : bracketQuery.isLoading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 easy:grid-cols-1">
-          {[0, 1, 2, 3].map((i) => <GameCardSkeleton key={i} />)}
+          {[0, 1, 2, 3].map((i) => <MatchupCellSkeleton key={i} />)}
         </div>
       ) : !bracket ? (
         <EmptyState title={bracketQuery.data?.reason === "not_set_up"
