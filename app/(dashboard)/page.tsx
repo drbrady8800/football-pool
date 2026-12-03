@@ -23,6 +23,7 @@ import { useGames } from "@/lib/api/hooks/use-games";
 import { useUsers } from "@/lib/api/hooks/use-users";
 import { type User } from "@/db/types";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/states/empty-state";
 import { Separator } from "@/components/ui/separator";
 
 export default function HomePage() {
@@ -47,7 +48,7 @@ export default function HomePage() {
           <Leaderboard userCount={5} />
           <Separator />
           <h2 className="text-lg font-bold">View Your Picks</h2>
-          <div className="flex flex-row items-center gap-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <Select
               defaultValue={effectiveUser?.id}
               onValueChange={(value) => {
@@ -55,7 +56,7 @@ export default function HomePage() {
                 setSelectedUser(user || null)
               }}
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Select a person" />
               </SelectTrigger>
               <SelectContent>
@@ -76,7 +77,11 @@ export default function HomePage() {
           <PointsTrend miniature={true} />
         </CardContent>
       </Card>
-      <GamesList games={games} isLoading={loading} isInitialized={initialized} title="Today's Games" href="/games"/>
+      {initialized && games.length === 0 ? (
+        <EmptyState title="No games today." href="/games" linkLabel="See all games" />
+      ) : (
+        <GamesList games={games} isLoading={loading} isInitialized={initialized} title="Today's Games" href="/games"/>
+      )}
     </>
   );
 }

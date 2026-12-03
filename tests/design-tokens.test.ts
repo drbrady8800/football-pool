@@ -51,7 +51,6 @@ const EXEMPT = ["components/ui/chart.tsx"]; // its selectors match Recharts' own
 const KNOWN_OFFENDERS: string[] = [
   "app/(dashboard)/error.tsx",
   "app/(dashboard)/games/[gameId]/page.tsx",
-  "app/(dashboard)/predictions/page.tsx",
   "app/not-found.tsx",
   "components/admin/merge-player-dialog.tsx",
   "components/auth/auth-screen.tsx",

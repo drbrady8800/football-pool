@@ -26,7 +26,7 @@ export default function GameIdPage({
 
   if (loading) {
     return (
-      <div className="w-full max-w-4xl mx-auto px-4">
+      <div className="w-full max-w-4xl mx-auto">
         <Card>
           <CardContent className="p-8">
             <div className="space-y-4">
@@ -104,7 +104,7 @@ export default function GameIdPage({
     const awayTeamPicks = picks.filter(pick => pick.winningTeamId === game.awayTeam.id);
 
     return (
-      <div className="w-full max-w-4xl mx-auto px-4 space-y-8">
+      <div className="w-full max-w-4xl mx-auto space-y-8">
         <Card>
           <CardHeader className="pb-0">
             <InfoGameCard game={game} isHeader={true} />
@@ -130,11 +130,11 @@ export default function GameIdPage({
                     <SeasonLink 
                       key={pick.id}
                       href={`/leaderboard/${pick.userId}`}
-                      className={`group relative text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
+                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
-                      <span className="flex items-center justify-between cursor-pointer">
-                        {pick.user.name}
-                        <ArrowRight className="w-4 h-4 " />
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-1 cursor-pointer">
+                        <span className="truncate">{pick.user.name}</span>
+                        <ArrowRight aria-hidden className="w-4 h-4 shrink-0" />
                       </span>
                     </SeasonLink>
                   ))}
@@ -160,7 +160,7 @@ export default function GameIdPage({
                     <SeasonLink 
                       key={pick.id}
                       href={`/leaderboard/${pick.userId}`}
-                      className={`group relative text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
+                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex items-center justify-between">
                         {pick.user.name}
@@ -179,7 +179,7 @@ export default function GameIdPage({
 
   // Multi-team layout for bracket scenarios or invalid picks
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 space-y-8">
+    <div className="w-full max-w-4xl mx-auto space-y-8">
       <Card>
         <CardHeader className="pb-0">
           <InfoGameCard game={game} isHeader={true} />
@@ -205,11 +205,11 @@ export default function GameIdPage({
                     <SeasonLink 
                       key={pick.id}
                       href={`/leaderboard/${pick.userId}`}
-                      className={`group relative text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
+                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
-                      <span className="flex items-center justify-between">
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-1">
                         <span className="truncate">{pick.user.name}</span>
-                        <ArrowRight className="w-4 h-4  shrink-0" />
+                        <ArrowRight aria-hidden className="w-4 h-4 shrink-0" />
                       </span>
                     </SeasonLink>
                   ))}

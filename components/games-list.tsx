@@ -68,6 +68,8 @@ export default function GamesList({
         <CardContent>
           {isLoading || !isInitialized ? (
             <GamesListSkeleton />
+          ) : sortedGames.length === 0 ? (
+            <p className="text-muted-foreground">No games to show.</p>
           ) : (
             <div className={GRID}>
               {sortedGames.map(game =>
