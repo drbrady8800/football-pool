@@ -88,7 +88,7 @@ export default function MultiSelectClient({
           {selectedOptions.slice(0, displayCount).map((option) => (
             <Badge
               key={option.value}
-              variant="secondary"
+              variant="outline"
               className="hover:bg-secondary/80"
             >
               {option.label}
@@ -110,7 +110,7 @@ export default function MultiSelectClient({
             </Badge>
           ))}
           {remainingCount > 0 && (
-            <Badge variant="secondary">+{remainingCount} more</Badge>
+            <Badge variant="outline">+{remainingCount} more</Badge>
           )}
           <div 
             className="flex-1 min-w-20"
@@ -136,7 +136,7 @@ export default function MultiSelectClient({
             <div className="flex items-center gap-2 p-2 border-b">
               <Button
                 variant="ghost"
-                size="sm"
+                size="compact"
                 className="h-8 text-xs"
                 onClick={(e) => {
                   e.preventDefault()
@@ -149,7 +149,7 @@ export default function MultiSelectClient({
               <Separator orientation="vertical" className="h-4" />
               <Button
                 variant="ghost"
-                size="sm"
+                size="compact"
                 className="h-8 text-xs"
                 onClick={(e) => {
                   e.preventDefault()

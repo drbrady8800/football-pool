@@ -64,16 +64,7 @@ const KNOWN_OFFENDERS: string[] = [
   "components/multi-select.tsx",
   "components/navigation.tsx",
   "components/points-marker.tsx",
-  "components/points-trend.tsx",
-  "components/ui/card.tsx",
-  "components/ui/command.tsx",
-  "components/ui/dialog.tsx",
-  "components/ui/dropdown-menu.tsx",
-  "components/ui/select.tsx",
-  "components/ui/sheet.tsx",
-  "components/ui/tabs.tsx",
-  "components/ui/toast.tsx",
-  "components/ui/tooltip.tsx"
+  "components/points-trend.tsx"
 ];
 const files = [...globSync("{app,components}/**/*.tsx"), "lib/clerk-appearance.ts"].filter((f) => !EXEMPT.includes(f));
 const offends = (f: string) => FORBIDDEN.filter(([, re]) => re.test(readFileSync(f, "utf8"))).map(([n]) => n);

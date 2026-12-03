@@ -138,7 +138,7 @@ export default function Leaderboard({
                         ? "success"
                         : isInLastPlace 
                           ? "destructive" 
-                          : "secondary"
+                          : "outline"
                     }
                     className="text-sm"
                   >
