@@ -25,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={sofia.variable}>
       <body className="flex min-h-screen w-full flex-col">
-        <ClerkProvider appearance={clerkAppearance(false)} afterSignOutUrl="/" signInUrl="/sign-in">
+        <ClerkProvider appearance={clerkAppearance(false)} afterSignOutUrl="/" signInUrl="/sign-in" signInFallbackRedirectUrl="/continue" signUpFallbackRedirectUrl="/continue">
           <QueryProvider>
             <Suspense fallback={null}>
               <YearProvider currentYear={currentSeason()} extraSeasons={extraSeasons()} realYear={getBowlYear()}>

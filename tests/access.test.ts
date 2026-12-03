@@ -100,9 +100,24 @@ test("safeReturnPath sends everything else home", () => {
   assert.equal(a.safeReturnPath("/%2F%2Fevil.com"), "/%2F%2Fevil.com");
 });
 
-test("signInHref comes back to the page, except the home page", () => {
-  assert.equal(a.signInHref("/"), "/sign-in");
-  assert.equal(a.signInHref("/games?year=2025"), "/sign-in?redirect_url=%2Fgames%3Fyear%3D2025");
-  assert.equal(a.signInHref("//evil.example"), "/sign-in");
-  assert.equal(a.signInHref("/welcome"), "/sign-in");
+const open = { season: 2026, state: "open", locksAt: "2026-12-19T23:00:00.000Z" } as const;
+test("no picks in an open season: the picks page wins over the return path", () => {
+  assert.equal(a.nextAfterSignIn({ to: "/games?year=2024", window: open, hasPicks: false }), "/picks?year=2026");
+});
+test("otherwise back where they were", () => {
+  assert.equal(a.nextAfterSignIn({ to: "/games?year=2024", window: open, hasPicks: true }), "/games?year=2024");
+  assert.equal(a.nextAfterSignIn({ to: "/games", window: { ...open, state: "locked" }, hasPicks: false }), "/games");
+  assert.equal(a.nextAfterSignIn({ to: "/games", window: { season: 2026, state: "none", locksAt: null }, hasPicks: false }), "/games");
+  assert.equal(a.nextAfterSignIn({ to: null, window: null, hasPicks: false }), "/");
+});
+test("never a loop, never off-site", () => {
+  for (const to of ["/continue", "/continue?to=%2Fcontinue", "//evil.com", "https://evil.com/x"])
+    assert.equal(a.nextAfterSignIn({ to, window: null, hasPicks: true }), "/", to);
+  assert.equal(a.safeReturnPath("/continue?to=/games"), "/");
+});
+test("sign-in returns through /continue and keeps the year", () => {
+  assert.equal(a.signInHref("/games?year=2024"), `/sign-in?redirect_url=${encodeURIComponent(`/continue?to=${encodeURIComponent("/games?year=2024")}`)}`);
+  assert.equal(a.signInHref("/"), "/sign-in?redirect_url=%2Fcontinue");
+  assert.equal(a.signInHref("//evil.example"), "/sign-in?redirect_url=%2Fcontinue");
+  assert.equal(a.signInHref("/welcome"), "/sign-in?redirect_url=%2Fcontinue");
 });

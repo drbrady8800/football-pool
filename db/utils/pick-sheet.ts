@@ -121,3 +121,12 @@ export async function savePickSheet(
   revalidateTag(seasonTag(season), { expire: 0 });
   return { sheet: await loadPickSheet(userId, season), cleared };
 }
+
+// A pick on a game of the season, or a tiebreaker.
+export async function hasAnyPicks(userId: string, season: number): Promise<boolean> {
+  const [pickRow, scoreRow] = await Promise.all([
+    db.select({ id: picks.id }).from(picks).where(and(eq(picks.userId, userId), eq(picks.season, season))).limit(1),
+    db.select({ id: scorePredictions.id }).from(scorePredictions).where(and(eq(scorePredictions.userId, userId), eq(scorePredictions.season, season))).limit(1)
+  ]);
+  return pickRow.length > 0 || scoreRow.length > 0;
+}
