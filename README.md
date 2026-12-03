@@ -145,3 +145,13 @@ Players:
 ## Year
 
 The year chosen in the top bar sticks across pages. It is kept in the browser tab's session storage and carried in links as `?year=`. A year in the link wins. A year outside 2024 to the current year is ignored.
+
+## Test season (local only)
+
+`npm run db:seed-mock` fills your local database with a made-up season, "Test season" (`?year=2099`): a bowl list, a full 12-team bracket with placeholder later rounds, and games that are upcoming, in progress and final. `npm run db:reset-mock` removes it and nothing else.
+
+- Default: some games are final, one bowl and one playoff game are live, the rest are upcoming, and picks are locked. `npm run db:seed-mock -- --open` instead makes every game upcoming, so you can test picking.
+- Six players: Mock No Picks (no picks), Mock Some Picks (the bowls only), and Mock All Picks, Mock Favorite, Mock Underdog and Mock Coinflip (every game plus a score guess).
+- Choose a mock player on `/welcome`. Players, then Unlink frees you to choose another.
+- A re-seed resets the season's picks (including any made on the site) and moves kickoff times to "now", but keeps who has claimed which mock player.
+- The scripts refuse any `POSTGRES_URL` that is not on this computer, and the Test season shows in the year selector only when the app runs against a local database.
