@@ -21,7 +21,7 @@ export const queryKeys = {
     list: () => ["admin-users"] as const
   },
   users: {
-    list: () => ["users"] as const,
+    list: (season: number) => ["users", "list", season] as const,
     detail: (userId: string) => ["users", userId] as const
   }
 };
@@ -31,7 +31,7 @@ export async function invalidateSeason(client: QueryClient, season: number): Pro
     client.invalidateQueries({ queryKey: queryKeys.games.list(season) }),
     client.invalidateQueries({ queryKey: queryKeys.picks.all(season) }),
     client.invalidateQueries({ queryKey: ["standings", season] }),
-    client.invalidateQueries({ queryKey: queryKeys.users.list() }),
+    client.invalidateQueries({ queryKey: ["users"] }),
     client.invalidateQueries({ queryKey: queryKeys.adminUsers.list() })
   ]);
 }

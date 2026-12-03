@@ -83,7 +83,7 @@ interface PointsTrendProps {
 export default function PointsTrend({ miniature, selectedPlayers }: PointsTrendProps) {
   const { year } = useYear()
   const { data: standingChartData = [] } = useStandingsChart(year)
-  const { data: allUsers = [] } = useUsers()
+  const { data: allUsers = [] } = useUsers(year)
 
   // Calculate maxPoints considering selectedPlayers if defined
   const maxPoints = React.useMemo(() => 

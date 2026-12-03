@@ -29,11 +29,11 @@ export default function HomePage() {
   const router = useRouter()
   const { year } = useYear()
   const { data: allGames = [], isLoading: gamesLoading } = useGames(year)
-  const { data: users = [], isLoading: usersLoading } = useUsers()
+  const { data: users = [], isLoading: usersLoading } = useUsers(year)
   const [selectedUser, setSelectedUser] = React.useState<User | null>(null)
 
-  // With nothing chosen yet, default to the first user
-  const effectiveUser = selectedUser ?? users[0] ?? null
+  // With nothing chosen yet, or a choice who is not in this year's list, default to the first user
+  const effectiveUser = users.find(u => u.id === selectedUser?.id) ?? users[0] ?? null
 
   const today = new Date()
   const games = allGames.filter(game => new Date(game.gameDate).toDateString() === today.toDateString())
