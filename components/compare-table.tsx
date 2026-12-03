@@ -6,7 +6,7 @@ import { getRound } from "@/lib/cfp";
 import { type CompareRow } from "@/lib/compare";
 import { type ScoringGame } from "@/lib/scoring";
 import { type TeamSummary } from "@/lib/types";
-import { TeamLogo } from "@/components/game-card/team-logo";
+import { TeamLogo } from "@/components/live/team-logo";
 
 const ROUND_NAMES = { first: "CFP First Round", quarterfinal: "CFP Quarterfinal", semifinal: "CFP Semifinal", championship: "CFP Championship" } as const;
 

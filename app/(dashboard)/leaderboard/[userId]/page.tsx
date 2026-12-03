@@ -154,15 +154,15 @@ export default function PersonPage({
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">
               {sections.map(({ label, picks }) => (
                 <React.Fragment key={label}>
-                  <h2 className="col-span-full mt-2 justify-self-start font-display text-2xl font-bold first:mt-0">
+                  <h2 className="col-span-1 xl:col-span-2 w-full mt-2 font-display text-2xl font-bold first:mt-0">
                     {label} ({picks.length})
                   </h2>
                   {picks.map((pick) => (
                     <PlayerGameCard
                       game={pick.game}
                       selectedWinningTeam={pick.winningTeam}
-                      eliminatedTeams={reach.eliminatedTeamIds}
-                      pointsEarned={pick.pointsEarned === null ? null : Number(pick.pointsEarned)}
+                      selectedLosingTeam={pick.losingTeam}
+                      reach={reach}
                       key={pick.id}
                     />
                   ))}

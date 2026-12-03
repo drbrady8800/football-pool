@@ -8,7 +8,7 @@ import { readableInk } from "@/lib/team-color";
 import { type ScoreboardGame, type ScoreboardTeam } from "@/lib/scoreboard";
 import SeasonLink from "@/components/season-link";
 import { PointsMarker } from "@/components/points-marker";
-import { TeamLogo } from "@/components/game-card/team-logo";
+import { TeamLogo } from "@/components/live/team-logo";
 
 const ROUND_SHORT = ["First Round", "Quarterfinal", "Semifinal", "Championship"] as const;
 const ROUND_INDEX = { first: 0, quarterfinal: 1, semifinal: 2, championship: 3 } as const;
