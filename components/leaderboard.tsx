@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 
 import { ArrowDown, ArrowUp, Ban, Trophy } from "lucide-react"
 import { Sticker } from "@/components/ui/sticker"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useYear } from "@/lib/contexts/year-context"
@@ -148,7 +148,6 @@ export default function Leaderboard({
                     </span>
                   </div>
                   <Avatar className="hidden md:block h-10 w-10">
-                    <AvatarImage src={`https://avatar.vercel.sh/${standing.name}`} />
                     <AvatarFallback className="avatar-ring bg-card font-bold text-pen">{standing.name[0]}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">

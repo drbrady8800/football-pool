@@ -236,6 +236,7 @@
 /* Nav labels: Semibold 13px, never below the easy-mode 18px floor. */
 @utility text-nav {
   font-size: max(0.8125rem, var(--text-xs));
+  font-stretch: 90%;
   line-height: 1.25;
 }
 

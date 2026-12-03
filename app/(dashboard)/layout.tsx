@@ -28,7 +28,7 @@ export default async function DashboardLayout({
       <TooltipProvider>
         <div className="flex min-h-screen w-full flex-col bg-chalk">
           <DesktopNav />
-          <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-24">
+          <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-28">
             <header className="sticky top-0 z-30 flex h-14 items-center border-b bg-background sm:static sm:h-auto sm:border-0 sm:bg-transparent">
               <div className={`mx-auto flex w-full items-center justify-between gap-2 ${PAGE_MAX} ${PAGE_GUTTER}`}>
               <div className="flex min-w-0 items-center gap-2">

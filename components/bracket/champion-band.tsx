@@ -13,7 +13,7 @@ export function ChampionBand({ title, team, result }: { title: string; team: Tea
         result === "correct" && "border-l-turf", result === "incorrect" && "border-l-miss")}
     >
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-2 text-base"><Sticker variant="trophy" size="sm" />{title}</p>
+        <p className="flex items-center gap-2 text-base"><Sticker variant="trophy" />{title}</p>
         <p className="font-display text-4xl font-bold leading-tight">{team.name}</p>
         {result && <p className={cn("text-sm font-bold", result === "correct" ? "text-turf" : "text-miss")}>{result === "correct" ? "Won the title" : "Did not win the title"}</p>}
       </div>

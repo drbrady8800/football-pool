@@ -1,5 +1,7 @@
 # Type and color direction
 
+Decision (owner, 2026-12-03): "Let's do A, but bring the stickers in from C instead of the handwritten ones." Applied in the app; see `docs/design.md`.
+
 For: the owner. Status: proposal, nothing in the app has changed yet.
 See it: open `.superpowers/polish/design-direction.html` in a browser (it works on a phone too, and has a "bigger text" switch).
 
