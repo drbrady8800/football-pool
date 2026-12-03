@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { formatDistanceToNowStrict } from "date-fns";
 
 import { cn } from "@/lib/utils";
@@ -19,9 +19,20 @@ export function ScoreboardStrip() {
   const playerId = viewer?.playerId ?? null;
   const { data, isError } = useScoreboard(currentYear);
   const picks = usePicks({ userId: playerId ?? undefined, year: currentYear, enabled: !!playerId && year === currentYear });
+  const gridId = useId();
   const [all, setAll] = useState(false);
+  const [ifOpen, setIfOpen] = useState(false);
 
-  if (year !== currentYear || !data || data.games.length === 0) return null;
+  if (year !== currentYear) return null;
+  // A failed first load still says so, and the hook keeps retrying.
+  if (!data && isError) {
+    return (
+      <p className="border-b bg-background px-3 py-2 text-xs text-muted-foreground sm:px-6">
+        Live scores paused. Trying again shortly.
+      </p>
+    );
+  }
+  if (!data || data.games.length === 0) return null;
 
   const pickByGame = new Map((picks.data ?? []).map((p) => [p.gameId, p.winningTeamId]));
   const updated = data.updatedAt
@@ -31,26 +42,31 @@ export function ScoreboardStrip() {
   return (
     <section
       aria-labelledby="live-scores-heading"
-      className="top-14 z-20 flex flex-col gap-2 border-b bg-background p-3 sm:top-0 sm:px-6 [@media(min-height:600px)]:sticky"
+      className={cn(
+        "top-14 z-20 flex flex-col gap-2 border-b bg-background p-3 sm:top-0 sm:px-6",
+        // Sticky only while it is short: an open list or the full grid would cover the page.
+        !all && !ifOpen && "[@media(min-height:600px)]:sticky"
+      )}
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="live-scores-heading" className="sr-only font-display text-xl font-bold sm:not-sr-only">Live scores</h2>
-        <Button variant="outline" size="compact" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+        <Button variant="outline" size="compact" aria-expanded={all} aria-controls={gridId} onClick={() => setAll((a) => !a)}>
           {all ? "Show fewer" : "Show all"}
         </Button>
       </div>
       <div
+        id={gridId}
         className={cn(
           all
             ? "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 easy:grid-cols-1"
-            : "flex snap-x gap-2 overflow-x-auto pb-1"
+            : "flex snap-x gap-2 overflow-x-auto p-1"
         )}
       >
         {data.games.map((g) => (
           <LiveGameChip key={g.id} game={g} fluid={all} pickTeamId={pickByGame.get(g.id) ?? null} />
         ))}
       </div>
-      {data.ifEndsNow && <IfEndsNow rows={data.ifEndsNow} playerId={playerId} />}
+      {data.ifEndsNow && <IfEndsNow rows={data.ifEndsNow} playerId={playerId} open={ifOpen} onToggle={() => setIfOpen((o) => !o)} />}
       <p className="text-xs text-muted-foreground">
         {isError ? "Live scores paused. Trying again shortly." : updated}
       </p>
