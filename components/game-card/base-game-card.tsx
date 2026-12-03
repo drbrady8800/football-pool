@@ -159,6 +159,11 @@ export function BaseGameCard({
       <p className="text-sm text-gray-600 mb-1">
         {format(new Date(gameDate), 'MMM d, yyyy')}
       </p>
+      {game.liveStatus === 'in_progress' && !isComplete && (
+        <p className="mb-1 flex items-center gap-1.5 text-sm font-bold text-gray-900">
+          <span aria-hidden className="size-2 rounded-full bg-miss" />Live
+        </p>
+      )}
       {showScore ? (
         <div className="text-2xl font-bold">
           {leftTeamScore ?? '-'} - {rightTeamScore ?? '-'}

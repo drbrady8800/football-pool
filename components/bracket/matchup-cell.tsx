@@ -49,10 +49,10 @@ function Row({ row, game, showScore, status }: { row: CellRow; game: GameWithTea
     )}>
       <TeamLogo url={row.team?.logoUrl ?? null} abbreviation={row.team?.abbreviation ?? "TBD"} className={cn("size-7", !row.team && "opacity-50")} />
       <span className="min-w-0 flex-1 text-sm leading-tight [overflow-wrap:anywhere]">{placeText(row)}</span>
-      {row.pick && <Sticker variant="star" size="sm" label="Your pick" />}
+      {row.pick && <Sticker variant="star" size="sm" label={status === "none" ? "Your pick" : undefined} />}
       {mark && (
         <span className={cn("flex shrink-0 items-center gap-1 text-xs font-bold not-italic", mark.cls)}>
-          {mark.icon && <mark.icon aria-hidden className="size-4" />}{mark.word}
+          {mark.icon && <mark.icon aria-hidden className="size-4" />}<span className="sr-only">{mark.word === "Their pick" ? mark.word : `Their pick, ${mark.word.toLowerCase()}`}</span>
         </span>
       )}
       {showScore && <span className="w-8 shrink-0 text-right text-base font-bold tabular-nums">{row.score ?? "-"}</span>}

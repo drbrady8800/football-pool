@@ -60,6 +60,7 @@ function Compare() {
       unlocks="Compare puts your picks next to other players' picks, game by game, and shows what you would need to pass them."
     />
   );
+  if (data.games.length === 0) return framed(<EmptyState title="No games yet for this season. Comparing opens once the games are set." />);
   if (users.length < 2) return framed(<EmptyState title="Comparing needs at least two players this season." />);
 
   const known = new Set(users.map((u) => u.id));
