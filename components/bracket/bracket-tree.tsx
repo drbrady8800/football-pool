@@ -15,7 +15,7 @@ export function BracketTree({ bracket, data }: { bracket: SeasonBracket; data: B
     <div className="hidden lg:block easy:hidden">
     <p className="mb-2 text-sm text-muted-foreground xl:hidden">Scroll sideways to see every round.</p>
     <div role="region" aria-label="Bracket tree" tabIndex={0} className="overflow-x-auto rounded-md pb-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
-    <div className="grid min-w-[60rem] grid-cols-4 gap-x-8" style={{ gridTemplateRows: "auto repeat(4, minmax(0, 1fr))" }}>
+    <div className="grid min-w-[60rem] grid-cols-4 gap-x-8 easy:grid-cols-1" style={{ gridTemplateRows: "auto repeat(4, minmax(0, 1fr))" }}>
       {columns.map((col, c) => (
         <h2 key={c} className="font-display text-xl font-bold" style={{ gridColumn: c + 1, gridRow: 1 }}>
           {roundHeading(getRound(col[0]))}
