@@ -3,9 +3,11 @@ import games from '@/db/schema/games';
 import picks from '@/db/schema/picks';
 import playerMerges from '@/db/schema/playerMerges';
 import teams from '@/db/schema/teams';
+import syncState from '@/db/schema/syncState';
+import cfbdCalls from '@/db/schema/cfbdCalls';
 import users from '@/db/schema/users';
 import scorePredictions from '@/db/schema/scorePredictions';
 
-const schema = { games, picks, playerMerges, teams, users, scorePredictions, ...relations };
+const schema = { games, picks, playerMerges, teams, users, scorePredictions, syncState, cfbdCalls, ...relations };
 
 export default schema;

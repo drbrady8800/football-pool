@@ -3,10 +3,17 @@ export const YEAR_STORAGE_KEY = "fp:year";
 export const FIRST_YEAR = 2024;
 
 // A whole-number year from FIRST_YEAR to currentYear (inclusive), else null.
-export function parseYear(raw: string | null | undefined, currentYear: number): number | null {
+// Real seasons run FIRST_YEAR to realYear (default currentYear); a year in extraSeasons (the local Test season) is valid too.
+export function parseYear(
+  raw: string | null | undefined,
+  currentYear: number,
+  extraSeasons: readonly number[] = [],
+  realYear: number = currentYear
+): number | null {
   if (typeof raw !== "string" || !/^\d{4}$/.test(raw)) return null;
   const year = Number(raw);
-  return year >= FIRST_YEAR && year <= currentYear ? year : null;
+  if (extraSeasons.includes(year)) return year;
+  return year >= FIRST_YEAR && year <= realYear ? year : null;
 }
 
 // URL year wins, then the one remembered for this tab, then the current season.
@@ -14,11 +21,13 @@ export function parseYear(raw: string | null | undefined, currentYear: number): 
 export function resolveYear(
   urlRaw: string | null,
   storedRaw: string | null,
-  currentYear: number
+  currentYear: number,
+  extraSeasons: readonly number[] = [],
+  realYear: number = currentYear
 ): { year: number; fixUrl: boolean } {
-  const fromUrl = parseYear(urlRaw, currentYear);
+  const fromUrl = parseYear(urlRaw, currentYear, extraSeasons, realYear);
   if (fromUrl !== null) return { year: fromUrl, fixUrl: false };
-  const stored = parseYear(storedRaw, currentYear);
+  const stored = parseYear(storedRaw, currentYear, extraSeasons, realYear);
   if (stored !== null) return { year: stored, fixUrl: stored !== currentYear };
   return { year: currentYear, fixUrl: false };
 }
@@ -40,4 +49,11 @@ export function withYear(href: string, year: number): string {
   else kept[kept.indexOf(parts[at])] = `year=${year}`;
   const query = kept.join("&");
   return `${path}?${query}${hash}`;
+}
+
+// Seasons to list, newest first: configured seasons from FIRST_YEAR to currentYear, plus currentYear.
+export function selectableSeasons(configSeasons: number[], currentYear: number): number[] {
+  const years = new Set(configSeasons.filter((s) => s >= FIRST_YEAR && s <= currentYear));
+  years.add(currentYear);
+  return [...years].sort((a, b) => b - a);
 }

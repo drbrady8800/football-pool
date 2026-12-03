@@ -1,18 +1,26 @@
+// Server only. The one place an API route turns ?year= (or a body year) into a season.
 import { parseYear } from "@/lib/year";
 import { getBowlYear } from "@/lib/utils";
+import { currentSeason, extraSeasons } from "@/lib/server/current-season";
 
-// Reads ?year=. Blank means the current season; anything else must be a known season.
-// `extra` lists further valid seasons (a local test season).
+export type SeasonParam = { ok: true; season: number } | { ok: false; response: Response };
+
+export const UNKNOWN_SEASON_MESSAGE = "Unknown season. Pick a season from the list.";
+
+// Empty or missing means the current season. Anything else must be a real season
+// (2024 up to the real bowl year) or an extra season (local Test season); never throws.
 export function parseSeasonParam(
   raw: string | null | undefined,
-  currentYear: number = getBowlYear(),
-  extra: readonly number[] = []
-): { ok: true; season: number } | { ok: false; response: Response } {
-  if (raw === null || raw === undefined || raw === "") return { ok: true, season: currentYear };
-  const season = parseYear(raw, currentYear) ?? (extra.find((y) => String(y) === raw) ?? null);
-  if (season !== null) return { ok: true, season };
-  return {
-    ok: false,
-    response: Response.json({ error: "Unknown season. Pick a season from the list." }, { status: 400 })
-  };
+  currentYear?: number,
+  extra?: readonly number[]
+): SeasonParam {
+  if (raw === null || raw === undefined || raw === "") {
+    return { ok: true, season: currentYear ?? currentSeason() };
+  }
+  const real = getBowlYear();
+  const season = parseYear(raw, currentYear ?? real, extra ?? extraSeasons(), Math.min(currentYear ?? real, real));
+  if (season === null) {
+    return { ok: false, response: Response.json({ error: UNKNOWN_SEASON_MESSAGE }, { status: 400 }) };
+  }
+  return { ok: true, season };
 }

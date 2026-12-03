@@ -71,6 +71,13 @@
       "when": 1796221441058,
       "tag": "0009_cfp-slots-and-unique-picks",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796276467845,
+      "tag": "0010_live-scores-and-sync-state",
+      "breakpoints": true
     }
   ]
 }

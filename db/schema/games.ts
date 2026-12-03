@@ -27,10 +27,15 @@ const games = pgTable('games', {
   isComplete: boolean('is_complete').notNull().default(false),
   season: integer('season').notNull(),
   cfpSlot: integer('cfp_slot'),
-  pointValue: integer('point_value').notNull().default(1)
+  pointValue: integer('point_value').notNull().default(1),
+  // Last scoreboard status; isComplete stays the only "final" scoring trusts.
+  liveStatus: text('live_status', { enum: ['scheduled', 'in_progress', 'completed'] }),
+  period: integer('period'),
+  clock: text('clock')
 }, (table) => [
   uniqueIndex('games_season_cfp_slot_uidx').on(table.season, table.cfpSlot),
-  check('games_cfp_slot_range', sql`${table.cfpSlot} between 1 and 11`)
+  check('games_cfp_slot_range', sql`${table.cfpSlot} between 1 and 11`),
+  check('games_live_status_valid', sql`${table.liveStatus} in ('scheduled', 'in_progress', 'completed')`)
 ]);
 
 export default games;

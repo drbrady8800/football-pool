@@ -1,22 +1,16 @@
 import { updateTeams, ingestTeams } from "@/db/utils/ingest-teams"
 import { errorMessage } from "@/lib/server/error-message";
 import { withAdmin } from "@/lib/server/viewer";
-import { getBowlYear } from "@/lib/utils";
+import { parseSeasonParam } from "@/lib/server/season-param";
 
 export const dynamic = 'force-dynamic';
 
 export const POST = withAdmin(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
-    const yearParam = searchParams.get('year');
-    const year = yearParam ? parseInt(yearParam, 10) : getBowlYear();
-    
-    if (isNaN(year)) {
-      return Response.json(
-        { error: 'Invalid year parameter' },
-        { status: 400 }
-      );
-    }
+    const parsed = parseSeasonParam(searchParams.get('year'));
+    if (!parsed.ok) return parsed.response;
+    const year = parsed.season;
     
     const message = await ingestTeams(year);
     
@@ -39,15 +33,9 @@ export const POST = withAdmin(async (request: Request) => {
 export const PUT = withAdmin(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
-    const yearParam = searchParams.get('year');
-    const year = yearParam ? parseInt(yearParam, 10) : getBowlYear();
-    
-    if (isNaN(year)) {
-      return Response.json(
-        { error: 'Invalid year parameter' },
-        { status: 400 }
-      );
-    }
+    const parsed = parseSeasonParam(searchParams.get('year'));
+    if (!parsed.ok) return parsed.response;
+    const year = parsed.season;
     
     const message = await updateTeams(year);
     

@@ -1,0 +1,40 @@
+// Made-up season for local testing (`npm run db:seed-mock`). Not a real season:
+// never add it to `seasonConfigs`.
+import type { SeasonConfig } from "@/lib/cfp";
+
+export const MOCK_SEASON = 2099;
+export const MOCK_SEASON_LABEL = "Test season";
+export const MOCK_CONFERENCE = "Mock";
+export const MOCK_EMAIL_DOMAIN = "mock.invalid";
+
+export function isMockSeason(season: number): boolean {
+  return season === MOCK_SEASON;
+}
+
+// Seeds 1-4 (byes), then seeds 5-12 (first round), then 16 bowl teams.
+export const mockSeasonConfig: SeasonConfig = {
+  season: MOCK_SEASON,
+  closed: false,
+  teams: [
+    "Harbor State", "Red Mesa", "Iron Range", "Cedar Falls Tech",
+    "Salt Flats", "Northgate", "Pine Hollow", "Granite Ridge",
+    "Copper Valley", "Lakeshore A&M", "Prairie Union", "Blue Fork",
+    "Amber Coast", "Thistle Hill", "Stonebridge", "Moss Landing",
+    "Delta Bend", "Fox Creek", "Ironwood", "Juniper State",
+    "Kestrel Point", "Lantern Bay", "Maple Crossing", "Night Harbor",
+    "Oak Terrace", "Quarry Hill", "Raven Peak", "Summit Plains"
+  ],
+  bracket: [
+    { slot: 1, name: "College Football Playoff First Round Game", kickoff: "2099-12-19T18:00:00Z", entrants: [{ team: "Salt Flats" }, { team: "Blue Fork" }] },
+    { slot: 2, name: "College Football Playoff First Round Game", kickoff: "2099-12-19T21:30:00Z", entrants: [{ team: "Granite Ridge" }, { team: "Copper Valley" }] },
+    { slot: 3, name: "College Football Playoff First Round Game", kickoff: "2099-12-20T18:00:00Z", entrants: [{ team: "Northgate" }, { team: "Prairie Union" }] },
+    { slot: 4, name: "College Football Playoff First Round Game", kickoff: "2099-12-20T21:30:00Z", entrants: [{ team: "Pine Hollow" }, { team: "Lakeshore A&M" }] },
+    { slot: 5, name: "College Football Playoff Quarterfinal at the Harbor Bowl", kickoff: "2099-12-31T18:00:00Z", entrants: [{ team: "Harbor State" }, { winnerOf: 2 }] },
+    { slot: 6, name: "College Football Playoff Quarterfinal at the Mesa Bowl", kickoff: "2099-12-31T21:30:00Z", entrants: [{ team: "Red Mesa" }, { winnerOf: 4 }] },
+    { slot: 7, name: "College Football Playoff Quarterfinal at the Range Bowl", kickoff: "2100-01-01T18:00:00Z", entrants: [{ team: "Iron Range" }, { winnerOf: 1 }] },
+    { slot: 8, name: "College Football Playoff Quarterfinal at the Falls Bowl", kickoff: "2100-01-01T21:30:00Z", entrants: [{ team: "Cedar Falls Tech" }, { winnerOf: 3 }] },
+    { slot: 9, name: "College Football Playoff Semifinal at the Coast Bowl", kickoff: "2100-01-08T20:00:00Z", entrants: [{ winnerOf: 5 }, { winnerOf: 8 }] },
+    { slot: 10, name: "College Football Playoff Semifinal at the Summit Bowl", kickoff: "2100-01-09T20:00:00Z", entrants: [{ winnerOf: 6 }, { winnerOf: 7 }] },
+    { slot: 11, name: "College Football Playoff National Championship", kickoff: "2100-01-20T00:30:00Z", entrants: [{ winnerOf: 9 }, { winnerOf: 10 }] }
+  ]
+};

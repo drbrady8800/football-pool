@@ -1,20 +1,34 @@
 import "server-only";
 
-async function cfbdGet<T>(path: string): Promise<T> {
+async function cfbdRequest<T>(path: string): Promise<{ data: T; callsRemaining: number | null }> {
   const key = process.env.CFBD_API_KEY;
   if (!key) throw new Error("CFBD_API_KEY is not set");
   const baseUrl = process.env.CFBD_API_URL || "https://api.collegefootballdata.com";
-  const response = await fetch(`${baseUrl}${path}`, {
-    headers: {
-      accept: "application/json",
-      Authorization: `Bearer ${key}`
-    }
-  });
+  const where = path.split("?")[0];
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      headers: {
+        accept: "application/json",
+        Authorization: `Bearer ${key}`
+      },
+      signal: AbortSignal.timeout(8000)
+    });
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    throw new Error(`CFBD request failed (${where}): ${timedOut ? "timed out" : "network error"}`);
+  }
   if (!response.ok) {
     const status = [response.status, response.statusText].filter(Boolean).join(" ");
-    throw new Error(`CFBD request failed (${path.split("?")[0]}): ${status}`);
+    throw new Error(`CFBD request failed (${where}): ${status}`);
   }
-  return response.json() as Promise<T>;
+  const header = response.headers.get("X-CallLimit-Remaining");
+  const callsRemaining = header !== null && /^\d+$/.test(header.trim()) ? Number(header.trim()) : null;
+  return { data: (await response.json()) as T, callsRemaining };
+}
+
+async function cfbdGet<T>(path: string): Promise<T> {
+  return (await cfbdRequest<T>(path)).data;
 }
 
 export interface GameApiResponse {
@@ -86,8 +100,17 @@ export interface TeamApiResponse {
 /**
  * Fetch postseason games from the external College Football Data API
  */
+export async function fetchPostseasonGamesWithLimit(
+  year: number
+): Promise<{ games: GameApiResponse[]; callsRemaining: number | null }> {
+  const { data, callsRemaining } = await cfbdRequest<GameApiResponse[]>(
+    `/games?year=${year}&seasonType=postseason&classification=fbs`
+  );
+  return { games: data, callsRemaining };
+}
+
 export async function fetchPostseasonGames(year: number): Promise<GameApiResponse[]> {
-  return cfbdGet<GameApiResponse[]>(`/games?year=${year}&seasonType=postseason&classification=fbs`);
+  return (await fetchPostseasonGamesWithLimit(year)).games;
 }
 
 /**
