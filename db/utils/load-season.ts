@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import db from "@/db/db";
 import games from "@/db/schema/games";
@@ -6,6 +6,7 @@ import picks from "@/db/schema/picks";
 import scorePredictions from "@/db/schema/scorePredictions";
 import teams from "@/db/schema/teams";
 import users from "@/db/schema/users";
+import { isSubmitted } from "@/db/utils/submissions";
 import { getSeasonConfig } from "@/config/seasons";
 import { toTeamBracket } from "@/lib/reach";
 import { type SeasonScoringData } from "@/lib/scoring";
@@ -38,11 +39,11 @@ export async function loadSeasonScoringData(season: number): Promise<SeasonScori
       })
       .from(picks)
       .innerJoin(games, eq(picks.gameId, games.id))
-      .where(eq(games.season, season)),
+      .where(and(eq(games.season, season), isSubmitted(picks.userId, season))),
     db
       .select({ userId: scorePredictions.userId, score: scorePredictions.score })
       .from(scorePredictions)
-      .where(eq(scorePredictions.season, season))
+      .where(and(eq(scorePredictions.season, season), isSubmitted(scorePredictions.userId, season)))
   ]);
 
   return {

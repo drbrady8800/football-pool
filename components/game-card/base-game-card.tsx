@@ -173,7 +173,7 @@ export function BaseGameCard({
 
   return (
     <Card 
-      className={`relative w-full mb-4 @container ${className}`}
+      className={`relative isolate w-full mb-4 @container ${className}`}
       onClick={onClick}
     >
       {/* Background gradients */}

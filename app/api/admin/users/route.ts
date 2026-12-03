@@ -1,11 +1,12 @@
 import { listAdminPlayers } from "@/db/utils/pool-users";
+import { currentSeason } from "@/lib/server/current-season";
 import { withAdmin } from "@/lib/server/viewer";
 
 export const dynamic = "force-dynamic";
 
 export const GET = withAdmin(async () => {
   try {
-    return Response.json({ players: await listAdminPlayers() });
+    return Response.json({ season: currentSeason(), players: await listAdminPlayers(currentSeason()) });
   } catch (error) {
     console.error("Listing players failed:", error);
     return Response.json({ error: "Couldn't load the players. Try again." }, { status: 500 });

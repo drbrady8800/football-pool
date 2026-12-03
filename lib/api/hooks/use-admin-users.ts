@@ -13,7 +13,7 @@ export function useAdminUsers() {
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const data = await apiFetch<{ players: AdminPlayer[] }>("/admin/users", {
+      const data = await apiFetch<{ season: number; players: AdminPlayer[] }>("/admin/users", {
         errorMessage: "Couldn't load the players. Try again."
       });
       return data.players;

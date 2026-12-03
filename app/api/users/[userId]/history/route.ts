@@ -1,8 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import db from "@/db/db";
-import games from "@/db/schema/games";
-import picks from "@/db/schema/picks";
+import pickSubmissions from "@/db/schema/pickSubmissions";
 import users from "@/db/schema/users";
 import { loadPicksWindow } from "@/db/utils/pick-lock";
 import { getSeasonStandings } from "@/db/utils/season-standings";
@@ -22,10 +21,9 @@ export const GET = withPublic(async (request: Request, { params }: { params: Pro
     if (!user) return Response.json({ error: "That player isn't in the pool. Go back to the leaderboard." }, { status: 404 });
 
     const rows = await db
-      .selectDistinct({ season: games.season })
-      .from(picks)
-      .innerJoin(games, eq(picks.gameId, games.id))
-      .where(eq(picks.userId, userId));
+      .select({ season: pickSubmissions.season })
+      .from(pickSubmissions)
+      .where(eq(pickSubmissions.userId, userId));
     const seasons = rows.map((r) => r.season).sort((a, b) => b - a);
 
     const history: SeasonHistory[] = [];

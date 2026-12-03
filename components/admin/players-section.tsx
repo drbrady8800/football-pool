@@ -19,6 +19,11 @@ import { toast } from "@/hooks/use-toast";
 import { ApiError } from "@/lib/api/client";
 import { type AdminPlayer, useAdminUsers, useUnlinkPlayer } from "@/lib/api/hooks/use-admin-users";
 
+const SHEET: Record<AdminPlayer["sheetStatus"], string> = {
+  submitted: "Picks submitted",
+  draft: "Draft only, not entered",
+  none: "No picks saved"
+};
 const lastPlayed = (player: AdminPlayer) =>
   player.lastSeason === null ? "No picks yet" : `Last played ${player.lastSeason}`;
 
@@ -109,6 +114,7 @@ export function PlayersSection() {
                       "Not signed up"
                     )}
                     <span className="block">{lastPlayed(player)}</span>
+                    <span className="block">{SHEET[player.sheetStatus]} this season</span>
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1">

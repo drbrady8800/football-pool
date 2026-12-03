@@ -1,12 +1,12 @@
 import type { BracketSlot, CfpSlot } from "@/lib/cfp";
-import { applyBracketPick, pickedLoser, type ClearedPick, type SlotWinners } from "@/lib/user-bracket";
+import { applyBracketPick, pickedLoser, pruneBracket, type ClearedPick, type SlotWinners } from "@/lib/user-bracket";
 import { isUuid } from "@/lib/utils";
 
 export type SheetGame = { id: string; cfpSlot: number | null; homeTeamId: string | null; awayTeamId: string | null };
 export type StoredPick = { gameId: string; winningTeamId: string; losingTeamId: string; source: "csv" | "site" };
 export type PickChoice = { gameId: string; winningTeamId: string };
 export type ClearedGamePick = ClearedPick & { gameId: string };
-export type PickSaveCode = "bad_request" | "bad_score" | "unknown_game" | "not_ready" | "not_playing" | "not_open" | "locked";
+export type PickSaveCode = "bad_request" | "bad_score" | "unknown_game" | "not_ready" | "not_playing" | "not_open" | "locked" | "already_submitted";
 export type PickSavePlan = {
   // source is only set to "csv" for a playoff pick re-pointed without being chosen
   upserts: (Omit<StoredPick, "source"> & { source?: "csv" })[];
@@ -130,7 +130,82 @@ export function pickProgress(games: SheetGame[], picks: { gameId: string }[]): {
   return { picked, total: games.length, label: `${picked} of ${games.length} picked` };
 }
 
-const MESSAGES: Record<PickSaveCode | "network", string> = {
+export type SheetMissing = { bowls: string[]; slots: number[]; tiebreaker: boolean };
+export type SheetCompleteness = { complete: boolean; picked: number; total: number; missing: SheetMissing };
+
+// All or nothing: a sheet can be submitted only when every bowl has a pick for one of its two teams,
+// every playoff slot has a pick that fits the player's own bracket, and the tiebreaker is filled.
+// `total` counts games (bowls and playoff slots); the tiebreaker is reported separately.
+export function sheetCompleteness(input: {
+  bracket: BracketSlot[] | null;
+  games: SheetGame[];
+  picks: { gameId: string; winningTeamId: string }[];
+  score: number | null;
+}): SheetCompleteness {
+  const byGame = new Map(input.picks.map((p) => [p.gameId, p.winningTeamId]));
+  const bowls: string[] = [];
+  const slots: number[] = [];
+  const winners: SlotWinners = {};
+  let picked = 0;
+  for (const g of input.games) {
+    const w = byGame.get(g.id);
+    if (g.cfpSlot !== null && input.bracket) {
+      if (w === undefined) slots.push(g.cfpSlot);
+      else winners[g.cfpSlot as CfpSlot] = w;
+    } else if (w === undefined || g.homeTeamId === null || g.awayTeamId === null || (w !== g.homeTeamId && w !== g.awayTeamId)) {
+      bowls.push(g.id);
+    } else picked++;
+  }
+  if (input.bracket) {
+    const kept = pruneBracket(input.bracket, winners).winners;
+    for (const g of input.games) {
+      if (g.cfpSlot === null) continue;
+      const slot = g.cfpSlot as CfpSlot;
+      if (winners[slot] === undefined) continue;
+      if (kept[slot] === undefined) slots.push(slot);
+      else picked++;
+    }
+    // a bracket slot with no game row cannot be picked
+    for (const s of input.bracket) if (!input.games.some((g) => g.cfpSlot === s.slot)) slots.push(s.slot);
+  }
+  slots.sort((a, b) => a - b);
+  const total = input.games.length + (input.bracket ? input.bracket.filter((s) => !input.games.some((g) => g.cfpSlot === s.slot)).length : 0);
+  const missing = { bowls, slots, tiebreaker: input.score === null };
+  return { complete: bowls.length === 0 && slots.length === 0 && input.score !== null, picked, total, missing };
+}
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+// "12 of 31 picks, tiebreaker missing"
+export function sheetProgressLabel(c: SheetCompleteness): string {
+  return `${c.picked} of ${c.total} picks${c.missing.tiebreaker ? ", tiebreaker missing" : ""}`;
+}
+
+// Why Submit is off, in plain words; null when it can be pressed.
+export function describeMissing(m: SheetMissing): string {
+  const left: string[] = [];
+  if (m.bowls.length > 0) left.push(count(m.bowls.length, "bowl game", "bowl games"));
+  if (m.slots.length > 0) left.push(count(m.slots.length, "playoff game", "playoff games"));
+  if (m.tiebreaker) left.push("the tiebreaker");
+  return left.length > 0 ? `Still to do: ${left.join(", ")}.` : "";
+}
+
+export type TiebreakerBlock = { problem: boolean; blank: boolean; failed: boolean; saving: boolean };
+
+export function submitBlocker(c: SheetCompleteness | null, state: { saving: boolean; tiebreaker: TiebreakerBlock }): string | null {
+  if (c === null) return "Loading your sheet.";
+  const t = state.tiebreaker;
+  if (t.problem) return "Fix the tiebreaker first: a whole number from 0 to 200.";
+  if (t.failed) return "Your tiebreaker did not save. Tap outside the box to try again.";
+  const left = describeMissing({ ...c.missing, tiebreaker: c.missing.tiebreaker || t.blank });
+  if (left) return left;
+  if (state.saving || t.saving) return "Saving your latest change. One moment.";
+  return null;
+}
+
+const MESSAGES: Record<PickSaveCode | "incomplete" | "network", string> = {
+  incomplete: "Your sheet is not finished yet. Pick every game and enter the tiebreaker first.",
+  already_submitted: "You already submitted your picks, so they can't be changed.",
   locked: "Picks are locked. The first game has started, so this pick was not saved.",
   not_open: "Picks for this season are not open yet.",
   not_ready: "Pick the games that lead to this one first.",
@@ -141,7 +216,7 @@ const MESSAGES: Record<PickSaveCode | "network", string> = {
   network: "Not saved. Check your internet connection, then tap your pick again."
 };
 
-export function pickSaveMessage(code: PickSaveCode | "network"): string {
+export function pickSaveMessage(code: PickSaveCode | "incomplete" | "network"): string {
   return MESSAGES[code];
 }
 

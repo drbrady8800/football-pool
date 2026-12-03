@@ -10,7 +10,8 @@ import { useEasyMode } from "@/components/easy-mode/easy-mode-provider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { signInHref } from "@/lib/access";
-import { useYearHref } from "@/lib/contexts/year-context";
+import { usePickSheet } from "@/lib/api/hooks/use-pick-sheet";
+import { useYear, useYearHref } from "@/lib/contexts/year-context";
 
 const avatar = { elements: { avatarBox: { width: "2rem", height: "2rem" } } };
 
@@ -24,6 +25,12 @@ function useMounted() {
 export function HeaderUserButton({ playerId }: { playerId: string | null }) {
   const yearHref = useYearHref();
   const { easy, setEasy } = useEasyMode();
+  const { currentYear } = useYear();
+  const sheet = usePickSheet(currentYear, !!playerId);
+  const d = sheet.data;
+  const started = !!d && (d.picks.length > 0 || d.score !== null);
+  const pickState = !d || d.window.state === "none" ? "" : d.submitted ? " (submitted)"
+    : d.window.state === "locked" ? " (not entered)" : started ? " (draft, not submitted)" : "";
   // Clerk adds a host node on the client only when it is already loaded, so the first client render
   // would not match the server HTML. Show the same skeleton until mounted.
   const mounted = useMounted();
@@ -40,7 +47,7 @@ export function HeaderUserButton({ playerId }: { playerId: string | null }) {
         <UserButton.MenuItems>
           {playerId && (
             <UserButton.Link
-              label="Your picks"
+              label={`Your picks${pickState}`}
               labelIcon={<ListChecks className="h-4 w-4" />}
               href={yearHref("/picks")}
             />

@@ -5,6 +5,7 @@ import { requireSeasonConfig } from "@/config/seasons";
 import db from "@/db/db";
 import games from "@/db/schema/games";
 import picks from "@/db/schema/picks";
+import pickSubmissions from "@/db/schema/pickSubmissions";
 import scorePredictions from "@/db/schema/scorePredictions";
 import teams from "@/db/schema/teams";
 import users from "@/db/schema/users";
@@ -30,8 +31,8 @@ function readCsv(csvContent: string): { columns: string[]; rows: Record<string, 
 
 const CHUNK = 500;
 
-// A site pick or score is never changed here, and nothing is deleted: the file
-// adds picks and replaces stored csv picks. All or nothing.
+// Nothing is deleted: a complete row adds or replaces a player's picks (csv or draft) and submits the
+// sheet; a sheet submitted on the site is never changed. Whole file in one transaction.
 export async function ingestPicks({ year, csvContent }: { year: number; csvContent: string }): Promise<PicksImportReport> {
   const config = requireSeasonConfig(year);
   if (config.closed) {
@@ -42,6 +43,11 @@ export async function ingestPicks({ year, csvContent }: { year: number; csvConte
   return db.transaction(async (tx) => {
     const allTeams = await tx.select({ id: teams.id, name: teams.name }).from(teams);
     const allUsers = await tx.select({ id: users.id, name: users.name }).from(users);
+    // the same per-player lock the site's save and submit take, in a fixed order, taken before the
+    // submissions are read: a player submitting on the site cannot be overwritten by this file
+    for (const id of allUsers.map((u) => u.id).sort()) {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`picks:${id}:${year}`}))`);
+    }
     const seasonGames = await tx
       .select({ id: games.id, cfpSlot: games.cfpSlot, homeTeamId: games.homeTeamId, awayTeamId: games.awayTeamId })
       .from(games)
@@ -57,6 +63,12 @@ export async function ingestPicks({ year, csvContent }: { year: number; csvConte
       .where(eq(scorePredictions.season, year))
       .for("update");
 
+    const seasonSubmissions = await tx
+      .select({ userId: pickSubmissions.userId, source: pickSubmissions.source })
+      .from(pickSubmissions)
+      .where(eq(pickSubmissions.season, year))
+      .for("update");
+
     const { players, report } = planPicksImport({
       season: year,
       bracket: config.bracket,
@@ -66,11 +78,13 @@ export async function ingestPicks({ year, csvContent }: { year: number; csvConte
       users: allUsers,
       games: seasonGames,
       picks: seasonPicks,
-      scores: seasonScores
+      scores: seasonScores,
+      submissions: seasonSubmissions
     });
 
     const pickRows: (typeof picks.$inferInsert)[] = [];
     const scoreRows: (typeof scorePredictions.$inferInsert)[] = [];
+    const submissionRows: (typeof pickSubmissions.$inferInsert)[] = [];
     for (const player of players) {
       let userId = player.userId;
       if (!userId) {
@@ -80,7 +94,8 @@ export async function ingestPicks({ year, csvContent }: { year: number; csvConte
       for (const pick of player.picks) {
         pickRows.push({ userId, gameId: pick.gameId, winningTeamId: pick.winningTeamId, losingTeamId: pick.losingTeamId, season: year, source: "csv" });
       }
-      if (player.score !== null) scoreRows.push({ userId, season: year, score: player.score, source: "csv" });
+      scoreRows.push({ userId, season: year, score: player.score, source: "csv" });
+      submissionRows.push({ userId, season: year, source: "csv" });
     }
 
     for (let i = 0; i < pickRows.length; i += CHUNK) {
@@ -92,13 +107,12 @@ export async function ingestPicks({ year, csvContent }: { year: number; csvConte
           set: {
             winningTeamId: sql`excluded.winning_team_id`,
             losingTeamId: sql`excluded.losing_team_id`,
+            source: "csv",
             pointsEarned: null,
             submittedAt: sql`now()`
           },
-          setWhere: and(
-            eq(picks.source, "csv"),
-            or(ne(picks.winningTeamId, sql`excluded.winning_team_id`), ne(picks.losingTeamId, sql`excluded.losing_team_id`))
-          )
+          // a draft (site) pick is replaced too; a submitted site sheet never reaches here
+          setWhere: or(ne(picks.winningTeamId, sql`excluded.winning_team_id`), ne(picks.losingTeamId, sql`excluded.losing_team_id`), ne(picks.source, "csv"))
         });
     }
     for (let i = 0; i < scoreRows.length; i += CHUNK) {
@@ -107,9 +121,12 @@ export async function ingestPicks({ year, csvContent }: { year: number; csvConte
         .values(scoreRows.slice(i, i + CHUNK))
         .onConflictDoUpdate({
           target: [scorePredictions.userId, scorePredictions.season],
-          set: { score: sql`excluded.score` },
-          setWhere: and(eq(scorePredictions.source, "csv"), ne(scorePredictions.score, sql`excluded.score`))
+          set: { score: sql`excluded.score`, source: "csv" },
+          setWhere: or(ne(scorePredictions.score, sql`excluded.score`), ne(scorePredictions.source, "csv"))
         });
+    }
+    for (let i = 0; i < submissionRows.length; i += CHUNK) {
+      await tx.insert(pickSubmissions).values(submissionRows.slice(i, i + CHUNK)).onConflictDoNothing();
     }
 
     await scoreSeasonPicks(tx, year, { onlyUnscored: config.closed });

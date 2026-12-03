@@ -80,3 +80,18 @@ test("every team is used, named once, and in the config", () => {
   const used = new Set(live.games.flatMap((g) => [g.home, g.away]).filter(Boolean));
   assert.ok(names.every((n) => used.has(n)));
 });
+
+test("full mock sheets are complete (they are submitted); Mock Some Picks is a draft", async () => {
+  const { sheetCompleteness } = await import("@/lib/pick-sheet");
+  for (const s of [live, open]) {
+    const sheetGames = s.games.map((g) => ({ id: g.key, cfpSlot: g.cfpSlot, homeTeamId: g.home, awayTeamId: g.away }));
+    const check = (player: string) => sheetCompleteness({
+      bracket: mockSeasonConfig.bracket,
+      games: sheetGames,
+      picks: s.picks.filter((p) => p.player === player).map((p) => ({ gameId: p.game, winningTeamId: p.winner })),
+      score: s.scores.find((x) => x.player === player)?.score ?? null
+    });
+    for (const p of s.players.filter((x) => x.picks === "all")) assert.equal(check(p.name).complete, true, p.name);
+    assert.equal(check("Mock Some Picks").complete, false);
+  }
+});
