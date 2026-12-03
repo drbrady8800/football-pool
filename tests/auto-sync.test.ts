@@ -82,7 +82,10 @@ test("error backoff", () => {
 test("budget", () => {
   assert.deepEqual(plan({ callsThisMonth: 800 }), { kind: "none", reason: "budget" });
   assert.deepEqual(plan({ callsThisMonth: 799 }), { kind: "live" });
-  assert.deepEqual(plan({ state: state({ callsRemaining: 199 }) }), { kind: "none", reason: "budget" });
+  assert.deepEqual(plan({ state: state({ callsRemaining: 199, lastFullAt: ago(12 * MIN) }) }), { kind: "none", reason: "budget" });
+  // last month's low reading does not block this month
+  const lastMonth = new Date("2026-11-30T23:00:00Z");
+  assert.deepEqual(plan({ state: state({ callsRemaining: 5, lastFullAt: lastMonth }) }), { kind: "live" });
   assert.deepEqual(plan({ state: state({ callsRemaining: 200 }) }), { kind: "live" });
 });
 

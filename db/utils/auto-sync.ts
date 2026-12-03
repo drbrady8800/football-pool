@@ -114,7 +114,7 @@ export async function recordAdminSync(season: number, ok: boolean, error?: unkno
     const now = new Date();
     await countCall(now);
     const set = ok
-      ? { lastFullAt: now, lastError: null }
+      ? { lastFullAt: now, lastError: null, cfbdCallsRemaining: null }
       : { lastError: errorText(error), lastErrorAt: now };
     await db
       .insert(syncState)

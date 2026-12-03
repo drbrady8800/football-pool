@@ -63,6 +63,10 @@ export function planAutoSync(input: {
   const { now, state, games, callsThisMonth, settings } = input;
   const t = now.getTime();
 
+  // The stored count is only trusted for the month it was read in.
+  const remainingThisMonth =
+    state?.lastFullAt && monthKey(state.lastFullAt) === monthKey(now) ? state.callsRemaining : null;
+
   if (state?.claimedAt && t - state.claimedAt.getTime() < settings.inFlightMs) {
     if (!state.finishedAt || state.finishedAt.getTime() < state.claimedAt.getTime()) {
       return { kind: "none", reason: "in_flight" };
@@ -73,7 +77,7 @@ export function planAutoSync(input: {
   }
   if (
     callsThisMonth + CALLS_PER_ROUND > settings.monthlyCalls * settings.autoShare ||
-    (state?.callsRemaining != null && state.callsRemaining < settings.monthlyCalls * (1 - settings.autoShare))
+    (remainingThisMonth != null && remainingThisMonth < settings.monthlyCalls * (1 - settings.autoShare))
   ) {
     return { kind: "none", reason: "budget" };
   }
