@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 
+import { PageShell } from "@/components/page";
 import { PickSheetView } from "@/components/picks/pick-sheet";
 
 export default function PicksPage() {
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <PageShell>
       <Suspense>
         <PickSheetView />
       </Suspense>
-    </div>
+    </PageShell>
   );
 }

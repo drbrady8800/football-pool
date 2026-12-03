@@ -44,7 +44,7 @@ function LeaderboardSkeleton({ count = 5 }: { count?: number }) {
       {[...Array(count)].map((_, i) => (
         <div
           key={i}
-          className="flex items-center justify-between p-4 rounded-lg border bg-card"
+          className="flex items-center justify-between p-4 rounded-control border bg-card"
         >
           <div className="flex items-center gap-4">
             <Skeleton className="w-8 h-8 rounded-full" />
@@ -139,9 +139,9 @@ export default function Leaderboard({
               key={standing.userId}
               className="block"
             >
-              <div className="flex items-center justify-between gap-2 p-3 sm:p-4 border bg-card hover:bg-accent/50 transition-colors rounded-lg cursor-pointer">
+              <div className="flex items-center justify-between gap-2 p-3 sm:p-4 border bg-card hover:bg-accent/50 transition-colors rounded-control cursor-pointer">
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
                     <span className="text-sm font-bold">
                       {displayRank}
                     </span>
@@ -174,13 +174,7 @@ export default function Leaderboard({
 
                 <div className="flex shrink-0 flex-col items-end gap-2">
                   <Badge 
-                    variant={
-                      isInFirstPlace 
-                        ? "success"
-                        : isInLastPlace 
-                          ? "destructive" 
-                          : "outline"
-                    }
+                    variant={isInFirstPlace ? "success" : "outline"}
                     className="text-sm"
                   >
                     {standing.points} points

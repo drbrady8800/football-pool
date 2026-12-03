@@ -57,7 +57,7 @@ export function TiebreakerField({ score, locked, onSave, saved, error }: Props) 
           onChange={(e) => { setText(e.target.value); setJustSaved(false); }}
           aria-describedby={`${id}-help${problem ? ` ${id}-err` : ""}`}
           aria-invalid={problem ? true : undefined}
-          className="h-14 w-full rounded-md border border-input bg-card px-3 font-display text-2xl tabular-nums focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-14 w-full rounded-control border border-input bg-card px-3 font-display text-2xl tabular-nums focus-visible:ring-2 focus-visible:ring-ring"
         />
         {!problem && error && <p role="alert" className="text-base text-miss">{error}</p>}
         {problem && <p id={`${id}-err`} role="alert" className="text-base text-miss">{problem}</p>}

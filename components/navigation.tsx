@@ -117,9 +117,9 @@ export function NavItem({ href, label, children }: NavItemProps) {
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'tap-target flex w-full flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-center font-display text-xs leading-tight text-muted-foreground transition-colors hover:text-foreground',
+        'tap-target flex w-full flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-center font-sans text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-foreground',
         {
-          'border-l-4 border-goldenrod bg-ink text-primary-foreground hover:text-primary-foreground': active
+          'bg-muted font-semibold text-foreground': active
         }
       )}
     >
@@ -157,7 +157,7 @@ export function MobileNav({ signedOut = false }: { signedOut?: boolean }) {
   return (
     <Sheet open={openAt === pathname} onOpenChange={(o) => setOpenAt(o ? pathname : null)}>
       <SheetTrigger asChild>
-        <Button size="compact" variant="outline" className="shrink-0 gap-2 sm:hidden">
+        <Button size="compact" variant="outline" className="shrink-0 gap-2 md:hidden">
           <Menu aria-hidden className="size-5" />
           Menu
         </Button>
@@ -176,7 +176,7 @@ export function MobileNav({ signedOut = false }: { signedOut?: boolean }) {
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex h-12 items-center gap-4 rounded-control px-3 font-display text-xl text-foreground',
-                    active ? 'border-l-4 border-goldenrod bg-ink text-primary-foreground' : 'hover:bg-accent'
+                    active ? 'bg-muted font-semibold text-foreground' : 'hover:bg-accent'
                   )}
                 >
                   {item.icon}

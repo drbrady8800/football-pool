@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { PageShell } from "@/components/page"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -18,8 +19,8 @@ export default function Error({
   }, [error])
 
   return (
-    <div className="w-full flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <PageShell narrow>
+      <Card className="mx-auto w-full max-w-md">
         <CardContent className="pt-6">
           <div className="flex flex-col items-center text-center space-y-6">
             <div className="relative">
@@ -67,6 +68,6 @@ export default function Error({
           </div>
         </CardContent>
       </Card>
-    </div>
+    </PageShell>
   );
 }

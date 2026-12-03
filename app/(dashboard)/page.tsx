@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states/empty-state";
 import { PicksCta } from "@/components/picks/picks-cta"
 import { Separator } from "@/components/ui/separator";
+import { PageShell, PageHeading, SectionHeading } from '@/components/page';
 
 export default function HomePage() {
   const { year, currentYear } = useYear()
@@ -41,7 +42,8 @@ export default function HomePage() {
   const effectiveUser = users.find(u => u.id === selectedUser?.id) ?? users[0] ?? null
 
   return (
-    <>
+    <PageShell>
+      <PageHeading title="Big George's Football Pool" />
       <PicksCta />
       {!gamesLoading && allGames.length === 0 ? (
         <EmptyState title="No games yet for this season." />
@@ -53,7 +55,7 @@ export default function HomePage() {
         <CardContent className="flex flex-col gap-4">
           <Leaderboard userCount={5} />
           <Separator />
-          <h2 className="text-lg font-bold">View Your Picks</h2>
+          <SectionHeading level={3}>View your picks</SectionHeading>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <Select
               defaultValue={effectiveUser?.id}
@@ -89,6 +91,6 @@ export default function HomePage() {
           </MoreDetails>
         </CardContent>
       </Card>
-    </>
+    </PageShell>
   );
 }

@@ -88,7 +88,7 @@ export default function MultiSelectClient({
       className={`w-full min-w-0 overflow-visible bg-transparent ${className ?? ""}`}
     >
       <div
-        className="group border border-input px-3 py-2 text-sm ring-offset-background rounded-md focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+        className="group border border-input px-3 py-2 text-sm ring-offset-background rounded-control focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
       >
         <div className="flex gap-1 flex-wrap items-center">
           {selectedOptions.slice(0, displayCount).map((option) => (
@@ -132,7 +132,7 @@ export default function MultiSelectClient({
                 ref={inputRef}
                 id={id}
                 placeholder={placeholder}
-                className="flex h-8 w-full min-w-0 rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-8 w-full min-w-0 rounded-control bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onFocus={() => setOpen(true)}
               />
             </div>
@@ -141,7 +141,7 @@ export default function MultiSelectClient({
       </div>
       {open && (
         <div className="relative mt-2">
-          <div className="absolute w-full z-10 top-0 rounded-md border bg-popover text-popover-foreground shadow-overlay outline-hidden animate-in">
+          <div className="absolute w-full z-10 top-0 rounded-control border bg-popover text-popover-foreground shadow-overlay outline-hidden animate-in">
             <div className="flex items-center gap-2 p-2 border-b">
               {!atMax && (
                 <>

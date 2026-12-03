@@ -55,7 +55,7 @@ function Row({ s, userId, current, circled }: { s: Season; userId: string; curre
       ) : (
         <Link
           href={withYear(`/leaderboard/${userId}`, s.season)}
-          className={`${cls} rounded-sm hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
+          className={`${cls} rounded-control hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
         >
           {body}
         </Link>

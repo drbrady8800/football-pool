@@ -19,6 +19,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageShell, PageHeading, SectionHeading } from '@/components/page';
 
 const ROUND_HEADINGS = { first: 'First round', quarterfinal: 'Quarterfinals', semifinal: 'Semifinals', championship: 'Championship' } as const;
 const ROUND_NAMES = { first: 'First Round', quarterfinal: 'Quarterfinal', semifinal: 'Semifinal', championship: 'Championship' } as const;
@@ -149,11 +150,12 @@ function WhatIf() {
   const hasChanges = Object.keys(scenario.winners).length > 0 || scenario.finalScore !== null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-tap">
-        <p className="max-w-prose text-muted-foreground">This is only a what-if. Nothing here changes anyone&apos;s picks.</p>
-        <Button variant="outline" className="tap-target" onClick={clearAll} disabled={!hasChanges}>Clear all</Button>
-      </div>
+    <PageShell>
+      <PageHeading
+        title="What if"
+        description="This is only a what-if. Nothing here changes anyone's picks."
+        actions={<Button variant="outline" className="tap-target" onClick={clearAll} disabled={!hasChanges}>Clear all</Button>}
+      />
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start easy:flex-col">
         <Card className="lg:sticky lg:top-4 lg:order-2 lg:w-96 lg:shrink-0 easy:static easy:w-full">
           <CardHeader><CardTitle>Projected standings</CardTitle></CardHeader>
@@ -172,16 +174,16 @@ function WhatIf() {
           </p>
           {bowls.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="font-display text-2xl font-bold">Bowls</h2>
+              <SectionHeading>Bowls</SectionHeading>
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">{bowls.map((g) => renderGame(g.id, false))}</div>
             </section>
           )}
           {rounds.length > 0 && (
             <section className="flex flex-col gap-6">
-              <h2 className="font-display text-2xl font-bold">Playoff</h2>
+              <SectionHeading>Playoff</SectionHeading>
               {rounds.map(({ round, games }) => (
                 <div key={round} className="flex flex-col gap-3">
-                  <h3 className="font-display text-xl font-bold">{ROUND_HEADINGS[round]}</h3>
+                  <SectionHeading level={3}>{ROUND_HEADINGS[round]}</SectionHeading>
                   <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">{games.map((g) => renderGame(g.id, round === 'championship'))}</div>
                 </div>
               ))}
@@ -189,6 +191,6 @@ function WhatIf() {
           )}
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }

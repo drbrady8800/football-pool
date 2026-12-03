@@ -1,6 +1,6 @@
 import DashboardBreadcrumbs from '@/components/dashboard-breadcrumbs';
 import { DesktopNav, MobileNav } from '@/components/navigation';
-import PageTitle from '@/components/page-title';
+import { PAGE_GUTTER, PAGE_MAX, PageShell } from '@/components/page/page-shell';
 import { YearSelector } from '@/components/year-selector';
 import { EasyModeToggle } from '@/components/easy-mode/easy-mode-toggle';
 import { HeaderSignInButton, HeaderUserButton } from '@/components/auth/header-user-button';
@@ -29,28 +29,31 @@ export default async function DashboardLayout({
         <div className="flex min-h-screen w-full flex-col bg-chalk">
           <DesktopNav />
           <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-24">
-            <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b bg-background px-3 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+            <header className="sticky top-0 z-30 flex h-14 items-center border-b bg-background sm:static sm:h-auto sm:border-0 sm:bg-transparent">
+              <div className={`mx-auto flex w-full items-center justify-between gap-2 ${PAGE_MAX} ${PAGE_GUTTER}`}>
               <div className="flex min-w-0 items-center gap-2">
                 <MobileNav signedOut={viewer.state === 'signed_out'} />
-                <PageTitle />
                 <DashboardBreadcrumbs />
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <YearSelector />
                 {viewer.state === 'signed_out' ? (
                   <>
-                    {/* From sm up; below that the same switch lives at the bottom of the menu sheet. */}
-                    <EasyModeToggle className="hidden sm:inline-flex" />
+                    {/* From md up; below that the same switch lives at the bottom of the menu sheet. */}
+                    <EasyModeToggle className="hidden md:inline-flex" />
                     <HeaderSignInButton />
                   </>
                 ) : (
                   <HeaderUserButton playerId={clientViewer?.playerId ?? null} />
                 )}
               </div>
+              </div>
             </header>
             <ScoreboardStrip />
-            <main className="grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-2 p-3 sm:px-6 sm:py-0 md:gap-4">
-              {viewer.state === 'unlinked' && <JoinBanner />}
+            <main className="grid flex-1 pt-4 sm:pt-0 grid-cols-[minmax(0,1fr)] items-start gap-4 md:gap-6">
+              {viewer.state === 'unlinked' && (
+                <PageShell className="pb-0"><JoinBanner /></PageShell>
+              )}
               {children}
             </main>
           </div>
