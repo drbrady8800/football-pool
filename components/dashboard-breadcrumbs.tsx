@@ -26,7 +26,7 @@ function GameBreadcrumb({ gameId }: { gameId: string }) {
     return <Skeleton className="h-4 w-20" />;
   }
 
-  return <span>{game?.name || gameId}</span>;
+  return <span className="block max-w-48 truncate">{game?.name || gameId}</span>;
 }
 
 function UserBreadcrumb({ userId }: { userId: string }) {
@@ -36,7 +36,7 @@ function UserBreadcrumb({ userId }: { userId: string }) {
     return <Skeleton className="h-4 w-20" />;
   }
 
-  return <span>{user?.name || userId}</span>;
+  return <span className="block max-w-48 truncate">{user?.name || userId}</span>;
 }
 
 export default function DashboardBreadcrumbs() {

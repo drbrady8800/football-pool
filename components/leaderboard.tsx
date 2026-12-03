@@ -1,11 +1,11 @@
 "use client"
-import Link from "next/link"
+import SeasonLink from "@/components/season-link"
 import React from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useYear, useYearHref } from "@/lib/contexts/year-context"
+import { useYear } from "@/lib/contexts/year-context"
 import { useStandings } from "@/lib/api/hooks/use-standings"
 import { rankByPoints } from "@/lib/scoring"
 import { type Standing } from "@/lib/types"
@@ -54,7 +54,6 @@ export default function Leaderboard({
   sortBy = 'total'
 }: LeaderboardProps) {
   const { year } = useYear()
-  const yearHref = useYearHref()
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year, gameCount)
 
   const allGameCompleted = standings.every(standing => standing.maxPoints === standing.points);
@@ -100,8 +99,8 @@ export default function Leaderboard({
             : totalRanks[standing.userId].rank
 
           return (
-            <Link
-              href={yearHref(`/leaderboard/${standing.userId}`)}
+            <SeasonLink
+              href={`/leaderboard/${standing.userId}`}
               key={standing.userId}
               className="block"
             >
@@ -154,7 +153,7 @@ export default function Leaderboard({
                   )}
                 </div>
               </div>
-            </Link>
+            </SeasonLink>
           )
         })}
     </div>
