@@ -112,7 +112,7 @@ export default function PersonPage({
                 <Badge className="text-base sm:text-sm w-fit">
                   {userInfo.points} points
                 </Badge>
-                <Badge variant="secondary" className="text-base sm:text-sm w-fit">
+                <Badge variant="outline" className="text-base sm:text-sm w-fit">
                   Max: {userInfo.maxPoints} points
                 </Badge>
               </div>
@@ -125,7 +125,7 @@ export default function PersonPage({
               <Badge className="text-base sm:text-sm w-fit">
                 {userInfo.points} points
               </Badge>
-              <Badge variant="secondary" className="text-base sm:text-sm w-fit">
+              <Badge variant="outline" className="text-base sm:text-sm w-fit">
                 Max: {userInfo.maxPoints} points
               </Badge>
             </div>

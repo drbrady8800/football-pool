@@ -7,6 +7,7 @@ import { YearProvider } from '@/lib/contexts/year-context';
 import { Suspense } from 'react';
 import { ClerkProvider } from '@clerk/nextjs';
 import { clerkAppearance } from '@/lib/clerk-appearance';
+import { sofia } from '@/lib/fonts';
 
 export const metadata = {
   title: "Big George's Football Pool",
@@ -20,9 +21,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={sofia.variable}>
       <body className="flex min-h-screen w-full flex-col">
-        <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/" signInUrl="/sign-in">
+        <ClerkProvider appearance={clerkAppearance(false)} afterSignOutUrl="/" signInUrl="/sign-in">
           <QueryProvider>
             <Suspense fallback={null}>
               <YearProvider>
