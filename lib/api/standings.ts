@@ -17,13 +17,3 @@ export async function getStandingsChartData(year?: number): Promise<StandingChar
     fixedMessage: true
   });
 }
-
-export async function getHypotheticalStandings(predictions: Record<string, string>, totalScorePrediction?: number, year?: number): Promise<Standing[]> {
-  const data = await apiFetch<{ standings: Standing[] }>('/standings', {
-    method: 'POST',
-    json: { predictions, totalScorePrediction, year },
-    errorMessage: 'Failed to fetch hypothetical standings',
-    fixedMessage: true
-  });
-  return data.standings;
-}

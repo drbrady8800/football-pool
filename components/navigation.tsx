@@ -57,11 +57,11 @@ export const navItems: Array<NavItemInfo> = [
     label: 'Trends',
     href: '/trends'
   },
-  // {
-  //   icon: <TrendingUpDown className="h-5 w-5" />,
-  //   label: 'Predictions',
-  //   href: '/predictions'
-  // }
+  {
+    icon: <TrendingUpDown className="h-5 w-5" />,
+    label: 'What if',
+    href: '/predictions'
+  }
 ];
 
 const adminItem: NavItemInfo = {

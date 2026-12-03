@@ -73,7 +73,7 @@ const ScorePredictionForm = ({
   return (
     <Card className="mt-4">
       <CardHeader>
-        <CardTitle className='text-xl leading-7'>Score Tie Breaker</CardTitle>
+        <CardTitle className='text-xl leading-7'>Final score (for the tiebreaker)</CardTitle>
       </CardHeader>
       <CardContent className="pt-4">
         <div className="flex items-center justify-between gap-4">
