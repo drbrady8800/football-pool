@@ -37,8 +37,8 @@ export function PickSheetView() {
   const gamesQuery = useGames(year);
   const bracketQuery = useSeasonBracket(year);
   const scoring = useSeasonScoring(year);
-  const eliminated = useMemo(
-    () => reachContext(scoring.data?.games ?? NO_GAMES, scoring.data?.bracket ?? null).eliminatedTeamIds,
+  const reach = useMemo(
+    () => reachContext(scoring.data?.games ?? NO_GAMES, scoring.data?.bracket ?? null),
     [scoring.data]
   );
   const save = useSavePicks(year);
@@ -104,13 +104,13 @@ export function PickSheetView() {
         locked={!!locked}
         onNext={goNext}
       />
-      <BowlPicks games={bowls} picks={sheet.picks} locked={!!locked} eliminated={eliminated} onPick={onPick} />
+      <BowlPicks games={bowls} picks={sheet.picks} locked={!!locked} reach={reach} onPick={onPick} />
       <PlayoffPicks
         games={games}
         bracketQuery={bracketQuery}
         picks={sheet.picks}
         locked={!!locked}
-        eliminated={eliminated}
+        reach={reach}
         save={save}
       />
       <TiebreakerField score={sheet.score} locked={!!locked} onSave={save.saveScore} saved={save.status === "saved" && save.lastKind === "score"}
