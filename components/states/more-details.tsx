@@ -14,7 +14,7 @@ export function MoreDetails({ label = "More", children }: { label?: string; chil
   if (!easy) return <>{children}</>;
   return (
     <div className="flex flex-col items-start gap-tap">
-      <Button type="button" variant="outline" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+      <Button type="button" variant="outline" className="tap-target h-auto max-w-full whitespace-normal text-left" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         {open ? "Less" : label}
       </Button>
       <div id={id} hidden={!open} className="w-full">
