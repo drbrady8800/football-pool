@@ -23,7 +23,3 @@ export function checkLocalDatabaseUrl(url: string | undefined, env: Record<strin
   if (parsed.searchParams.has("host") || parsed.searchParams.has("hostaddr")) return notLocal;
   return { ok: true };
 }
-
-export function isLocalDatabaseUrl(url: string | undefined): boolean {
-  return checkLocalDatabaseUrl(url, {}).ok;
-}
