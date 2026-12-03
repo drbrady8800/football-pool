@@ -11,7 +11,7 @@ import { getRound } from '@/lib/cfp';
 import { picksWindow } from '@/lib/pick-lock';
 import { decodeScenario, encodeScenario, projectStandings, pruneScenario, scenarioMatchups, type Scenario } from '@/lib/scenario';
 import { PickableGameCard } from '@/components/game-card';
-import { PicksHidden } from '@/components/picks-hidden';
+import { PicksHiddenPage } from '@/components/picks-hidden';
 import ScorePredictionForm from '@/components/score-prediction-form';
 import Leaderboard from '@/components/leaderboard';
 import { EmptyState } from '@/components/states/empty-state';
@@ -24,6 +24,8 @@ import { PageShell, PageHeading, SectionHeading } from '@/components/page';
 const ROUND_HEADINGS = { first: 'First round', quarterfinal: 'Quarterfinals', semifinal: 'Semifinals', championship: 'Championship' } as const;
 const ROUND_NAMES = { first: 'First Round', quarterfinal: 'Quarterfinal', semifinal: 'Semifinal', championship: 'Championship' } as const;
 const SHOW_TOP = 5;
+// One card per row. A card needs about 30rem to lay both teams out side by side, so never squeeze two into a row.
+const GAME_LIST = 'flex flex-col gap-2';
 
 export default function PredictionsPage() {
   return (
@@ -68,13 +70,25 @@ function WhatIf() {
   const matchups = React.useMemo(() => (data ? scenarioMatchups(data, scenario.winners) : {}), [data, scenario.winners]);
   const projected = React.useMemo(() => (data ? projectStandings(data, scenario) : []), [data, scenario]);
 
-  if (scoring.isError) return <ErrorState message={scoring.error.message} />;
-  if (!data || gamesQuery.isLoading) return <Skeleton className="h-64 w-full" />;
+  const framed = (body: React.ReactNode) => (
+    <PageShell>
+      <PageHeading title="What if" />
+      {body}
+    </PageShell>
+  );
+  if (scoring.isError) return framed(<ErrorState message={scoring.error.message} />);
+  if (!data || gamesQuery.isLoading) return framed(<Skeleton className="h-64 w-full" />);
 
   const window = picksWindow(year, data.games, new Date());
-  if (!data.locked && window.state === 'open') return <PicksHidden window={window} />;
+  if (!data.locked && window.state === 'open') return (
+    <PicksHiddenPage
+      title="What if"
+      window={window}
+      unlocks="What if lets you pick the winners of the games still to play and see how the standings would change. It needs everyone's picks to work."
+    />
+  );
   const pending = data.games.filter((g) => !g.isComplete);
-  if (pending.length === 0) return <EmptyState title="No games left to play this season." />;
+  if (pending.length === 0) return framed(<EmptyState title="No games left to play this season." />);
 
   const gameLabel = (gameId: string) => {
     const g = data.games.find((x) => x.id === gameId);
@@ -124,7 +138,7 @@ function WhatIf() {
     const card = cardFor(id);
     if (!card) return null;
     return (
-      <div key={id} className="flex flex-col gap-1">
+      <div key={id} className="flex w-full max-w-3xl flex-col gap-1">
         <PickableGameCard game={card.game} selectedTeamId={scenario.winners[id]} onTeamSelect={(teamId) => choose(id, teamId)} />
         {!card.open && <p className="text-sm text-muted-foreground">Pick the earlier game first</p>}
         {isFinal && card.open && (
@@ -156,10 +170,10 @@ function WhatIf() {
         description="This is only a what-if. Nothing here changes anyone's picks."
         actions={<Button variant="outline" className="tap-target" onClick={clearAll} disabled={!hasChanges}>Clear all</Button>}
       />
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start easy:flex-col">
-        <Card className="lg:sticky lg:top-4 lg:order-2 lg:w-96 lg:shrink-0 easy:static easy:w-full">
-          <CardHeader><CardTitle>Projected standings</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-4">
+      <div className="flex flex-col gap-8 xl:flex-row xl:items-start easy:flex-col">
+        <Card className="xl:sticky xl:top-4 xl:order-2 xl:w-96 xl:shrink-0 easy:static easy:w-full">
+          <CardHeader className="pb-3 sm:pb-3"><CardTitle className="text-xl">Projected standings</CardTitle></CardHeader>
+          <CardContent className="flex flex-col gap-3">
             <Leaderboard condensed standingsOverride={projected} projection={projection} visibleIds={showEveryone ? undefined : shown} />
             {projected.length > shown.size && (
               <Button variant="outline" className="tap-target" aria-expanded={showEveryone} onClick={() => setShowEveryone((v) => !v)}>
@@ -168,14 +182,14 @@ function WhatIf() {
             )}
           </CardContent>
         </Card>
-        <div className="flex min-w-0 flex-1 flex-col gap-8 lg:order-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-8 xl:order-1">
           <p role="status" aria-live="polite" className="text-sm font-semibold empty:sr-only">
             {notes.map((n) => <span key={n} className="block">{n}</span>)}
           </p>
           {bowls.length > 0 && (
             <section className="flex flex-col gap-3">
               <SectionHeading>Bowls</SectionHeading>
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">{bowls.map((g) => renderGame(g.id, false))}</div>
+              <div className={GAME_LIST}>{bowls.map((g) => renderGame(g.id, false))}</div>
             </section>
           )}
           {rounds.length > 0 && (
@@ -184,7 +198,7 @@ function WhatIf() {
               {rounds.map(({ round, games }) => (
                 <div key={round} className="flex flex-col gap-3">
                   <SectionHeading level={3}>{ROUND_HEADINGS[round]}</SectionHeading>
-                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">{games.map((g) => renderGame(g.id, round === 'championship'))}</div>
+                  <div className={GAME_LIST}>{games.map((g) => renderGame(g.id, round === 'championship'))}</div>
                 </div>
               ))}
             </section>

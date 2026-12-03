@@ -132,7 +132,7 @@ export default function MultiSelectClient({
                 ref={inputRef}
                 id={id}
                 placeholder={placeholder}
-                className="flex h-8 w-full min-w-0 rounded-control bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                className="tap-target flex w-full min-w-0 rounded-control bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onFocus={() => setOpen(true)}
               />
             </div>
@@ -148,7 +148,7 @@ export default function MultiSelectClient({
                   <Button
                     variant="ghost"
                     size="compact"
-                    className="h-8 text-xs"
+                    className="text-xs"
                     onClick={(e) => {
                       e.preventDefault()
                       handleSelectAll()
@@ -163,7 +163,7 @@ export default function MultiSelectClient({
               <Button
                 variant="ghost"
                 size="compact"
-                className="h-8 text-xs"
+                className="text-xs"
                 onClick={(e) => {
                   e.preventDefault()
                   handleClearAll()

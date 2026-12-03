@@ -13,7 +13,7 @@ import { signInHref } from "@/lib/access";
 import { usePickSheet } from "@/lib/api/hooks/use-pick-sheet";
 import { useYear, useYearHref } from "@/lib/contexts/year-context";
 
-const avatar = { elements: { avatarBox: { width: "2rem", height: "2rem" } } };
+const avatar = { elements: { avatarBox: { width: "var(--tap)", height: "var(--tap)" } } };
 
 const subscribe = () => () => {};
 // False on the server and during hydration, true afterwards.
@@ -21,7 +21,7 @@ function useMounted() {
   return useSyncExternalStore(subscribe, () => true, () => false);
 }
 
-// 32px avatar in a 44px box; the skeleton holds the same space while Clerk loads.
+// avatar fills the tap-target box; the skeleton holds the same space while Clerk loads.
 export function HeaderUserButton({ playerId }: { playerId: string | null }) {
   const yearHref = useYearHref();
   const { easy, setEasy } = useEasyMode();
@@ -36,14 +36,14 @@ export function HeaderUserButton({ playerId }: { playerId: string | null }) {
   const mounted = useMounted();
   if (!mounted) {
     return (
-      <div className="flex h-11 w-11 items-center justify-center">
-        <Skeleton className="h-8 w-8 rounded-full" />
+      <div className="tap-target flex items-center justify-center">
+        <Skeleton className="size-11 rounded-full" />
       </div>
     );
   }
   return (
-    <div className="flex h-11 w-11 items-center justify-center">
-      <UserButton appearance={avatar} fallback={<Skeleton className="h-8 w-8 rounded-full" />}>
+    <div className="tap-target flex items-center justify-center">
+      <UserButton appearance={avatar} fallback={<Skeleton className="size-11 rounded-full" />}>
         <UserButton.MenuItems>
           {playerId && (
             <UserButton.Link

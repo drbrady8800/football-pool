@@ -26,7 +26,7 @@ function YearSelectorInner() {
       value={year.toString()}
       onValueChange={handleYearChange}
     >
-      <SelectTrigger className="h-11 w-auto justify-start gap-2 px-4 py-0 text-sm [&>svg]:ml-1">
+      <SelectTrigger className="h-11 w-auto min-w-0 justify-start gap-2 px-3 py-0 text-sm sm:px-4 [&>svg]:ml-1 [&>svg]:shrink-0">
         <span className="text-muted-foreground max-sm:sr-only">Season</span>
         <SelectValue placeholder={seasonLabel(currentYear)} />
       </SelectTrigger>

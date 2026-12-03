@@ -10,14 +10,14 @@ import { picksWindow } from '@/lib/pick-lock';
 import { cardSplit, pickHighlights, summarizePicks } from '@/lib/pick-summary';
 import { InfoGameCard } from '@/components/game-card';
 import { PickSplit } from '@/components/pick-split';
-import { PicksHidden } from '@/components/picks-hidden';
+import { PicksHiddenPage } from '@/components/picks-hidden';
 import SeasonLink from '@/components/season-link';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageShell, PageHeading, SectionHeading } from '@/components/page';
 
-const GRID = 'grid grid-cols-1 lg:grid-cols-2 easy:grid-cols-1 gap-6 justify-items-center';
+const GRID = 'grid grid-cols-1 lg:grid-cols-2 easy:grid-cols-1 gap-6';
 
 function Section({ title, empty, children }: { title: string; empty: boolean; children: React.ReactNode }) {
   return (
@@ -30,7 +30,7 @@ function Section({ title, empty, children }: { title: string; empty: boolean; ch
 
 function Item({ game, children }: { game: GameWithTeams; children: React.ReactNode }) {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-2">
+    <div className="flex w-full min-w-0 flex-col gap-2">
       <InfoGameCard game={game} />
       <p>{children}</p>
     </div>
@@ -45,11 +45,23 @@ export default function AnalysisPage() {
   const summaries = React.useMemo(() => (data ? summarizePicks(data) : {}), [data]);
   const highlights = React.useMemo(() => (data ? pickHighlights(data, summaries) : null), [data, summaries]);
 
-  if (scoring.isError) return <ErrorState message={scoring.error.message} />;
-  if (!data || !highlights || gamesQuery.isLoading) return <Skeleton className="h-64 w-full" />;
+  const framed = (body: React.ReactNode) => (
+    <PageShell>
+      <PageHeading title="Picks analysis" />
+      {body}
+    </PageShell>
+  );
+  if (scoring.isError) return framed(<ErrorState message={scoring.error.message} />);
+  if (!data || !highlights || gamesQuery.isLoading) return framed(<Skeleton className="h-64 w-full" />);
   const window = picksWindow(year, data.games, new Date());
-  if (!data.locked && window.state === 'open') return <PicksHidden window={window} />;
-  if (data.games.length === 0) return <EmptyState title="No games yet for this season." />;
+  if (!data.locked && window.state === 'open') return (
+    <PicksHiddenPage
+      title="Picks analysis"
+      window={window}
+      unlocks="Picks analysis shows how the pool split on each game and who went against the crowd."
+    />
+  );
+  if (data.games.length === 0) return framed(<EmptyState title="No games yet for this season." />);
 
   const gameOf = (id: string) => (gamesQuery.data ?? []).find((g) => g.id === id);
   const teamName = (id: string) => data.teams.find((t) => t.id === id)?.name ?? 'a team';
@@ -58,7 +70,7 @@ export default function AnalysisPage() {
     ids.map((id, i) => {
       const name = data.users.find((u) => u.id === id)?.name ?? 'Someone';
       const sep = i === 0 ? '' : i === ids.length - 1 ? ' and ' : ', ';
-      return <React.Fragment key={id}>{sep}<SeasonLink href={`/leaderboard/${id}`} className="font-semibold underline underline-offset-4">{name}</SeasonLink></React.Fragment>;
+      return <React.Fragment key={id}>{sep}<SeasonLink href={`/leaderboard/${id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{name}</SeasonLink></React.Fragment>;
     });
 
   const all = [...(gamesQuery.data ?? [])].sort(
@@ -95,7 +107,7 @@ export default function AnalysisPage() {
         <SectionHeading>Every game</SectionHeading>
         <div className={GRID}>
           {all.map((game) => (
-            <div key={game.id} className="flex w-full max-w-sm flex-col gap-2">
+            <div key={game.id} className="flex w-full min-w-0 flex-col gap-2">
               <InfoGameCard game={game} />
               {game.homeTeam && game.awayTeam && (
                 <PickSplit split={cardSplit(summaries[game.id], game.homeTeam.id, game.awayTeam.id)} home={game.homeTeam} away={game.awayTeam} />

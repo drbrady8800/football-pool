@@ -21,11 +21,10 @@ export default function LeaderboardPage() {
   const totalGames = games.filter(game => game.isComplete).length
   
   return (
-    <PageShell narrow>
-      <PageHeading
-        title="Leaderboard"
-        actions={
-          <>
+    <PageShell>
+      <PageHeading title="Leaderboard" />
+      {totalGames > 0 && <div className="flex flex-col gap-2 sm:flex-row">
+            
             <Select
               value={sortBy}
               onValueChange={(value: 'total' | 'max') => setSortBy(value)}
@@ -60,10 +59,8 @@ export default function LeaderboardPage() {
                 <SelectItem value="-1">All Games</SelectItem>
               </SelectContent>
             </Select>
-          </>
-        }
-      />
-      <Leaderboard gameCount={gameCount} sortBy={sortBy} />
+      </div>}
+      <div className="max-w-3xl"><Leaderboard gameCount={gameCount} sortBy={sortBy} /></div>
     </PageShell>
   )
 }

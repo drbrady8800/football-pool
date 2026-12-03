@@ -1,0 +1,20 @@
+[     590ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:761
+[     633ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:761
+[     791ms] [LOG] %c[Vercel Web Analytics]%c Debug mode is enabled by default in development. No requests will be sent to the server. color: rgb(120, 120, 120) color: inherit @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:761
+[     792ms] [LOG] %c[Vercel Web Analytics]%c [view] http://localhost:3000/sign-in?__clerk_ticket=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlaXMiOjMwMDAsImV4cCI6MTc5NjMzOTExOCwiaWlkIjoiaW5zXzNNdUQ1TEQweTVqdFdtZlNHU3ZsUmZJRldEZyIsInNpZCI6InNpdF8zTXl3VDFUNk9hRmhReFlFOEZzcW1SQkJxMkQiLCJzdCI6InNpZ25faW5fdG9rZW4ifQ.YbVvdFO8fOLP2dagWgWzlwywFMC6zsg6b1JVmc210c-GXN_qW3J11FpJCFK2OJBEn1JTnl9-YwXqpJu1MHSHdFbB7GfcQeEJnV-JCZQ2-AET4rhzYRfry5mjR4i3244nBKW1_14CDSLEKLLMYutpJ1X9pPiER_fDLGBQbuEOKeKT66ScUQZ0gGnODYYJ3Y8LEn1lGe1nc7NL3BLxnC5LCPweSjU5-GLP8TQCN0G01chYz4ch9k74zHZQJuVLPTe2pLh_BfICphLJYmdoxWNnlOx2NCqaUklhMinj0NyKN3CtChC9S7f1x5N5jiHgBx-snsEUv3dcmN-bqWaU3eKAaQ color: rgb(120, 120, 120) color: inherit {o: http://localhost:3000/sign-in?__clerk_ticket=eyJhb…NyKN3CtChC9S7f1x5N5jiHgBx-snsEUv3dcmN-bqWaU3eKAaQ, sv: 0.1.3, sdkn: @vercel/analytics/react, sdkv: 2.0.1, r: } /_vercel/insights/view @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:761
+[     873ms] [WARNING] Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:761
+[    1236ms] [WARNING] Clerk: Structural CSS detected that may break on updates.
+
+Found:
+  - elements.formFieldInput "&[data-variant='default'], &[data-variant='default']:hover"
+  - elements.formFieldInput "&[data-variant='default'][data-feedback='error'], &[data-variant='default'][data-feedback='error']:hover"
+
+These selectors depend on the internal DOM structure of Clerk's components, which may change when Clerk deploys component updates.
+To prevent breaking changes, install @clerk/ui and pass it to ClerkProvider:
+
+  import { ui } from '@clerk/ui'
+  <ClerkProvider ui={ui}>
+
+Learn more: https://clerk.com/docs/reference/components/versioning
+(code=structural_css_pin_clerk_ui) @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:761
+[    2676ms] [LOG] %c[Vercel Web Analytics]%c [view] http://localhost:3000/ color: rgb(120, 120, 120) color: inherit {o: http://localhost:3000/, sv: 0.1.3, sdkn: @vercel/analytics/react, sdkv: 2.0.1, f: undefined} /_vercel/insights/view @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:761

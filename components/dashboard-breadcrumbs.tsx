@@ -16,7 +16,9 @@ import { useYear, useYearHref } from '@/lib/contexts/year-context';
 import { useGameById } from '@/lib/api/hooks/use-games';
 import { useUserById } from '@/lib/api/hooks/use-users';
 
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+// Same names as the nav and the page headings.
+const ROUTE_NAMES: Record<string, string> = { predictions: 'What if', analysis: 'Picks analysis', picks: 'My picks' };
+const capitalize = (s: string) => ROUTE_NAMES[s] ?? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
 function GameBreadcrumb({ gameId }: { gameId: string }) {
   const { year } = useYear();

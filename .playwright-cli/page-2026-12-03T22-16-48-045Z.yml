@@ -1,0 +1,17 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e3]:
+    - banner [ref=f4e4]:
+      - generic [ref=f4e5]:
+        - button "Menu" [ref=f4e7] [cursor=pointer]
+        - combobox [ref=f4e10] [cursor=pointer]:
+          - generic [ref=f4e11]: Season
+          - generic: Test season
+    - main [ref=f4e16]:
+      - generic [ref=f4e17]:
+        - heading "Games" [level=1] [ref=f4e20]
+        - heading "Upcoming Games" [level=2] [ref=f4e24]
+        - heading "Completed Games" [level=2] [ref=f4e144]
+  - region "Notifications (F8)":
+    - list
+  - button "Open Next.js Dev Tools" [ref=f4e266] [cursor=pointer]
+  - alert [ref=f4e270]

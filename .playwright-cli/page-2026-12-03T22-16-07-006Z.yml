@@ -1,0 +1,28 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - paragraph [ref=f1e5]: Big George's Football Pool
+    - main [ref=f1e8]:
+      - button "Open user menu" [ref=f1e195] [cursor=pointer]:
+        - img "UX Pass's logo" [ref=f1e198]
+      - generic [ref=f1e12]:
+        - region "Which size is easier to read?" [ref=f1e201]:
+          - heading "Which size is easier to read?" [level=1] [ref=f1e202]
+          - generic [ref=f1e203]:
+            - button "This size Pick your games, then save. Chosen" [ref=f1e204] [cursor=pointer]:
+              - generic [ref=f1e205]: This size
+              - generic [ref=f1e206]: Pick your games, then save.
+              - generic [aria-hidden] [ref=f1e207]: Save my picks
+              - generic [ref=f1e208]: Chosen
+            - button "Bigger text and buttons Pick your games, then save." [ref=f1e211] [cursor=pointer]:
+              - generic [ref=f1e212]: Bigger text and buttons
+              - generic [ref=f1e213]: Pick your games, then save.
+              - generic [aria-hidden] [ref=f1e214]: Save my picks
+          - paragraph [ref=f1e215]: You can change this any time in your account menu.
+          - link "Continue without changing" [ref=f1e216] [cursor=pointer]:
+            - /url: /continue?to=%2F%3Fyear%3D2099
+        - link "Back to the results" [ref=f1e183] [cursor=pointer]:
+          - /url: /?year=2099
+  - region "Notifications (F8)":
+    - list
+  - button "Open Next.js Dev Tools" [ref=f1e189] [cursor=pointer]
+  - alert [ref=f1e193]

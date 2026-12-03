@@ -46,6 +46,7 @@
   --chart-muted: #D1D5DB;
 
   --tap: 2.75rem;
+  --header-h: 3.5rem;
   --tap-gap: 0.5rem;
 }
 
@@ -222,6 +223,7 @@
   h3,
   .font-display {
     font-stretch: 90%;
+    font-weight: 600;
   }
   :focus-visible {
     outline: 3px solid var(--pen);

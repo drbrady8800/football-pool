@@ -39,8 +39,8 @@ export function AuthScreen({ scoring = false, corner, children }: AuthScreenProp
           </dl>
         )}
       </section>
-      <main className="relative flex-1 p-6 lg:flex lg:w-7/12 lg:items-center lg:p-12 lg:pl-16">
-        {corner && <div className="absolute top-2 right-2 lg:top-4 lg:right-4">{corner}</div>}
+      <main className="relative flex flex-1 flex-col p-6 lg:w-7/12 lg:flex-row lg:items-center lg:p-12 lg:pl-16">
+        {corner && <div className="mb-2 flex justify-end lg:absolute lg:top-4 lg:right-4 lg:mb-0">{corner}</div>}
         <div className="w-full max-w-md">{children}</div>
       </main>
     </div>

@@ -9,7 +9,7 @@ import {
   Trophy,
   TrendingUpDown,
   Users,
-  PieChart,
+  ScanSearch,
   Menu,
   Shield,
   ListOrdered,
@@ -79,7 +79,7 @@ export const navItems: Array<NavItemInfo> = [
     href: '/compare'
   },
   {
-    icon: <PieChart className="h-5 w-5" />,
+    icon: <ScanSearch className="h-5 w-5" />,
     label: 'Picks analysis',
     href: '/analysis'
   }
@@ -134,8 +134,8 @@ export function NavItem({ href, label, children }: NavItemProps) {
 export function DesktopNav() {
   const items = useNavItems();
   return (
-    <aside className="fixed inset-y-0 left-0 z-50 hidden w-28 flex-col overflow-y-auto border-r bg-background sm:flex">
-      <nav aria-label="Main" className="flex flex-col items-stretch gap-2 px-1.5 sm:py-5">
+    <aside className="fixed inset-y-0 left-0 z-50 hidden w-28 flex-col overflow-y-auto border-r bg-background lg:flex">
+      <nav aria-label="Main" className="flex flex-col items-stretch gap-2 px-1.5 py-5">
         {items.map((item) => (
           <NavItem key={item.href} href={item.href} label={item.label}>
             {item.icon}
@@ -159,7 +159,7 @@ export function MobileNav({ signedOut = false }: { signedOut?: boolean }) {
   return (
     <Sheet open={openAt === pathname} onOpenChange={(o) => setOpenAt(o ? pathname : null)}>
       <SheetTrigger asChild>
-        <Button size="compact" variant="outline" className="shrink-0 gap-2 md:hidden">
+        <Button size="compact" variant="outline" className="shrink-0 gap-2 lg:hidden">
           <Menu aria-hidden className="size-5" />
           Menu
         </Button>

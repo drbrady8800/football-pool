@@ -1,0 +1,312 @@
+- generic [active] [ref=f7e1]:
+  - generic [ref=f7e3]:
+    - banner [ref=f7e4]:
+      - generic [ref=f7e5]:
+        - button "Menu" [ref=f7e7] [cursor=pointer]
+        - combobox [ref=f7e10] [cursor=pointer]:
+          - generic [ref=f7e11]: Season
+          - generic: "2025"
+    - main [ref=f7e16]:
+      - generic [ref=f7e17]:
+        - generic [ref=f7e18]:
+          - heading "Leaderboard" [level=1] [ref=f7e20]
+          - generic [ref=f7e21]:
+            - combobox [ref=f7e22] [cursor=pointer]:
+              - generic: Total Points
+            - combobox [ref=f7e25] [cursor=pointer]:
+              - generic: All Games
+        - generic [ref=f7e28]:
+          - link "1 Ed Tiebreaker 48, off by 0 First place 34 points" [ref=f7e29] [cursor=pointer]:
+            - /url: /leaderboard/575452b2-b25c-4070-bb12-027f387db1d0?year=2025
+            - generic [ref=f7e30]:
+              - generic [ref=f7e31]:
+                - generic [ref=f7e32]: "1"
+                - generic [ref=f7e34]:
+                  - paragraph [ref=f7e35]: Ed
+                  - paragraph [ref=f7e36]: Tiebreaker 48, off by 0
+                - img "First place" [ref=f7e37]
+              - generic [ref=f7e39]: 34 points
+          - link "2 Koen Tiebreaker 52, off by 4 32 points" [ref=f7e41] [cursor=pointer]:
+            - /url: /leaderboard/69169118-03ae-444e-abc2-e95409965cdb?year=2025
+            - generic [ref=f7e42]:
+              - generic [ref=f7e43]:
+                - generic [ref=f7e44]: "2"
+                - generic [ref=f7e46]:
+                  - paragraph [ref=f7e47]: Koen
+                  - paragraph [ref=f7e48]: Tiebreaker 52, off by 4
+              - generic [ref=f7e49]: 32 points
+          - link "2 Ron Tiebreaker 52, off by 4 32 points" [ref=f7e51] [cursor=pointer]:
+            - /url: /leaderboard/eec56db9-b370-4bb1-9ead-03c83f6a5ca3?year=2025
+            - generic [ref=f7e52]:
+              - generic [ref=f7e53]:
+                - generic [ref=f7e54]: "2"
+                - generic [ref=f7e56]:
+                  - paragraph [ref=f7e57]: Ron
+                  - paragraph [ref=f7e58]: Tiebreaker 52, off by 4
+              - generic [ref=f7e59]: 32 points
+          - link "4 Mark S Tiebreaker 44, off by 4 31 points" [ref=f7e61] [cursor=pointer]:
+            - /url: /leaderboard/6e3d748a-5d20-4f59-a57e-a603d8d0232e?year=2025
+            - generic [ref=f7e62]:
+              - generic [ref=f7e63]:
+                - generic [ref=f7e64]: "4"
+                - generic [ref=f7e66]:
+                  - paragraph [ref=f7e67]: Mark S
+                  - paragraph [ref=f7e68]: Tiebreaker 44, off by 4
+              - generic [ref=f7e69]: 31 points
+          - link "5 Owen Tiebreaker 57, off by 9 29 points" [ref=f7e71] [cursor=pointer]:
+            - /url: /leaderboard/7eea9656-3fbb-409d-9492-a27503434ea3?year=2025
+            - generic [ref=f7e72]:
+              - generic [ref=f7e73]:
+                - generic [ref=f7e74]: "5"
+                - generic [ref=f7e76]:
+                  - paragraph [ref=f7e77]: Owen
+                  - paragraph [ref=f7e78]: Tiebreaker 57, off by 9
+              - generic [ref=f7e79]: 29 points
+          - link "6 Lauren Tiebreaker 56, off by 8 27 points" [ref=f7e81] [cursor=pointer]:
+            - /url: /leaderboard/0b7f3ea9-3526-46fa-b947-d0a2019a3b74?year=2025
+            - generic [ref=f7e82]:
+              - generic [ref=f7e83]:
+                - generic [ref=f7e84]: "6"
+                - generic [ref=f7e86]:
+                  - paragraph [ref=f7e87]: Lauren
+                  - paragraph [ref=f7e88]: Tiebreaker 56, off by 8
+              - generic [ref=f7e89]: 27 points
+          - link "7 David Tiebreaker 45, off by 3 26 points" [ref=f7e91] [cursor=pointer]:
+            - /url: /leaderboard/cc4fbf07-26dd-4621-9ec6-f702e16eec02?year=2025
+            - generic [ref=f7e92]:
+              - generic [ref=f7e93]:
+                - generic [ref=f7e94]: "7"
+                - generic [ref=f7e96]:
+                  - paragraph [ref=f7e97]: David
+                  - paragraph [ref=f7e98]: Tiebreaker 45, off by 3
+              - generic [ref=f7e99]: 26 points
+          - link "7 Declan Tiebreaker 62, off by 14 26 points" [ref=f7e101] [cursor=pointer]:
+            - /url: /leaderboard/0abed25b-d784-4856-a890-452b2ac84f8b?year=2025
+            - generic [ref=f7e102]:
+              - generic [ref=f7e103]:
+                - generic [ref=f7e104]: "7"
+                - generic [ref=f7e106]:
+                  - paragraph [ref=f7e107]: Declan
+                  - paragraph [ref=f7e108]: Tiebreaker 62, off by 14
+              - generic [ref=f7e109]: 26 points
+          - link "9 Leah Tiebreaker 44, off by 4 25 points" [ref=f7e111] [cursor=pointer]:
+            - /url: /leaderboard/b7111448-c725-47ac-b9a9-0dfef1622925?year=2025
+            - generic [ref=f7e112]:
+              - generic [ref=f7e113]:
+                - generic [ref=f7e114]: "9"
+                - generic [ref=f7e116]:
+                  - paragraph [ref=f7e117]: Leah
+                  - paragraph [ref=f7e118]: Tiebreaker 44, off by 4
+              - generic [ref=f7e119]: 25 points
+          - link "9 Anthony Tiebreaker 55, off by 7 25 points" [ref=f7e121] [cursor=pointer]:
+            - /url: /leaderboard/c5ad3a2e-3ae4-4bc1-9460-d580412c5e61?year=2025
+            - generic [ref=f7e122]:
+              - generic [ref=f7e123]:
+                - generic [ref=f7e124]: "9"
+                - generic [ref=f7e126]:
+                  - paragraph [ref=f7e127]: Anthony
+                  - paragraph [ref=f7e128]: Tiebreaker 55, off by 7
+              - generic [ref=f7e129]: 25 points
+          - link "9 Curtis Tiebreaker 37, off by 11 25 points" [ref=f7e131] [cursor=pointer]:
+            - /url: /leaderboard/6b742394-5302-4192-8669-553e819e4c7e?year=2025
+            - generic [ref=f7e132]:
+              - generic [ref=f7e133]:
+                - generic [ref=f7e134]: "9"
+                - generic [ref=f7e136]:
+                  - paragraph [ref=f7e137]: Curtis
+                  - paragraph [ref=f7e138]: Tiebreaker 37, off by 11
+              - generic [ref=f7e139]: 25 points
+          - link "9 Diane Tiebreaker 60, off by 12 25 points" [ref=f7e141] [cursor=pointer]:
+            - /url: /leaderboard/2773f63b-6835-4adb-9aa7-d1e37d1b386c?year=2025
+            - generic [ref=f7e142]:
+              - generic [ref=f7e143]:
+                - generic [ref=f7e144]: "9"
+                - generic [ref=f7e146]:
+                  - paragraph [ref=f7e147]: Diane
+                  - paragraph [ref=f7e148]: Tiebreaker 60, off by 12
+              - generic [ref=f7e149]: 25 points
+          - link "13 Quinn Tiebreaker 54, off by 6 24 points" [ref=f7e151] [cursor=pointer]:
+            - /url: /leaderboard/8e078891-4510-4a97-b7aa-69e2834041c2?year=2025
+            - generic [ref=f7e152]:
+              - generic [ref=f7e153]:
+                - generic [ref=f7e154]: "13"
+                - generic [ref=f7e156]:
+                  - paragraph [ref=f7e157]: Quinn
+                  - paragraph [ref=f7e158]: Tiebreaker 54, off by 6
+              - generic [ref=f7e159]: 24 points
+          - link "14 Rita Tiebreaker 47, off by 1 23 points" [ref=f7e161] [cursor=pointer]:
+            - /url: /leaderboard/4bcad173-11e7-4030-b3f6-753dd07e80d7?year=2025
+            - generic [ref=f7e162]:
+              - generic [ref=f7e163]:
+                - generic [ref=f7e164]: "14"
+                - generic [ref=f7e166]:
+                  - paragraph [ref=f7e167]: Rita
+                  - paragraph [ref=f7e168]: Tiebreaker 47, off by 1
+              - generic [ref=f7e169]: 23 points
+          - link "14 Kieran Tiebreaker 51, off by 3 23 points" [ref=f7e171] [cursor=pointer]:
+            - /url: /leaderboard/1d358313-cc44-4624-bfa5-6569dfcb2722?year=2025
+            - generic [ref=f7e172]:
+              - generic [ref=f7e173]:
+                - generic [ref=f7e174]: "14"
+                - generic [ref=f7e176]:
+                  - paragraph [ref=f7e177]: Kieran
+                  - paragraph [ref=f7e178]: Tiebreaker 51, off by 3
+              - generic [ref=f7e179]: 23 points
+          - link "14 Stevie Tiebreaker 52, off by 4 23 points" [ref=f7e181] [cursor=pointer]:
+            - /url: /leaderboard/937013f5-a76a-4998-8c50-ed765d3b075c?year=2025
+            - generic [ref=f7e182]:
+              - generic [ref=f7e183]:
+                - generic [ref=f7e184]: "14"
+                - generic [ref=f7e186]:
+                  - paragraph [ref=f7e187]: Stevie
+                  - paragraph [ref=f7e188]: Tiebreaker 52, off by 4
+              - generic [ref=f7e189]: 23 points
+          - link "14 Brian Tiebreaker 56, off by 8 23 points" [ref=f7e191] [cursor=pointer]:
+            - /url: /leaderboard/618588e8-4129-447a-8fcc-e4a02619e96e?year=2025
+            - generic [ref=f7e192]:
+              - generic [ref=f7e193]:
+                - generic [ref=f7e194]: "14"
+                - generic [ref=f7e196]:
+                  - paragraph [ref=f7e197]: Brian
+                  - paragraph [ref=f7e198]: Tiebreaker 56, off by 8
+              - generic [ref=f7e199]: 23 points
+          - link "14 Paul Tiebreaker 61, off by 13 23 points" [ref=f7e201] [cursor=pointer]:
+            - /url: /leaderboard/9c461a3f-bbdc-429e-9f78-f7fde5c5ff30?year=2025
+            - generic [ref=f7e202]:
+              - generic [ref=f7e203]:
+                - generic [ref=f7e204]: "14"
+                - generic [ref=f7e206]:
+                  - paragraph [ref=f7e207]: Paul
+                  - paragraph [ref=f7e208]: Tiebreaker 61, off by 13
+              - generic [ref=f7e209]: 23 points
+          - link "14 George Tiebreaker 63, off by 15 23 points" [ref=f7e211] [cursor=pointer]:
+            - /url: /leaderboard/01749e5d-5fd4-4db8-a43e-6ebe437d62c6?year=2025
+            - generic [ref=f7e212]:
+              - generic [ref=f7e213]:
+                - generic [ref=f7e214]: "14"
+                - generic [ref=f7e216]:
+                  - paragraph [ref=f7e217]: George
+                  - paragraph [ref=f7e218]: Tiebreaker 63, off by 15
+              - generic [ref=f7e219]: 23 points
+          - link "20 Drugan Tiebreaker 38, off by 10 22 points" [ref=f7e221] [cursor=pointer]:
+            - /url: /leaderboard/de8288c2-cbf4-459f-a1a4-c3e496f9aacc?year=2025
+            - generic [ref=f7e222]:
+              - generic [ref=f7e223]:
+                - generic [ref=f7e224]: "20"
+                - generic [ref=f7e226]:
+                  - paragraph [ref=f7e227]: Drugan
+                  - paragraph [ref=f7e228]: Tiebreaker 38, off by 10
+              - generic [ref=f7e229]: 22 points
+          - link "21 Bob Tiebreaker 56, off by 8 19 points" [ref=f7e231] [cursor=pointer]:
+            - /url: /leaderboard/8bfe385d-ff79-4ef2-a3dc-5c5871ce0ef8?year=2025
+            - generic [ref=f7e232]:
+              - generic [ref=f7e233]:
+                - generic [ref=f7e234]: "21"
+                - generic [ref=f7e236]:
+                  - paragraph [ref=f7e237]: Bob
+                  - paragraph [ref=f7e238]: Tiebreaker 56, off by 8
+              - generic [ref=f7e239]: 19 points
+          - link "21 Henry Tiebreaker 60, off by 12 19 points" [ref=f7e241] [cursor=pointer]:
+            - /url: /leaderboard/1bc25f00-223e-4426-89bf-690e426510f9?year=2025
+            - generic [ref=f7e242]:
+              - generic [ref=f7e243]:
+                - generic [ref=f7e244]: "21"
+                - generic [ref=f7e246]:
+                  - paragraph [ref=f7e247]: Henry
+                  - paragraph [ref=f7e248]: Tiebreaker 60, off by 12
+              - generic [ref=f7e249]: 19 points
+          - link "21 Leslie Tiebreaker 69, off by 21 19 points" [ref=f7e251] [cursor=pointer]:
+            - /url: /leaderboard/78c5eda5-6b58-4c01-98c8-1f20d09712c8?year=2025
+            - generic [ref=f7e252]:
+              - generic [ref=f7e253]:
+                - generic [ref=f7e254]: "21"
+                - generic [ref=f7e256]:
+                  - paragraph [ref=f7e257]: Leslie
+                  - paragraph [ref=f7e258]: Tiebreaker 69, off by 21
+              - generic [ref=f7e259]: 19 points
+          - link "24 Mark L Tiebreaker 61, off by 13 18 points" [ref=f7e261] [cursor=pointer]:
+            - /url: /leaderboard/afa34277-8b77-4cb4-930b-b246741963dd?year=2025
+            - generic [ref=f7e262]:
+              - generic [ref=f7e263]:
+                - generic [ref=f7e264]: "24"
+                - generic [ref=f7e266]:
+                  - paragraph [ref=f7e267]: Mark L
+                  - paragraph [ref=f7e268]: Tiebreaker 61, off by 13
+              - generic [ref=f7e269]: 18 points
+          - link "25 April Tiebreaker 34, off by 14 17 points" [ref=f7e271] [cursor=pointer]:
+            - /url: /leaderboard/27658062-9ac6-4982-894e-5b2c6875a63c?year=2025
+            - generic [ref=f7e272]:
+              - generic [ref=f7e273]:
+                - generic [ref=f7e274]: "25"
+                - generic [ref=f7e276]:
+                  - paragraph [ref=f7e277]: April
+                  - paragraph [ref=f7e278]: Tiebreaker 34, off by 14
+              - generic [ref=f7e279]: 17 points
+          - link "26 Mark Tiebreaker 47, off by 1 16 points" [ref=f7e281] [cursor=pointer]:
+            - /url: /leaderboard/c8d65f3b-066d-4825-a113-c470aa2fa135?year=2025
+            - generic [ref=f7e282]:
+              - generic [ref=f7e283]:
+                - generic [ref=f7e284]: "26"
+                - generic [ref=f7e286]:
+                  - paragraph [ref=f7e287]: Mark
+                  - paragraph [ref=f7e288]: Tiebreaker 47, off by 1
+              - generic [ref=f7e289]: 16 points
+          - link "26 Adam Tiebreaker 51, off by 3 16 points" [ref=f7e291] [cursor=pointer]:
+            - /url: /leaderboard/ad602683-1295-4bec-b856-28e9b75dde97?year=2025
+            - generic [ref=f7e292]:
+              - generic [ref=f7e293]:
+                - generic [ref=f7e294]: "26"
+                - generic [ref=f7e296]:
+                  - paragraph [ref=f7e297]: Adam
+                  - paragraph [ref=f7e298]: Tiebreaker 51, off by 3
+              - generic [ref=f7e299]: 16 points
+          - link "26 Kelly Tiebreaker 45, off by 3 16 points" [ref=f7e301] [cursor=pointer]:
+            - /url: /leaderboard/bf1c1b8d-c46e-4bb6-94fe-ade2dfa05c84?year=2025
+            - generic [ref=f7e302]:
+              - generic [ref=f7e303]:
+                - generic [ref=f7e304]: "26"
+                - generic [ref=f7e306]:
+                  - paragraph [ref=f7e307]: Kelly
+                  - paragraph [ref=f7e308]: Tiebreaker 45, off by 3
+              - generic [ref=f7e309]: 16 points
+          - link "26 Joan Tiebreaker 37, off by 11 16 points" [ref=f7e311] [cursor=pointer]:
+            - /url: /leaderboard/ec4feff4-154c-430d-86db-3c4b1a6f9630?year=2025
+            - generic [ref=f7e312]:
+              - generic [ref=f7e313]:
+                - generic [ref=f7e314]: "26"
+                - generic [ref=f7e316]:
+                  - paragraph [ref=f7e317]: Joan
+                  - paragraph [ref=f7e318]: Tiebreaker 37, off by 11
+              - generic [ref=f7e319]: 16 points
+          - link "26 Maddie Tiebreaker 64, off by 16 16 points" [ref=f7e321] [cursor=pointer]:
+            - /url: /leaderboard/1535f65a-aedb-48ed-b4e1-252325be180b?year=2025
+            - generic [ref=f7e322]:
+              - generic [ref=f7e323]:
+                - generic [ref=f7e324]: "26"
+                - generic [ref=f7e326]:
+                  - paragraph [ref=f7e327]: Maddie
+                  - paragraph [ref=f7e328]: Tiebreaker 64, off by 16
+              - generic [ref=f7e329]: 16 points
+          - link "31 Kathleen Tiebreaker 63, off by 15 15 points" [ref=f7e331] [cursor=pointer]:
+            - /url: /leaderboard/c3b922a0-8371-4d68-b424-a7a384e05ea6?year=2025
+            - generic [ref=f7e332]:
+              - generic [ref=f7e333]:
+                - generic [ref=f7e334]: "31"
+                - generic [ref=f7e336]:
+                  - paragraph [ref=f7e337]: Kathleen
+                  - paragraph [ref=f7e338]: Tiebreaker 63, off by 15
+              - generic [ref=f7e339]: 15 points
+          - link "32 Hannah Tiebreaker 54, off by 6 Last place 13 points" [ref=f7e341] [cursor=pointer]:
+            - /url: /leaderboard/79533a45-5230-484f-b5d0-490fad2afb3d?year=2025
+            - generic [ref=f7e342]:
+              - generic [ref=f7e343]:
+                - generic [ref=f7e344]: "32"
+                - generic [ref=f7e346]:
+                  - paragraph [ref=f7e347]: Hannah
+                  - paragraph [ref=f7e348]: Tiebreaker 54, off by 6
+                - img "Last place" [ref=f7e349]
+              - generic [ref=f7e351]: 13 points
+  - region "Notifications (F8)":
+    - list
+  - button "Open Next.js Dev Tools" [ref=f7e358] [cursor=pointer]
+  - alert [ref=f7e362]

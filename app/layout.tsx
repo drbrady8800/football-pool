@@ -11,6 +11,7 @@ import { getBowlYear } from '@/lib/utils';
 import { clerkAppearance } from '@/lib/clerk-appearance';
 import { EasyModeProvider } from '@/components/easy-mode/easy-mode-provider';
 import { getEasyMode } from '@/lib/server/easy-mode';
+import { clerkLocalization } from '@/lib/clerk-localization';
 import { instrument } from '@/lib/fonts';
 
 export const metadata = {
@@ -28,7 +29,7 @@ export default async function RootLayout({
   return (
     <html lang="en" data-easy={easy ? '' : undefined} className={instrument.variable}>
       <body className="flex min-h-screen w-full flex-col">
-        <ClerkProvider appearance={clerkAppearance(easy)} afterSignOutUrl="/" signInUrl="/sign-in" signInFallbackRedirectUrl="/continue" signUpFallbackRedirectUrl="/continue">
+        <ClerkProvider appearance={clerkAppearance(easy)} localization={clerkLocalization} afterSignOutUrl="/" signInUrl="/sign-in" signInFallbackRedirectUrl="/continue" signUpFallbackRedirectUrl="/continue">
           <QueryProvider>
             <EasyModeProvider initial={easy} canSave={canSave}>
               <Suspense fallback={null}>

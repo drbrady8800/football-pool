@@ -167,7 +167,7 @@ export default function GameIdPage({
                     <SeasonLink 
                       key={pick.id}
                       href={`/leaderboard/${pick.userId}`}
-                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-control transition-colors ${getPickStatusClass(pick)}`}
+                      className={`group relative flex min-h-11 min-w-0 items-center text-sm py-1 px-2 rounded-control transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex min-w-0 flex-1 items-center justify-between gap-1 cursor-pointer">
                         <span className="truncate">{pick.user.name}</span>
@@ -197,7 +197,7 @@ export default function GameIdPage({
                     <SeasonLink 
                       key={pick.id}
                       href={`/leaderboard/${pick.userId}`}
-                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-control transition-colors ${getPickStatusClass(pick)}`}
+                      className={`group relative flex min-h-11 min-w-0 items-center text-sm py-1 px-2 rounded-control transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex min-w-0 flex-1 items-center justify-between gap-1">
                         <span className="truncate">{pick.user.name}</span>
@@ -244,7 +244,7 @@ export default function GameIdPage({
                     <SeasonLink 
                       key={pick.id}
                       href={`/leaderboard/${pick.userId}`}
-                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-control transition-colors ${getPickStatusClass(pick)}`}
+                      className={`group relative flex min-h-11 min-w-0 items-center text-sm py-1 px-2 rounded-control transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex min-w-0 flex-1 items-center justify-between gap-1">
                         <span className="truncate">{pick.user.name}</span>

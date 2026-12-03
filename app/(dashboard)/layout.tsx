@@ -28,14 +28,14 @@ export default async function DashboardLayout({
       <TooltipProvider>
         <div className="flex min-h-screen w-full flex-col bg-chalk">
           <DesktopNav />
-          <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-28">
-            <header className="sticky top-0 z-30 flex h-14 items-center border-b bg-background sm:static sm:h-auto sm:border-0 sm:bg-transparent">
+          <div className="flex flex-col lg:gap-4 lg:py-4 lg:pl-28">
+            <header className="sticky top-0 z-30 flex h-(--header-h) items-center border-b bg-background lg:static lg:h-auto lg:border-0 lg:bg-transparent">
               <div className={`mx-auto flex w-full items-center justify-between gap-2 ${PAGE_MAX} ${PAGE_GUTTER}`}>
               <div className="flex min-w-0 items-center gap-2">
                 <MobileNav signedOut={viewer.state === 'signed_out'} />
                 <DashboardBreadcrumbs />
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <YearSelector />
                 {viewer.state === 'signed_out' ? (
                   <>
@@ -50,7 +50,7 @@ export default async function DashboardLayout({
               </div>
             </header>
             <ScoreboardStrip />
-            <main className="grid flex-1 pt-4 sm:pt-0 grid-cols-[minmax(0,1fr)] items-start gap-4 md:gap-6">
+            <main className="grid flex-1 pt-4 lg:pt-0 grid-cols-[minmax(0,1fr)] items-start gap-4 md:gap-6">
               {viewer.state === 'unlinked' && (
                 <PageShell className="pb-0"><JoinBanner /></PageShell>
               )}

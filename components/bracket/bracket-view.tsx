@@ -10,6 +10,7 @@ import { ChampionBand } from "@/components/bracket/champion-band";
 import { MatchupCellSkeleton } from "@/components/bracket/matchup-cell";
 import { LockCountdown } from "@/components/lock-countdown";
 import { PicksHidden } from "@/components/picks-hidden";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState } from "@/components/states/empty-state";
 import type { PickWithGameTeamUser } from "@/db/types";
 import { useSeasonBracket } from "@/lib/api/hooks/use-bracket";
@@ -94,15 +95,13 @@ export function BracketView() {
         <>
           <div className="flex max-w-sm flex-col gap-1">
             <label htmlFor="bracket-player" className="text-base font-medium">Show picks of</label>
-            <select
-              id="bracket-player"
-              value={choice}
-              onChange={(e) => choose(e.target.value)}
-              className="min-h-11 rounded-md border border-input bg-card px-3 text-base"
-            >
-              <option value={RESULTS}>Results only</option>
-              {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
+            <Select value={choice} onValueChange={choose}>
+              <SelectTrigger id="bracket-player"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={RESULTS}>Results only</SelectItem>
+                {players.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
           {hidden && bracketQuery.data && <PicksHidden window={bracketQuery.data.window} />}
           {!hidden && bracketQuery.data?.window.state === "open" && <LockCountdown window={bracketQuery.data.window} />}

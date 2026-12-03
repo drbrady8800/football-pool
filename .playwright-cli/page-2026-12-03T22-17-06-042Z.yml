@@ -1,0 +1,28 @@
+- generic [active] [ref=f6e1]:
+  - generic [ref=f6e3]:
+    - banner [ref=f6e4]:
+      - generic [ref=f6e5]:
+        - button "Menu" [ref=f6e7] [cursor=pointer]
+        - combobox [ref=f6e10] [cursor=pointer]:
+          - generic [ref=f6e11]: Season
+          - generic: Test season
+    - main [ref=f6e16]:
+      - generic [ref=f6e17]:
+        - heading "Big George's Football Pool" [level=1] [ref=f6e20]
+        - generic [ref=f6e21]:
+          - link [ref=f6e23] [cursor=pointer]:
+            - /url: /leaderboard?year=2099
+            - heading "Leaderboard" [level=2] [ref=f6e25]
+          - generic [ref=f6e28]:
+            - heading "View your picks" [level=3] [ref=f6e70]
+            - generic [ref=f6e71]:
+              - combobox [ref=f6e72] [cursor=pointer]:
+                - generic: Select a person
+              - button "View Picks" [disabled]
+        - link [ref=f6e77] [cursor=pointer]:
+          - /url: /trends?year=2099
+          - heading "Points Trend" [level=2] [ref=f6e79]
+  - region "Notifications (F8)":
+    - list
+  - button "Open Next.js Dev Tools" [ref=f6e89] [cursor=pointer]
+  - alert [ref=f6e93]

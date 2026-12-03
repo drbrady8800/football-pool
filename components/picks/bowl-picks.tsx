@@ -13,7 +13,7 @@ type Props = {
   onPick: (gameId: string, teamId: string) => void;
 };
 
-export const GRID = "grid grid-cols-1 lg:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1";
+export const GRID = "grid grid-cols-1 lg:grid-cols-2 gap-6 easy:grid-cols-1";
 
 // The pick-card for one game: tapping a team saves it; after the lock it shows the pick instead.
 export function PickCard({
@@ -21,7 +21,7 @@ export function PickCard({
 }: { game: GameWithTeams; pick?: StoredPick; locked: boolean; reach: ReachContext; onPick: (gameId: string, teamId: string) => void }) {
   const winner = pick ? [game.homeTeam, game.awayTeam].find((t) => t?.id === pick.winningTeamId) : undefined;
   return (
-    <div id={`game-${game.id}`} data-picked={pick ? "yes" : "no"} className="w-full max-w-md min-w-0">
+    <div id={`game-${game.id}`} data-picked={pick ? "yes" : "no"} className="w-full min-w-0">
       <PickGameCard
         game={game}
         selectedTeamId={pick?.winningTeamId}
