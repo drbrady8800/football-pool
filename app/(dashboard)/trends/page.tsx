@@ -29,9 +29,9 @@ function Trends({ year }: { year: number }) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <CardHeader className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between easy:md:flex-col easy:lg:flex-row">
         <CardTitle className="shrink-0">Standings over time</CardTitle>
-        <div className="flex w-full min-w-0 flex-col gap-1 md:max-w-xl">
+        <div className="flex w-full min-w-0 flex-col gap-1 md:max-w-xl easy:md:max-w-none easy:lg:max-w-xl">
           <Label htmlFor="highlight-players">Highlight up to five players</Label>
           <MultiSelect
             id="highlight-players"

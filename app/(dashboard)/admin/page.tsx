@@ -2,6 +2,7 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@clerk/nextjs';
 import { formatDistanceToNowStrict } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
@@ -72,7 +73,13 @@ function syncLine(s: SyncStatusView, closed: boolean): string {
 }
 
 function AutoUpdateStatus({ season }: { season: number }) {
-  const { data } = useQuery({ queryKey: ['admin-sync-status', season], queryFn: () => getSyncStatus(season) });
+  const { isLoaded, isSignedIn } = useAuth();
+  const { data, isError } = useQuery({
+    queryKey: ['admin-sync-status', season],
+    queryFn: () => getSyncStatus(season),
+    enabled: isLoaded && !!isSignedIn
+  });
+  if (isError) return <p className="text-sm text-muted-foreground">Could not load the auto-update status. Reload the page to try again.</p>;
   if (!data) return null;
   return <p className="text-sm text-muted-foreground">{syncLine(data, !!seasonConfigs.find((c) => c.season === season)?.closed)}</p>;
 }

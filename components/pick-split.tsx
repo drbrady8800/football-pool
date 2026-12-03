@@ -27,17 +27,17 @@ export function PickSplit({ split, home, away }: { split: Split; home: SplitTeam
     { key: "other", n: split.other, style: { backgroundColor: "var(--chart-muted)" } }
   ].filter((s) => s.n > 0);
   return (
-    <MoreDetails label={`More: who picked ${home.name} or ${away.name}`}>
-    <div role="img" aria-label={aria} className="flex w-full max-w-xs flex-col gap-1">
-      <div className="flex h-2 gap-0.5 overflow-hidden rounded-pill">
+    <MoreDetails label="More: who picked what">
+    <div role="img" aria-label={aria} className="flex w-full min-w-0 flex-col gap-1 bg-transparent">
+      <div className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-pill">
         {segments.map((s) => (
           <span key={s.key} style={{ ...s.style, flexGrow: s.n }} className="h-full" />
         ))}
       </div>
-      <p aria-hidden className="flex justify-between gap-2 text-sm text-ink">
-        <span>{label(home)} {pct(split.home, split.pickers)}% ({split.home})</span>
+      <p aria-hidden className="flex justify-between gap-2 text-xs text-ink">
+        <span className="min-w-0">{label(home)} {pct(split.home, split.pickers)}% ({split.home})</span>
         {split.other > 0 && <span>Other {split.other}</span>}
-        <span>{label(away)} {pct(split.away, split.pickers)}% ({split.away})</span>
+        <span className="min-w-0 text-right">{label(away)} {pct(split.away, split.pickers)}% ({split.away})</span>
       </p>
     </div>
     </MoreDetails>
