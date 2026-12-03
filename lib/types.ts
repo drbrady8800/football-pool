@@ -17,3 +17,13 @@ export type Prediction = {
   userId: string;
   score: number;
 };
+
+export type SeasonHistory = {
+  season: number;
+  points: number;
+  rank: number | null;
+  tied: boolean;
+  players: number;
+  maxPoints: number | null;
+  predictionPoints: number;
+};

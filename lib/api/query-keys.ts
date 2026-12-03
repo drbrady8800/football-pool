@@ -22,7 +22,8 @@ export const queryKeys = {
   },
   users: {
     list: (season: number) => ["users", "list", season] as const,
-    detail: (userId: string) => ["users", userId] as const
+    detail: (userId: string) => ["users", userId] as const,
+    history: (userId: string) => ["users", userId, "history"] as const
   }
 };
 

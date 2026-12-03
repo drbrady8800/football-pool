@@ -1,7 +1,9 @@
 import { eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 
 import db from "@/db/db";
 import games from "@/db/schema/games";
+import { seasonTag } from "@/db/utils/season-standings";
 import { ingestGames, updateGames } from "@/db/utils/ingest-games";
 import { NoSeasonConfigError } from "@/config/seasons";
 import { errorMessage } from "@/lib/server/error-message";
@@ -62,6 +64,7 @@ export const POST = withAdmin(async (request: Request) => {
     }
     
     const report = await ingestGames({ year: year });
+    revalidateTag(seasonTag(year), { expire: 0 });
 
     // message stays top-level for an admin tab loaded before this deploy
     return Response.json(
@@ -98,6 +101,7 @@ export const PUT = withAdmin(async (request: Request) => {
     }
     
     const report = await updateGames({ year: year });
+    revalidateTag(seasonTag(year), { expire: 0 });
 
     // message stays top-level for an admin tab loaded before this deploy
     return Response.json(

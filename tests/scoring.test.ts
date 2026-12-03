@@ -300,3 +300,12 @@ test("hasSpread: false when empty or all points equal, true otherwise", () => {
   assert.equal(hasSpread([st(3), st(3)]), false);
   assert.equal(hasSpread([st(3), st(4)]), true);
 });
+
+test("rank: players with equal points share it and the next rank is skipped, like the leaderboard", () => {
+  const r = s.rankByPoints([["a", 9], ["b", 7], ["c", 7], ["d", 5]].map(([userId, points]) => ({ userId, points }) as { userId: string; points: number }));
+  assert.deepEqual(r, { a: { rank: 1, tied: false }, b: { rank: 2, tied: true }, c: { rank: 2, tied: true }, d: { rank: 4, tied: false } });
+  assert.deepEqual(s.rankByPoints([]), {});
+});
+test("ordinals", () => {
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 111].map(s.formatOrdinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "111th"]);
+});

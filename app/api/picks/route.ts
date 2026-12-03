@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { eq, and } from "drizzle-orm";
 
@@ -5,6 +6,7 @@ import db from "@/db/db";
 import picks from "@/db/schema/picks";
 import { NoSeasonConfigError } from "@/config/seasons";
 import { publicUserColumns } from "@/db/types";
+import { seasonTag } from "@/db/utils/season-standings";
 import { ingestPicks } from "@/db/utils/ingest-picks";
 import { PicksImportError } from "@/lib/picks-import";
 import { errorMessage } from "@/lib/server/error-message";
@@ -108,6 +110,7 @@ export const POST = withAdmin(async (request: Request) => {
     // Convert the file to text
     const text = await file.text();
     const report = await ingestPicks({ year: year, csvContent: text });
+    revalidateTag(seasonTag(year), { expire: 0 });
     
     return Response.json(
       { message: report.message, report },

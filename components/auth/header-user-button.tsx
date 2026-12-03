@@ -1,7 +1,7 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
-import { ListChecks } from "lucide-react";
+import { History, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -23,6 +23,11 @@ export function HeaderUserButton({ playerId }: { playerId: string | null }) {
               label="Your picks"
               labelIcon={<ListChecks className="h-4 w-4" />}
               href={`/leaderboard/${playerId}`}
+            />
+            <UserButton.Link
+              label="My history"
+              labelIcon={<History className="h-4 w-4" />}
+              href={`/leaderboard/${playerId}#history`}
             />
           </UserButton.MenuItems>
         )}

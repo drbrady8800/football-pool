@@ -174,3 +174,24 @@ export function computeStandings(
   }
   return standings.sort(compareStandings);
 }
+
+// Equal points share a rank and the next rank is skipped (1, 2, 2, 4). The tiebreaker orders but never splits a rank.
+export function rankByPoints(
+  standings: { userId: string; points: number }[]
+): Record<string, { rank: number; tied: boolean }> {
+  const sorted = [...standings].sort((a, b) => b.points - a.points);
+  const result: Record<string, { rank: number; tied: boolean }> = {};
+  sorted.forEach((s) => {
+    const first = sorted.findIndex((x) => x.points === s.points);
+    const tied = sorted.filter((x) => x.points === s.points).length > 1;
+    result[s.userId] = { rank: first + 1, tied };
+  });
+  return result;
+}
+
+export function formatOrdinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  const suffix = { 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th";
+  return `${n}${suffix}`;
+}

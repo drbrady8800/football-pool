@@ -1,4 +1,7 @@
+import { revalidateTag } from "next/cache";
+
 import { MergeError, previewMerge, mergePlayers, type MergeConfirm } from "@/db/utils/merge-players";
+import { seasonTag } from "@/db/utils/season-standings";
 import { withAdmin } from "@/lib/server/viewer";
 import { isUuid } from "@/lib/utils";
 
@@ -54,7 +57,9 @@ export const POST = withAdmin(async (request: Request, { params }: Context) => {
   const { into, confirm } = (body ?? {}) as { into?: unknown; confirm?: unknown };
   if (!isUuid(userId) || typeof into !== "string" || !isUuid(into) || userId === into || !isConfirm(confirm)) return badIds();
   try {
-    return Response.json({ summary: await mergePlayers(userId, into, confirm) });
+    const summary = await mergePlayers(userId, into, confirm);
+    for (const { season } of summary.seasons) revalidateTag(seasonTag(season), { expire: 0 });
+    return Response.json({ summary });
   } catch (error) {
     return failure(error);
   }

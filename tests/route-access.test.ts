@@ -18,7 +18,8 @@ const EXPECTED: Record<string, Record<string, Guard>> = {
   "standings/all": { GET: "withPublic" },
   "teams": { POST: "withAdmin", PUT: "withAdmin" },
   "users": { GET: "withPublic" },
-  "users/[userId]": { GET: "withPublic" }
+  "users/[userId]": { GET: "withPublic" },
+  "users/[userId]/history": { GET: "withPublic" }
 };
 const routes = globSync("app/api/**/route.{ts,tsx,js,jsx}").map((file) => ({
   name: file.replaceAll("\\", "/").replace(/^app\/api\/|\/route\.\w+$/g, ""),

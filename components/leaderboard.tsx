@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useYear } from "@/lib/contexts/year-context"
 import { useStandings } from "@/lib/api/hooks/use-standings"
+import { rankByPoints } from "@/lib/scoring"
 import { type Standing } from "@/lib/types"
 import { isLastPlace, isFirstPlace, hasSpread } from '@/lib/utils';
 
@@ -70,6 +71,7 @@ export default function Leaderboard({
   // Sort by total points to determine overall rankings
   const totalPointsStandings = [...displayStandings].sort((a, b) => b.points - a.points);
   const spread = hasSpread(displayStandings)
+  const totalRanks = rankByPoints(displayStandings)
   
   // Create the sorted list based on selected sort method
   const sortedStandings = [...displayStandings].sort((a, b) => {
@@ -90,16 +92,11 @@ export default function Leaderboard({
           
           // Calculate display rank based on current sort method
           const previousPlayer = index > 0 ? sortedStandings[index - 1] : null
-          const displayRank = previousPlayer && 
-            (sortBy === 'max' 
-              ? previousPlayer.maxPoints === standing.maxPoints
-              : previousPlayer.points === standing.points)
-            ? sortedStandings.findIndex(s => 
-                sortBy === 'max' 
-                  ? s.maxPoints === standing.maxPoints
-                  : s.points === standing.points
-              ) + 1
-            : index + 1
+          const displayRank = sortBy === 'max'
+            ? (previousPlayer && previousPlayer.maxPoints === standing.maxPoints
+                ? sortedStandings.findIndex(s => s.maxPoints === standing.maxPoints) + 1
+                : index + 1)
+            : totalRanks[standing.userId].rank
 
           return (
             <Link
