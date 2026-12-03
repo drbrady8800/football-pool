@@ -22,7 +22,7 @@ export function SketchMark({ variant = 'underline', className }: { variant?: 'un
       preserveAspectRatio="none"
       className={cn(
         'pointer-events-none absolute overflow-visible text-pen motion-safe:animate-[sketch-reveal_280ms_ease-out_both]',
-        underline ? 'inset-x-[-0.1rem] -bottom-1.5 h-2' : 'inset-[-0.25rem]',
+        underline ? '-left-1 w-[calc(100%+8px)] -bottom-1.5 h-2' : '-inset-1 size-[calc(100%+8px)]',
         className
       )}
     >

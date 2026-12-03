@@ -123,7 +123,7 @@ export function NavItem({ href, label, children }: NavItemProps) {
       )}
     >
       {children}
-      <span className="relative">
+      <span className="relative self-center">
         {label}
         {active && <SketchMark />}
       </span>
@@ -182,7 +182,7 @@ export function MobileNav({ signedOut = false }: { signedOut?: boolean }) {
                   )}
                 >
                   {item.icon}
-                  <span className="relative">
+                  <span className="relative self-center">
                     {item.label}
                     {active && <SketchMark />}
                   </span>

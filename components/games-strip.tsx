@@ -65,7 +65,7 @@ export function GamesStrip({ games, live }: { games: GameWithTeams[]; live?: Sco
             <div className="flex flex-1 gap-2">
               {group.games.map((game) => (
                 <div key={game.id} lang="en" className="w-64 shrink-0">
-                  <InfoGameCard game={game} className="h-full mb-0" />
+                  <InfoGameCard game={game} className="h-full mb-0 flex flex-col" />
                 </div>
               ))}
             </div>
