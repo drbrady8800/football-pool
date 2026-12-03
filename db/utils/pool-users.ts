@@ -163,11 +163,11 @@ export async function listAdminPlayers(): Promise<AdminPlayer[]> {
   return rows.map(({ clerkUserId, ...row }) => ({ ...row, linked: clerkUserId !== null }));
 }
 
-// Frees the row for a new claimant: no account, no address, not an admin.
+// Frees the row for a new claimant: no account, no address, not an admin, default text size.
 export async function unlinkPlayer(id: string): Promise<boolean> {
   const rows = await db
     .update(users)
-    .set({ clerkUserId: null, email: null, isAdmin: false })
+    .set({ clerkUserId: null, email: null, isAdmin: false, easyMode: false })
     .where(eq(users.id, id))
     .returning({ id: users.id });
   return rows.length === 1;

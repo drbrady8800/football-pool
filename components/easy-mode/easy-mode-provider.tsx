@@ -31,6 +31,13 @@ export function EasyModeProvider({
 }) {
   const router = useRouter();
   const [easy, setEasyState] = useState(initial);
+  // The server's answer changes on sign-in, sign-out and refresh: follow it
+  // (adjusting state during render, not in an effect).
+  const [seenInitial, setSeenInitial] = useState(initial);
+  if (seenInitial !== initial) {
+    setSeenInitial(initial);
+    setEasyState(initial);
+  }
   const mutation = useMutation({ mutationFn: saveEasyMode });
 
   const setEasy = useCallback(
