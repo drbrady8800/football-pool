@@ -1,7 +1,8 @@
 "use client"
 
 import React from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
+import { PageShell, PageHeading } from "@/components/page"
 import { Label } from "@/components/ui/label"
 import PointsTrend from "@/components/points-trend"
 import MultiSelect from "@/components/multi-select"
@@ -28,9 +29,10 @@ function Trends({ year }: { year: number }) {
   const selected = effective.filter((id): id is string => id !== null)
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <CardTitle className="shrink-0">Standings over time</CardTitle>
+    <PageShell>
+      <PageHeading
+        title="Standings over time"
+        actions={
         <div className="flex w-full min-w-0 flex-col gap-1 md:max-w-xl">
           <Label htmlFor="highlight-players">Highlight up to five players</Label>
           <MultiSelect
@@ -42,12 +44,15 @@ function Trends({ year }: { year: number }) {
             onChange={(ids) => setSlots(assignSlots(effective, ids))}
           />
         </div>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-6">
+        }
+      />
+      <Card>
+      <CardContent className="flex flex-col gap-6 pt-4 sm:pt-6">
         <TrendRangeControl rows={rows} range={range} onChange={setRange} />
         <PointsTrend highlights={effective} range={range} />
       </CardContent>
     </Card>
+    </PageShell>
   )
 }
 

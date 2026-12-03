@@ -8,9 +8,6 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useYear } from '@/lib/contexts/year-context';
@@ -23,6 +20,7 @@ import { type GameSyncReport, type PicksImportReport } from '@/lib/admin-report'
 import { seasonConfigs } from '@/config/seasons';
 import { getSyncStatus, type SyncStatusView } from '@/lib/api/scoreboard';
 import { useAdminMutation } from '@/lib/api/hooks/use-admin';
+import { PageShell, PageHeading, SectionHeading } from '@/components/page';
 
 interface LoadingButtonProps<T extends { message: string }> {
   season: number;
@@ -114,14 +112,12 @@ export default function AdminPage() {
   };
 
   return (
-    <Card className="w-full max-w-2xl">
-      <CardHeader>
-        <CardTitle>Admin Actions</CardTitle>
-        <CardDescription>Manage system data and operations for {year}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 align-center">
+    <PageShell narrow>
+    <PageHeading title="Admin" description={`Manage system data and operations for ${year}`} />
+    <Card>
+      <CardContent className="flex flex-col gap-4 p-4 sm:p-6">
         <PlayersSection />
-        <h2 className="text-lg font-semibold">Teams</h2>
+        <SectionHeading className="text-xl">Teams</SectionHeading>
         <div className="flex grow flex-col gap-4 sm:flex-row">
           <LoadingButton 
             season={year}
@@ -136,7 +132,7 @@ export default function AdminPage() {
             loadingText="Updating Teams"
           />
         </div>
-        <h2 className="text-lg font-semibold">Games</h2>
+        <SectionHeading className="text-xl">Games</SectionHeading>
         <div className="flex grow flex-col gap-4 sm:flex-row">
           <LoadingButton 
             season={year}
@@ -157,7 +153,7 @@ export default function AdminPage() {
         </div>
         <AutoUpdateStatus season={year} />
         {gamesReport && <ImportReport report={gamesReport} ref={gamesMessage} />}
-        <h2 className="text-lg font-semibold">Picks</h2>
+        <SectionHeading className="text-xl">Picks</SectionHeading>
         <div className="flex grow flex-col gap-4 sm:flex-row">
           <Input 
             type="file" 
@@ -185,5 +181,6 @@ export default function AdminPage() {
         {picksError && <ImportError message={picksError} />}
       </CardContent>
     </Card>
+    </PageShell>
   );
 }

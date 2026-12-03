@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 
+import { PageShell } from "@/components/page";
 import { BracketView } from "@/components/bracket/bracket-view";
 
 export default function BracketPage() {
   return (
-    <div className="w-full mx-auto px-4">
+    <PageShell>
       <Suspense>
         <BracketView />
       </Suspense>
-    </div>
+    </PageShell>
   );
 }

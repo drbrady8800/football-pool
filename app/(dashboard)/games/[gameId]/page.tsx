@@ -15,6 +15,7 @@ import { PicksHidden } from '@/components/picks-hidden';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type PickWithGameTeamUser } from '@/db/types';
+import { PageShell, PageHeading, SectionHeading } from '@/components/page';
 
 function HeaderSplit({ game, year }: { game: GameWithTeams; year: number }) {
   const summaries = usePickSummaries(year);
@@ -38,7 +39,7 @@ export default function GameIdPage({
 
   if (loading) {
     return (
-      <div className="w-full max-w-4xl mx-auto">
+      <PageShell narrow>
         <Card>
           <CardContent className="p-8">
             <div className="space-y-4">
@@ -64,7 +65,7 @@ export default function GameIdPage({
             </div>
           </CardContent>
         </Card>
-      </div>
+      </PageShell>
     );
   }
 
@@ -74,7 +75,8 @@ export default function GameIdPage({
 
   if (picksQuery.data?.hidden) {
     return (
-      <div className="w-full max-w-4xl mx-auto px-4 space-y-8">
+      <PageShell narrow className="gap-8">
+        <PageHeading title={game.name} />
         <Card>
           <CardHeader className="pb-0">
             <InfoGameCard game={game} isHeader={true} />
@@ -87,7 +89,7 @@ export default function GameIdPage({
             <PicksHidden window={picksQuery.data.window} />
           </CardContent>
         </Card>
-      </div>
+      </PageShell>
     );
   }
 
@@ -137,7 +139,8 @@ export default function GameIdPage({
     const awayTeamPicks = picks.filter(pick => pick.winningTeamId === awayTeamId);
 
     return (
-      <div className="w-full max-w-4xl mx-auto space-y-8">
+      <PageShell narrow className="gap-8">
+        <PageHeading title={game.name} />
         <Card>
           <CardHeader className="pb-0">
             <InfoGameCard game={game} isHeader={true} />
@@ -153,7 +156,7 @@ export default function GameIdPage({
                       className="w-3 h-3 rounded-full"
                       style={{ backgroundColor: game.homeTeam.primaryColor }}
                     />
-                    <h3 className="font-semibold text-lg">{game.homeTeam.name} Picks</h3>
+                    <SectionHeading level={3} className="text-lg">{game.homeTeam.name} Picks</SectionHeading>
                   </div>
                   <div className="bg-drained text-drained-foreground rounded-pill px-2 py-0.5 text-xs">
                     {homeTeamPicks.length}
@@ -164,7 +167,7 @@ export default function GameIdPage({
                     <SeasonLink 
                       key={pick.id}
                       href={`/leaderboard/${pick.userId}`}
-                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
+                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-control transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex min-w-0 flex-1 items-center justify-between gap-1 cursor-pointer">
                         <span className="truncate">{pick.user.name}</span>
@@ -183,7 +186,7 @@ export default function GameIdPage({
                       className="w-3 h-3 rounded-full"
                       style={{ backgroundColor: game.awayTeam.primaryColor }}
                     />
-                    <h3 className="font-semibold text-lg">{game.awayTeam.name} Picks</h3>
+                    <SectionHeading level={3} className="text-lg">{game.awayTeam.name} Picks</SectionHeading>
                   </div>
                   <div className="bg-drained text-drained-foreground rounded-pill px-2 py-0.5 text-xs">
                     {awayTeamPicks.length}
@@ -194,7 +197,7 @@ export default function GameIdPage({
                     <SeasonLink 
                       key={pick.id}
                       href={`/leaderboard/${pick.userId}`}
-                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
+                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-control transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex min-w-0 flex-1 items-center justify-between gap-1">
                         <span className="truncate">{pick.user.name}</span>
@@ -207,13 +210,14 @@ export default function GameIdPage({
             </div>
           </CardContent>
         </Card>
-      </div>
+      </PageShell>
     );
   }
 
   // Multi-team layout for bracket scenarios or invalid picks
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-8">
+    <PageShell narrow className="gap-8">
+      <PageHeading title={game.name} />
       <Card>
         <CardHeader className="pb-0">
           <InfoGameCard game={game} isHeader={true} />
@@ -229,7 +233,7 @@ export default function GameIdPage({
                       className="w-3 h-3 rounded-full"
                       style={{ backgroundColor: team.primaryColor }}
                     />
-                    <h3 className="font-semibold text-lg truncate">{team.name} Picks</h3>
+                    <SectionHeading level={3} className="truncate">{team.name} Picks</SectionHeading>
                   </div>
                   <div className="bg-drained text-drained-foreground rounded-pill px-2 py-0.5 text-xs">
                     {teamPicks.length}
@@ -240,7 +244,7 @@ export default function GameIdPage({
                     <SeasonLink 
                       key={pick.id}
                       href={`/leaderboard/${pick.userId}`}
-                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
+                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-control transition-colors ${getPickStatusClass(pick)}`}
                     >
                       <span className="flex min-w-0 flex-1 items-center justify-between gap-1">
                         <span className="truncate">{pick.user.name}</span>
@@ -254,6 +258,6 @@ export default function GameIdPage({
           </div>
         </CardContent>
       </Card>
-    </div>
+    </PageShell>
   );
 }

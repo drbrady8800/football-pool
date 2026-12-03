@@ -3,6 +3,7 @@ import React from 'react';
 
 import { useYear } from '@/lib/contexts/year-context';
 import { useGames } from '@/lib/api/hooks/use-games';
+import { PageShell, PageHeading } from '@/components/page';
 import GameList from '@/components/games-list';
 import { EmptyState } from '@/components/states/empty-state';
 
@@ -18,7 +19,8 @@ export default function GamesPage() {
   const initialized = !isLoading
 
   return (
-    <div className="w-full mx-auto space-y-8">
+    <PageShell className="gap-8">
+      <PageHeading title="Games" />
       {initialized && games.length === 0 ? (
         <EmptyState title="No games yet for this season." />
       ) : (
@@ -31,6 +33,6 @@ export default function GamesPage() {
           )}
         </>
       )}
-    </div>
+    </PageShell>
   );
 }

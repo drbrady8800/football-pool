@@ -17,6 +17,7 @@ import MultiSelect from '@/components/multi-select';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { PageShell, PageHeading, SectionHeading } from '@/components/page';
 
 const MAX_OPPONENTS = 3;
 
@@ -69,8 +70,8 @@ function Compare() {
   const rows = compareRows(data, [meChosen, ...vs]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl font-bold">Compare</h1>
+    <PageShell>
+      <PageHeading title="Compare" />
       <div className="grid gap-4 sm:grid-cols-2 easy:grid-cols-1">
         {!viewerId || !known.has(viewerId) || meParam ? (
           <div className="flex flex-col gap-2">
@@ -119,6 +120,6 @@ function Compare() {
           <CompareTable rows={rows} players={[meChosen, ...vs].map((id) => ({ id, name: id === meChosen ? `${nameOf(id)} (you)` : nameOf(id) }))} games={data.games} teams={data.teams} />
         </>
       )}
-    </div>
+    </PageShell>
   );
 }

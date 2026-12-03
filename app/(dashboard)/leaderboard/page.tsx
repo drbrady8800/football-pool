@@ -1,11 +1,6 @@
 "use client"
 import React from "react"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { PageShell, PageHeading } from "@/components/page"
 import {
   Select,
   SelectContent,
@@ -26,13 +21,11 @@ export default function LeaderboardPage() {
   const totalGames = games.filter(game => game.isComplete).length
   
   return (
-    <Card className="w-full max-w-4xl mx-auto">
-      <CardHeader>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full">
-          <div>
-            <CardTitle className="text-2xl leading-8 font-bold">Leaderboard</CardTitle>
-          </div>
-          <div className="flex gap-2 flex-col sm:flex-row">
+    <PageShell narrow>
+      <PageHeading
+        title="Leaderboard"
+        actions={
+          <>
             <Select
               value={sortBy}
               onValueChange={(value: 'total' | 'max') => setSortBy(value)}
@@ -67,12 +60,10 @@ export default function LeaderboardPage() {
                 <SelectItem value="-1">All Games</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <Leaderboard gameCount={gameCount} sortBy={sortBy} />
-      </CardContent>
-    </Card>
+          </>
+        }
+      />
+      <Leaderboard gameCount={gameCount} sortBy={sortBy} />
+    </PageShell>
   )
 }
