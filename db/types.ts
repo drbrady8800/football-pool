@@ -8,7 +8,7 @@ import users from '@/db/schema/users';
 
 // Games
 export type Game = InferSelectModel<typeof games>;
-export type GameWithTeams = Game & { homeTeam: InferSelectModel<typeof teams>, awayTeam: InferSelectModel<typeof teams> };
+export type GameWithTeams = Game & { homeTeam: Team | null, awayTeam: Team | null };
 
 // Picks
 export type Pick = InferSelectModel<typeof picks>;

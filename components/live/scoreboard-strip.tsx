@@ -34,7 +34,7 @@ export function ScoreboardStrip() {
   }
   if (!data || data.games.length === 0) return null;
 
-  const pickByGame = new Map((picks.data ?? []).map((p) => [p.gameId, p.winningTeamId]));
+  const pickByGame = new Map((picks.data?.picks ?? []).map((p) => [p.gameId, p.winningTeamId]));
   const updated = data.updatedAt
     ? `Updated ${formatDistanceToNowStrict(new Date(data.updatedAt), { addSuffix: true })}`
     : "Updating";

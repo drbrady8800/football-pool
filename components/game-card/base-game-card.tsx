@@ -11,10 +11,14 @@ import { getTint, orderSides } from './card-logic';
 // Common types
 export type GameStatus = 'correct' | 'incorrect' | 'pending' | 'none';
 
-export const genericTeam = {
+export const genericTeam: Team = {
   id: 'N/A',
-  name: 'TBD',
-  mascot: 'TBD',
+  abbreviation: 'TBD',
+  conference: '',
+  division: '',
+  location: null,
+  name: 'To be decided',
+  mascot: '',
   logoUrl: '/placeholder-logo.svg',
   primaryColor: '#111111',
   secondaryColor: '#e2e2e2',
@@ -63,6 +67,8 @@ interface BaseGameCardProps {
   selectedTeamId?: string;
   selectable?: boolean;
   onTeamSelect?: (teamId: string) => void;
+  // Words for a side with no team yet (e.g. "Winner of Rose Bowl"); default "To be decided".
+  undecidedLabels?: { home?: string; away?: string };
 }
 
 export function BaseGameCard({
@@ -74,11 +80,12 @@ export function BaseGameCard({
   selectedTeamId,
   selectable = false,
   onTeamSelect,
+  undecidedLabels,
 }: BaseGameCardProps) {
   const { homeTeam, awayTeam, gameDate, homeTeamScore, awayTeamScore, isComplete, name } = game;
   const showScore = isComplete || (game.liveStatus === 'in_progress' && homeTeamScore != null && awayTeamScore != null);
-  const computedHomeTeam = homeTeam ?? genericTeam;
-  const computedAwayTeam = awayTeam ?? genericTeam;
+  const computedHomeTeam = homeTeam ?? (undecidedLabels?.home ? { ...genericTeam, name: undecidedLabels.home } : genericTeam);
+  const computedAwayTeam = awayTeam ?? (undecidedLabels?.away ? { ...genericTeam, name: undecidedLabels.away } : genericTeam);
   
   const [leftTeam, rightTeam, swapped] = orderSides(computedHomeTeam, computedAwayTeam, selectedTeamId, selectable);
   const leftTeamScore = swapped ? awayTeamScore : homeTeamScore;
@@ -88,8 +95,8 @@ export function BaseGameCard({
   const isGenericAwayTeam = !awayTeam;
 
   // A TBD team has no real id, so it can never be picked
-  const leftSelectable = selectable && leftTeam !== genericTeam;
-  const rightSelectable = selectable && rightTeam !== genericTeam;
+  const leftSelectable = selectable && leftTeam.id !== genericTeam.id;
+  const rightSelectable = selectable && rightTeam.id !== genericTeam.id;
 
   const handleTeamClick = (teamId: string, e: React.MouseEvent) => {
     if (selectable && onTeamSelect) {

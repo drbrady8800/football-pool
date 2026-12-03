@@ -61,5 +61,13 @@ test("display game: a pick whose team missed the game shows the real final, TBD 
   assert.equal(getDisplayGame(real, C, A), real);
   const tbd = Object.freeze({ id: "g", isComplete: false, homeTeam: null, awayTeam: null }) as any;
   const d = getDisplayGame(tbd, C, A);
-  assert.deepEqual([d.homeTeam.id, d.awayTeam.id], ["C", "A"]);
+  assert.deepEqual([d.homeTeam!.id, d.awayTeam!.id], ["C", "A"]);
+});
+
+import { pickNeverReached } from "@/components/game-card/card-logic";
+test("never reached: only when both sides are confirmed teams and the pick is neither", () => {
+  assert.equal(pickNeverReached(["A", "B"], "C"), true);
+  assert.equal(pickNeverReached(["A", "B"], "A"), false);
+  assert.equal(pickNeverReached(["A", null], "C"), false);
+  assert.equal(pickNeverReached([null, null], "C"), false);
 });

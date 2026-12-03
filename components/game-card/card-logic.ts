@@ -40,3 +40,8 @@ export function orderSides<T extends { id: string }>(home: T, away: T, selectedT
   const swap = !selectable && selectedTeamId !== undefined && away.id === selectedTeamId && home.id !== selectedTeamId;
   return swap ? [away, home, true] : [home, away, false];
 }
+
+// True when a pick's team is not in a matchup that is fully known (both sides
+// are real, confirmed teams), so it can no longer reach the game.
+export const pickNeverReached = (confirmedSideIds: (string | null)[], pickedTeamId: string) =>
+  confirmedSideIds.length === 2 && confirmedSideIds.every((id) => id !== null) && !confirmedSideIds.includes(pickedTeamId);

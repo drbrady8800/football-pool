@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, globSync, readFileSync } from "node:fs";
+
+// A route "reads picks" when it, or an @/db/utils module it imports, touches the picks tables.
+const READS = /schema\/(picks|scorePredictions)|query\.(picks|scorePredictions)/;
+const HIDES = /loadPicksWindow|picksWindow\(|isLocked\(|hideUntilLock/;
+const ALLOWED: Record<string, string> = {
+  "standings/all": "points of finished games only",
+  "scoreboard": "per-game pick counts, no names, each withheld until that game kicks off (db/utils/scoreboard.ts, lib/scoreboard.ts; if-it-ended-now only for live games)",
+  "onboarding": "links a Clerk account to a player; reads only each player's latest season with picks (pool-users)",
+  "admin/users": "admin list; reads only each player's latest season with picks (pool-users)",
+  "admin/users/[userId]/unlink": "admin write, returns no picks",
+  "users": "who has picked, not what",
+  "users/[userId]/history": "season totals",
+  "admin/users/[userId]/merge": "admin, counts only"
+};
+
+function withImports(source: string): string {
+  const mods = [...source.matchAll(/from\s+["']@\/db\/utils\/([\w-]+)["']/g)].map((m) => `db/utils/${m[1]}.ts`);
+  return [source, ...mods.filter(existsSync).map((f) => readFileSync(f, "utf8"))].join("\n");
+}
+
+test("every route that reads picks hides other players' picks until lock", () => {
+  for (const file of globSync("app/api/**/route.ts")) {
+    const name = file.replaceAll("\\", "/").replace(/^app\/api\/|\/route\.ts$/g, "");
+    const all = withImports(readFileSync(file, "utf8"));
+    if (!READS.test(all) || name in ALLOWED) continue;
+    assert.match(all, HIDES, `${name} reads picks without the lock check; use loadPicksWindow or add it to ALLOWED with a reason`);
+  }
+});
