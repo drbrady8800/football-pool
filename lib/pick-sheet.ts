@@ -8,7 +8,8 @@ export type PickChoice = { gameId: string; winningTeamId: string };
 export type ClearedGamePick = ClearedPick & { gameId: string };
 export type PickSaveCode = "bad_request" | "bad_score" | "unknown_game" | "not_ready" | "not_playing" | "not_open" | "locked";
 export type PickSavePlan = {
-  upserts: Omit<StoredPick, "source">[];
+  // source is only set to "csv" for a playoff pick re-pointed without being chosen
+  upserts: (Omit<StoredPick, "source"> & { source?: "csv" })[];
   deletes: string[];
   cleared: ClearedGamePick[];
   picks: StoredPick[];
@@ -34,7 +35,6 @@ export function planPickSave({ bracket, games, stored, choices }: PlanInput): Pl
   const chosen = new Map<string, string>(); // gameId -> winner
   const cleared: ClearedGamePick[] = [];
   const bowlUpserts = new Map<string, Omit<StoredPick, "source">>();
-  let lastSlot: CfpSlot | null = null;
 
   for (const c of choices) {
     const g = gameById.get(c.gameId);
@@ -52,7 +52,6 @@ export function planPickSave({ bracket, games, stored, choices }: PlanInput): Pl
     const r = applyBracketPick(bracket, winners, slot, c.winningTeamId);
     if (!r.ok) return { ok: false, code: r.code, gameId: c.gameId };
     winners = r.winners;
-    lastSlot = slot;
     chosen.set(g.id, c.winningTeamId);
     for (const x of r.cleared) {
       const cg = gameBySlot.get(x.slot);
@@ -60,7 +59,7 @@ export function planPickSave({ bracket, games, stored, choices }: PlanInput): Pl
     }
   }
 
-  const upserts: Omit<StoredPick, "source">[] = [...bowlUpserts.values()].filter((u) => {
+  const upserts: PickSavePlan["upserts"] = [...bowlUpserts.values()].filter((u) => {
     const s = storedByGame.get(u.gameId);
     return !(s && s.source === "site" && s.winningTeamId === u.winningTeamId && s.losingTeamId === u.losingTeamId);
   });
@@ -71,20 +70,19 @@ export function planPickSave({ bracket, games, stored, choices }: PlanInput): Pl
       const s = storedByGame.get(g.id);
       const w = winners[slot as CfpSlot];
       if (w === undefined) {
-        if (s) {
-          deletes.push(g.id);
-          // a stored pick the lenient start already dropped is still named, never silent
-          if (!cleared.some((c) => c.gameId === g.id) && lastSlot !== null) {
-            cleared.push({ slot: slot as CfpSlot, team: s.winningTeamId, because: lastSlot, gameId: g.id });
-          }
-        }
+        // only a pick that one of the choices cleared goes; a stored pick that already
+        // did not fit the bracket is left alone, never blamed on an unrelated tap
+        if (s && cleared.some((c) => c.gameId === g.id)) deletes.push(g.id);
         continue;
       }
       const loser = pickedLoser(bracket, winners, slot as CfpSlot);
       if (loser === null) continue;
       const unchangedSite = s && s.source === "site" && s.winningTeamId === w && s.losingTeamId === loser;
-      if (chosen.has(g.id) ? !unchangedSite : !s || s.winningTeamId !== w || s.losingTeamId !== loser) {
-        upserts.push({ gameId: g.id, winningTeamId: w, losingTeamId: loser });
+      if (chosen.has(g.id)) {
+        if (!unchangedSite) upserts.push({ gameId: g.id, winningTeamId: w, losingTeamId: loser });
+      } else if (s && (s.winningTeamId !== w || s.losingTeamId !== loser)) {
+        // re-pointed, not chosen: a CSV pick stays a CSV pick
+        upserts.push({ gameId: g.id, winningTeamId: w, losingTeamId: loser, ...(s.source === "csv" ? { source: "csv" as const } : {}) });
       }
     }
   }
@@ -95,9 +93,9 @@ export function planPickSave({ bracket, games, stored, choices }: PlanInput): Pl
     .filter((p) => !gone.has(p.gameId))
     .map((p) => {
       const u = upsertById.get(p.gameId);
-      return u ? { ...u, source: "site" as const } : p;
+      return u ? { gameId: u.gameId, winningTeamId: u.winningTeamId, losingTeamId: u.losingTeamId, source: u.source ?? ("site" as const) } : p;
     });
-  for (const u of upserts) if (!storedByGame.has(u.gameId)) picks.push({ ...u, source: "site" });
+  for (const u of upserts) if (!storedByGame.has(u.gameId)) picks.push({ gameId: u.gameId, winningTeamId: u.winningTeamId, losingTeamId: u.losingTeamId, source: "site" });
   cleared.sort((a, b) => a.slot - b.slot);
   return { ok: true, plan: { upserts, deletes, cleared, picks } };
 }

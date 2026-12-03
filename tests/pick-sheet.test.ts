@@ -62,3 +62,23 @@ test("progress and messages", () => {
   assert.equal(pickProgress(g, g.slice(0, 27).map((x) => ({ gameId: x.id }))).label, "27 of 41 picked");
   assert.equal(pickSaveMessage("locked"), "Picks are locked. The first game has started, so this pick was not saved.");
 });
+test("a stored pick that never fit is left alone: not deleted, not blamed, not turned into a site pick", () => {
+  const stored: StoredPick[] = [
+    { gameId: "g2", winningTeamId: "t:Texas A&M", losingTeamId: "t:Miami", source: "site" },
+    { gameId: "g5", winningTeamId: "t:Miami", losingTeamId: "t:Ohio State", source: "csv" }
+  ];
+  const p = ok(plan(stored, [{ gameId: "g1", winningTeamId: games.find((g) => g.id === "g1")!.homeTeamId! }]));
+  assert.deepEqual([p.deletes, p.cleared], [[], []]);
+  assert.ok(p.picks.find((x) => x.gameId === "g5" && x.source === "csv"));
+  const q = ok(plan(stored, [{ gameId: "g2", winningTeamId: "t:Texas A&M" }]));
+  assert.deepEqual([q.deletes, q.cleared], [[], []]);
+});
+test("a CSV pick re-pointed without being chosen stays a CSV pick", () => {
+  const stored: StoredPick[] = [
+    { gameId: "g2", winningTeamId: "t:Miami", losingTeamId: "t:Texas A&M", source: "site" },
+    { gameId: "g5", winningTeamId: "t:Ohio State", losingTeamId: "t:Miami", source: "csv" }
+  ];
+  const p = ok(plan(stored, [{ gameId: "g2", winningTeamId: "t:Texas A&M" }]));
+  assert.deepEqual(p.upserts.find((u) => u.gameId === "g5"), { gameId: "g5", winningTeamId: "t:Ohio State", losingTeamId: "t:Texas A&M", source: "csv" });
+  assert.equal(p.picks.find((x) => x.gameId === "g5")?.source, "csv");
+});

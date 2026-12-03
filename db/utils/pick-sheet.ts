@@ -1,12 +1,11 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
 
-import { getSeasonConfig } from "@/config/seasons";
 import db from "@/db/db";
 import games from "@/db/schema/games";
 import picks from "@/db/schema/picks";
 import scorePredictions from "@/db/schema/scorePredictions";
-import teams from "@/db/schema/teams";
+import { loadSeasonBracket } from "@/db/utils/season-bracket";
 import { loadPicksWindow } from "@/db/utils/pick-lock";
 import { seasonTag } from "@/db/utils/season-standings";
 import { picksWindow, type PicksWindow } from "@/lib/pick-lock";
@@ -17,7 +16,6 @@ import {
   type PickSaveCode,
   type StoredPick
 } from "@/lib/pick-sheet";
-import { toIdBracket } from "@/lib/user-bracket";
 
 export type PickSheet = {
   season: number;
@@ -72,6 +70,7 @@ export async function savePickSheet(
   season: number,
   body: { choices: PickChoice[]; score?: number }
 ): Promise<{ sheet: PickSheet; cleared: ClearedGamePick[] }> {
+  const loaded = body.choices.length > 0 ? await loadSeasonBracket(season) : { bracket: null };
   const cleared = await db.transaction(async (tx) => {
     // one save at a time per player and season: quick taps and two tabs run in order
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`picks:${userId}:${season}`}))`);
@@ -86,11 +85,7 @@ export async function savePickSheet(
 
     let planned: ClearedGamePick[] = [];
     if (body.choices.length > 0) {
-      const config = getSeasonConfig(season);
-      const names = [...new Set((config?.bracket ?? []).flatMap((s) => s.entrants.flatMap((e) => ("team" in e ? [e.team] : []))))];
-      const teamRows = names.length ? await tx.select({ id: teams.id, name: teams.name }).from(teams).where(inArray(teams.name, names)) : [];
-      const idByName = new Map(teamRows.map((t) => [t.name, t.id]));
-      const bracket = config?.bracket && names.every((n) => idByName.has(n)) ? toIdBracket(config.bracket, idByName) : null;
+      const bracket = loaded.bracket ? loaded.bracket.slots : null;
       const stored = await tx
         .select({ gameId: picks.gameId, winningTeamId: picks.winningTeamId, losingTeamId: picks.losingTeamId, source: picks.source })
         .from(picks)
@@ -103,10 +98,10 @@ export async function savePickSheet(
       for (const u of plan.upserts) {
         await tx
           .insert(picks)
-          .values({ userId, gameId: u.gameId, winningTeamId: u.winningTeamId, losingTeamId: u.losingTeamId, source: "site", submittedAt: now, season })
+          .values({ userId, gameId: u.gameId, winningTeamId: u.winningTeamId, losingTeamId: u.losingTeamId, source: u.source ?? "site", submittedAt: now, season })
           .onConflictDoUpdate({
             target: [picks.userId, picks.gameId],
-            set: { winningTeamId: u.winningTeamId, losingTeamId: u.losingTeamId, source: "site", submittedAt: now, season }
+            set: { winningTeamId: u.winningTeamId, losingTeamId: u.losingTeamId, source: u.source ?? "site", submittedAt: now, season }
           });
       }
       if (plan.deletes.length > 0) {

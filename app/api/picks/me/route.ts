@@ -2,9 +2,15 @@ import { NextRequest } from "next/server";
 
 import { loadPickSheet, PickSaveError, savePickSheet } from "@/db/utils/pick-sheet";
 import { parsePickSaveBody, pickSaveMessage } from "@/lib/pick-sheet";
-import { errorMessage } from "@/lib/server/error-message";
 import { parseSeasonParam } from "@/lib/server/season-param";
 import { withUser } from "@/lib/server/viewer";
+
+// the score is the only thing wrong: it is present and the rest parses on its own
+function badScoreOnly(raw: unknown): boolean {
+  if (typeof raw !== "object" || raw === null || !("score" in raw)) return false;
+  const { score, ...rest } = raw as Record<string, unknown>;
+  return "choices" in rest ? parsePickSaveBody(rest) !== null : true;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +22,7 @@ export const GET = withUser(async (request: NextRequest, _context: unknown, user
     return Response.json({ sheet: await loadPickSheet(user.id, parsed.season) });
   } catch (error) {
     console.error("Error loading your picks:", error);
-    return Response.json({ error: "Couldn't load your picks", details: errorMessage(error) }, { status: 500 });
+    return Response.json({ error: "Couldn't load your picks" }, { status: 500 });
   }
 });
 
@@ -31,8 +37,7 @@ export const PUT = withUser(async (request: NextRequest, _context: unknown, user
   }
   const body = parsePickSaveBody(raw);
   if (!body) {
-    const scoreOnly = typeof raw === "object" && raw !== null && "score" in raw && !("choices" in raw);
-    const code = scoreOnly ? "bad_score" : "bad_request";
+    const code = badScoreOnly(raw) ? "bad_score" : "bad_request";
     return Response.json({ error: pickSaveMessage(code), code }, { status: 400 });
   }
   try {
@@ -43,6 +48,6 @@ export const PUT = withUser(async (request: NextRequest, _context: unknown, user
       return Response.json({ error: pickSaveMessage(error.code), code: error.code, ...(error.gameId ? { gameId: error.gameId } : {}) }, { status });
     }
     console.error("Error saving your picks:", error);
-    return Response.json({ error: "Couldn't save your picks", details: errorMessage(error) }, { status: 500 });
+    return Response.json({ error: "Couldn't save your picks" }, { status: 500 });
   }
 });
