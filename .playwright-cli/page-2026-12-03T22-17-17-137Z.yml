@@ -1,0 +1,637 @@
+- generic [active] [ref=f8e1]:
+  - generic [ref=f8e3]:
+    - banner [ref=f8e4]:
+      - generic [ref=f8e5]:
+        - button "Menu" [ref=f8e7] [cursor=pointer]
+        - generic [ref=f8e9]:
+          - combobox [ref=f8e10] [cursor=pointer]:
+            - generic [ref=f8e11]: Season
+            - generic: "2025"
+          - button "Open user menu" [ref=f8e16] [cursor=pointer]:
+            - img "UX Pass's logo" [ref=f8e19]
+    - main [ref=f8e21]:
+      - generic [ref=f8e22]:
+        - heading "Ed's picks First place" [level=1] [ref=f8e25]:
+          - generic [ref=f8e26]:
+            - generic [ref=f8e27]: Ed's picks
+            - img "First place" [ref=f8e28]
+        - generic [ref=f8e30]:
+          - generic [ref=f8e31]:
+            - generic [ref=f8e32]: 34 points
+            - paragraph [ref=f8e34]: "Tiebreaker guess: 48 total points in the final (actual 48)"
+          - region "History" [ref=f8e35]:
+            - heading "History" [level=2] [ref=f8e36]
+            - list [ref=f8e37]:
+              - listitem [ref=f8e38]:
+                - generic [ref=f8e39]:
+                  - generic [ref=f8e40]: "2025"
+                  - generic [ref=f8e41]:
+                    - generic [ref=f8e42]: Tied 1st of 32
+                    - generic [ref=f8e43]: 22 points, up to 33 possible
+              - listitem [ref=f8e44]:
+                - link "2024 Tied 12th of 34 20 points" [ref=f8e45] [cursor=pointer]:
+                  - /url: /leaderboard/575452b2-b25c-4070-bb12-027f387db1d0?year=2024
+                  - generic [ref=f8e46]: "2024"
+                  - generic [ref=f8e47]:
+                    - generic [ref=f8e48]: Tied 12th of 34
+                    - generic [ref=f8e49]: 20 points
+          - generic [ref=f8e51]:
+            - heading "Finished (33)" [level=2] [ref=f8e52]
+            - generic [ref=f8e61] [cursor=pointer]:
+              - generic [ref=f8e62]:
+                - generic [ref=f8e63]:
+                  - img "Oklahoma logo" [ref=f8e65]
+                  - generic [ref=f8e66]:
+                    - heading "Oklahoma" [level=3] [ref=f8e67]
+                    - paragraph [ref=f8e68]: Sooners
+                - generic [ref=f8e69]:
+                  - generic [ref=f8e70]:
+                    - heading "Alabama" [level=3] [ref=f8e71]
+                    - paragraph [ref=f8e72]: Crimson Tide
+                  - img "Alabama logo" [ref=f8e74]
+              - generic [ref=f8e76]:
+                - paragraph [ref=f8e77]: Dec 19, 2025
+                - generic [ref=f8e78]: 24 - 34
+              - generic [ref=f8e82]:
+                - heading "College Football Playoff First Round Game" [level=2] [ref=f8e83]
+                - generic [ref=f8e84]: 1 pt
+            - generic [ref=f8e93] [cursor=pointer]:
+              - generic [ref=f8e94]:
+                - generic [ref=f8e95]:
+                  - img "Texas A&M logo" [ref=f8e97]
+                  - generic [ref=f8e98]:
+                    - heading "Texas A&M" [level=3] [ref=f8e99]
+                    - paragraph [ref=f8e100]: Aggies
+                - generic [ref=f8e101]:
+                  - generic [ref=f8e102]:
+                    - heading "Miami" [level=3] [ref=f8e103]
+                    - paragraph [ref=f8e104]: Hurricanes
+                  - img "Miami logo" [ref=f8e106]
+              - generic [ref=f8e108]:
+                - paragraph [ref=f8e109]: Dec 20, 2025
+                - generic [ref=f8e110]: 3 - 10
+              - generic [ref=f8e114]:
+                - heading "College Football Playoff First Round Game" [level=2] [ref=f8e115]
+                - generic [ref=f8e116]: 1 pt
+            - generic [ref=f8e124] [cursor=pointer]:
+              - generic [ref=f8e125]:
+                - generic [ref=f8e126]:
+                  - img "Ole Miss logo" [ref=f8e128]
+                  - generic [ref=f8e129]:
+                    - heading "Ole Miss" [level=3] [ref=f8e130]
+                    - paragraph [ref=f8e131]: Rebels
+                - generic [ref=f8e132]:
+                  - generic [ref=f8e133]:
+                    - heading "Tulane" [level=3] [ref=f8e134]
+                    - paragraph [ref=f8e135]: Green Wave
+                  - img "Tulane logo" [ref=f8e137]
+              - generic [ref=f8e139]:
+                - paragraph [ref=f8e140]: Dec 20, 2025
+                - generic [ref=f8e141]: 41 - 10
+              - generic [ref=f8e145]:
+                - heading "College Football Playoff First Round Game" [level=2] [ref=f8e146]
+                - generic [ref=f8e147]: 1 pt
+            - generic [ref=f8e155] [cursor=pointer]:
+              - generic [ref=f8e156]:
+                - generic [ref=f8e157]:
+                  - img "Oregon logo" [ref=f8e159]
+                  - generic [ref=f8e160]:
+                    - heading "Oregon" [level=3] [ref=f8e161]
+                    - paragraph [ref=f8e162]: Ducks
+                - generic [ref=f8e163]:
+                  - generic [ref=f8e164]:
+                    - heading "James Madison" [level=3] [ref=f8e165]
+                    - paragraph [ref=f8e166]: Dukes
+                  - img "James Madison logo" [ref=f8e168]
+              - generic [ref=f8e170]:
+                - paragraph [ref=f8e171]: Dec 20, 2025
+                - generic [ref=f8e172]: 51 - 34
+              - generic [ref=f8e176]:
+                - heading "College Football Playoff First Round Game" [level=2] [ref=f8e177]
+                - generic [ref=f8e178]: 1 pt
+            - generic [ref=f8e186] [cursor=pointer]:
+              - generic [ref=f8e187]:
+                - generic [ref=f8e188]:
+                  - img "Minnesota logo" [ref=f8e190]
+                  - generic [ref=f8e191]:
+                    - heading "Minnesota" [level=3] [ref=f8e192]
+                    - paragraph [ref=f8e193]: Golden Gophers
+                - generic [ref=f8e194]:
+                  - generic [ref=f8e195]:
+                    - heading "New Mexico" [level=3] [ref=f8e196]
+                    - paragraph [ref=f8e197]: Lobos
+                  - img "New Mexico logo" [ref=f8e199]
+              - generic [ref=f8e201]:
+                - paragraph [ref=f8e202]: Dec 26, 2025
+                - generic [ref=f8e203]: 20 - 17
+              - generic [ref=f8e207]:
+                - heading "Rate Bowl" [level=2] [ref=f8e208]
+                - generic [ref=f8e209]: 1 pt
+            - generic [ref=f8e217] [cursor=pointer]:
+              - generic [ref=f8e218]:
+                - generic [ref=f8e219]:
+                  - img "UTSA logo" [ref=f8e221]
+                  - generic [ref=f8e222]:
+                    - heading "UTSA" [level=3] [ref=f8e223]
+                    - paragraph [ref=f8e224]: Roadrunners
+                - generic [ref=f8e225]:
+                  - generic [ref=f8e226]:
+                    - heading "Florida International" [level=3] [ref=f8e227]
+                    - paragraph [ref=f8e228]: Panthers
+                  - img "Florida International logo" [ref=f8e230]
+              - generic [ref=f8e232]:
+                - paragraph [ref=f8e233]: Dec 26, 2025
+                - generic [ref=f8e234]: 57 - 20
+              - generic [ref=f8e238]:
+                - heading "SERVPRO First Responder Bowl" [level=2] [ref=f8e239]
+                - generic [ref=f8e240]: 1 pt
+            - generic [ref=f8e248] [cursor=pointer]:
+              - generic [ref=f8e249]:
+                - generic [ref=f8e250]:
+                  - img "East Carolina logo" [ref=f8e252]
+                  - generic [ref=f8e253]:
+                    - heading "East Carolina" [level=3] [ref=f8e254]
+                    - paragraph [ref=f8e255]: Pirates
+                - generic [ref=f8e256]:
+                  - generic [ref=f8e257]:
+                    - heading "Pittsburgh" [level=3] [ref=f8e258]
+                    - paragraph [ref=f8e259]: Panthers
+                  - img "Pittsburgh logo" [ref=f8e261]
+              - generic [ref=f8e263]:
+                - paragraph [ref=f8e264]: Dec 27, 2025
+                - generic [ref=f8e265]: 23 - 17
+              - generic [ref=f8e269]:
+                - heading "Go Bowling Military Bowl" [level=2] [ref=f8e270]
+                - generic [ref=f8e271]: 1 pt
+            - generic [ref=f8e280] [cursor=pointer]:
+              - generic [ref=f8e281]:
+                - generic [ref=f8e282]:
+                  - img "Clemson logo" [ref=f8e284]
+                  - generic [ref=f8e285]:
+                    - heading "Clemson" [level=3] [ref=f8e286]
+                    - paragraph [ref=f8e287]: Tigers
+                - generic [ref=f8e288]:
+                  - generic [ref=f8e289]:
+                    - heading "Penn State" [level=3] [ref=f8e290]
+                    - paragraph [ref=f8e291]: Nittany Lions
+                  - img "Penn State logo" [ref=f8e293]
+              - generic [ref=f8e295]:
+                - paragraph [ref=f8e296]: Dec 27, 2025
+                - generic [ref=f8e297]: 10 - 22
+              - generic [ref=f8e301]:
+                - heading "Bad Boy Mowers Pinstripe Bowl" [level=2] [ref=f8e302]
+                - generic [ref=f8e303]: 1 pt
+            - generic [ref=f8e312] [cursor=pointer]:
+              - generic [ref=f8e313]:
+                - generic [ref=f8e314]:
+                  - img "UConn logo" [ref=f8e316]
+                  - generic [ref=f8e317]:
+                    - heading "UConn" [level=3] [ref=f8e318]
+                    - paragraph [ref=f8e319]: Huskies
+                - generic [ref=f8e320]:
+                  - generic [ref=f8e321]:
+                    - heading "Army" [level=3] [ref=f8e322]
+                    - paragraph [ref=f8e323]: Black Knights
+                  - img "Army logo" [ref=f8e325]
+              - generic [ref=f8e327]:
+                - paragraph [ref=f8e328]: Dec 27, 2025
+                - generic [ref=f8e329]: 16 - 41
+              - generic [ref=f8e333]:
+                - heading "Wasabi Fenway Bowl" [level=2] [ref=f8e334]
+                - generic [ref=f8e335]: 1 pt
+            - generic [ref=f8e343] [cursor=pointer]:
+              - generic [ref=f8e344]:
+                - generic [ref=f8e345]:
+                  - img "BYU logo" [ref=f8e347]
+                  - generic [ref=f8e348]:
+                    - heading "BYU" [level=3] [ref=f8e349]
+                    - paragraph [ref=f8e350]: Cougars
+                - generic [ref=f8e351]:
+                  - generic [ref=f8e352]:
+                    - heading "Georgia Tech" [level=3] [ref=f8e353]
+                    - paragraph [ref=f8e354]: Yellow Jackets
+                  - img "Georgia Tech logo" [ref=f8e356]
+              - generic [ref=f8e358]:
+                - paragraph [ref=f8e359]: Dec 27, 2025
+                - generic [ref=f8e360]: 25 - 21
+              - generic [ref=f8e364]:
+                - heading "Pop-Tarts Bowl" [level=2] [ref=f8e365]
+                - generic [ref=f8e366]: 1 pt
+            - generic [ref=f8e374] [cursor=pointer]:
+              - generic [ref=f8e375]:
+                - generic [ref=f8e376]:
+                  - img "Fresno State logo" [ref=f8e378]
+                  - generic [ref=f8e379]:
+                    - heading "Fresno State" [level=3] [ref=f8e380]
+                    - paragraph [ref=f8e381]: Bulldogs
+                - generic [ref=f8e382]:
+                  - generic [ref=f8e383]:
+                    - heading "Miami (OH)" [level=3] [ref=f8e384]
+                    - paragraph [ref=f8e385]: RedHawks
+                  - img "Miami (OH) logo" [ref=f8e387]
+              - generic [ref=f8e389]:
+                - paragraph [ref=f8e390]: Dec 27, 2025
+                - generic [ref=f8e391]: 18 - 3
+              - generic [ref=f8e395]:
+                - heading "Snoop Dogg Arizona Bowl" [level=2] [ref=f8e396]
+                - generic [ref=f8e397]: 1 pt
+            - generic [ref=f8e405] [cursor=pointer]:
+              - generic [ref=f8e406]:
+                - generic [ref=f8e407]:
+                  - img "North Texas logo" [ref=f8e409]
+                  - generic [ref=f8e410]:
+                    - heading "North Texas" [level=3] [ref=f8e411]
+                    - paragraph [ref=f8e412]: Mean Green
+                - generic [ref=f8e413]:
+                  - generic [ref=f8e414]:
+                    - heading "San Diego State" [level=3] [ref=f8e415]
+                    - paragraph [ref=f8e416]: Aztecs
+                  - img "San Diego State logo" [ref=f8e418]
+              - generic [ref=f8e420]:
+                - paragraph [ref=f8e421]: Dec 27, 2025
+                - generic [ref=f8e422]: 49 - 47
+              - generic [ref=f8e426]:
+                - heading "Isleta New Mexico Bowl" [level=2] [ref=f8e427]
+                - generic [ref=f8e428]: 1 pt
+            - generic [ref=f8e436] [cursor=pointer]:
+              - generic [ref=f8e437]:
+                - generic [ref=f8e438]:
+                  - img "Virginia logo" [ref=f8e440]
+                  - generic [ref=f8e441]:
+                    - heading "Virginia" [level=3] [ref=f8e442]
+                    - paragraph [ref=f8e443]: Cavaliers
+                - generic [ref=f8e444]:
+                  - generic [ref=f8e445]:
+                    - heading "Missouri" [level=3] [ref=f8e446]
+                    - paragraph [ref=f8e447]: Tigers
+                  - img "Missouri logo" [ref=f8e449]
+              - generic [ref=f8e451]:
+                - paragraph [ref=f8e452]: Dec 27, 2025
+                - generic [ref=f8e453]: 13 - 7
+              - generic [ref=f8e457]:
+                - heading "TaxSlayer Gator Bowl" [level=2] [ref=f8e458]
+                - generic [ref=f8e459]: 1 pt
+            - generic [ref=f8e468] [cursor=pointer]:
+              - generic [ref=f8e469]:
+                - generic [ref=f8e470]:
+                  - img "LSU logo" [ref=f8e472]
+                  - generic [ref=f8e473]:
+                    - heading "LSU" [level=3] [ref=f8e474]
+                    - paragraph [ref=f8e475]: Tigers
+                - generic [ref=f8e476]:
+                  - generic [ref=f8e477]:
+                    - heading "Houston" [level=3] [ref=f8e478]
+                    - paragraph [ref=f8e479]: Cougars
+                  - img "Houston logo" [ref=f8e481]
+              - generic [ref=f8e483]:
+                - paragraph [ref=f8e484]: Dec 27, 2025
+                - generic [ref=f8e485]: 35 - 38
+              - generic [ref=f8e489]:
+                - heading "Kinder's Texas Bowl" [level=2] [ref=f8e490]
+                - generic [ref=f8e491]: 1 pt
+            - generic [ref=f8e499] [cursor=pointer]:
+              - generic [ref=f8e500]:
+                - generic [ref=f8e501]:
+                  - img "Georgia Southern logo" [ref=f8e503]
+                  - generic [ref=f8e504]:
+                    - heading "Georgia Southern" [level=3] [ref=f8e505]
+                    - paragraph [ref=f8e506]: Eagles
+                - generic [ref=f8e507]:
+                  - generic [ref=f8e508]:
+                    - heading "App State" [level=3] [ref=f8e509]
+                    - paragraph [ref=f8e510]: Mountaineers
+                  - img "App State logo" [ref=f8e512]
+              - generic [ref=f8e514]:
+                - paragraph [ref=f8e515]: Dec 29, 2025
+                - generic [ref=f8e516]: 29 - 10
+              - generic [ref=f8e520]:
+                - heading "JLab Birmingham Bowl" [level=2] [ref=f8e521]
+                - generic [ref=f8e522]: 1 pt
+            - generic [ref=f8e530] [cursor=pointer]:
+              - generic [ref=f8e531]:
+                - generic [ref=f8e532]:
+                  - img "Louisiana Tech logo" [ref=f8e534]
+                  - generic [ref=f8e535]:
+                    - heading "Louisiana Tech" [level=3] [ref=f8e536]
+                    - paragraph [ref=f8e537]: Bulldogs
+                - generic [ref=f8e538]:
+                  - generic [ref=f8e539]:
+                    - heading "Coastal Carolina" [level=3] [ref=f8e540]
+                    - paragraph [ref=f8e541]: Chanticleers
+                  - img "Coastal Carolina logo" [ref=f8e543]
+              - generic [ref=f8e545]:
+                - paragraph [ref=f8e546]: Dec 30, 2025
+                - generic [ref=f8e547]: 23 - 14
+              - generic [ref=f8e551]:
+                - heading "Radiance Technologies Independence Bowl" [level=2] [ref=f8e552]
+                - generic [ref=f8e553]: 1 pt
+            - generic [ref=f8e561] [cursor=pointer]:
+              - generic [ref=f8e562]:
+                - generic [ref=f8e563]:
+                  - img "Illinois logo" [ref=f8e565]
+                  - generic [ref=f8e566]:
+                    - heading "Illinois" [level=3] [ref=f8e567]
+                    - paragraph [ref=f8e568]: Fighting Illini
+                - generic [ref=f8e569]:
+                  - generic [ref=f8e570]:
+                    - heading "Tennessee" [level=3] [ref=f8e571]
+                    - paragraph [ref=f8e572]: Volunteers
+                  - img "Tennessee logo" [ref=f8e574]
+              - generic [ref=f8e576]:
+                - paragraph [ref=f8e577]: Dec 30, 2025
+                - generic [ref=f8e578]: 30 - 28
+              - generic [ref=f8e582]:
+                - heading "Liberty Mutual Music City Bowl" [level=2] [ref=f8e583]
+                - generic [ref=f8e584]: 1 pt
+            - generic [ref=f8e592] [cursor=pointer]:
+              - generic [ref=f8e593]:
+                - generic [ref=f8e594]:
+                  - img "TCU logo" [ref=f8e596]
+                  - generic [ref=f8e597]:
+                    - heading "TCU" [level=3] [ref=f8e598]
+                    - paragraph [ref=f8e599]: Horned Frogs
+                - generic [ref=f8e600]:
+                  - generic [ref=f8e601]:
+                    - heading "USC" [level=3] [ref=f8e602]
+                    - paragraph [ref=f8e603]: Trojans
+                  - img "USC logo" [ref=f8e605]
+              - generic [ref=f8e607]:
+                - paragraph [ref=f8e608]: Dec 30, 2025
+                - generic [ref=f8e609]: 30 - 27
+              - generic [ref=f8e613]:
+                - heading "Valero Alamo Bowl" [level=2] [ref=f8e614]
+                - generic [ref=f8e615]: 1 pt
+            - generic [ref=f8e624] [cursor=pointer]:
+              - generic [ref=f8e625]:
+                - generic [ref=f8e626]:
+                  - img "Vanderbilt logo" [ref=f8e628]
+                  - generic [ref=f8e629]:
+                    - heading "Vanderbilt" [level=3] [ref=f8e630]
+                    - paragraph [ref=f8e631]: Commodores
+                - generic [ref=f8e632]:
+                  - generic [ref=f8e633]:
+                    - heading "Iowa" [level=3] [ref=f8e634]
+                    - paragraph [ref=f8e635]: Hawkeyes
+                  - img "Iowa logo" [ref=f8e637]
+              - generic [ref=f8e639]:
+                - paragraph [ref=f8e640]: Dec 31, 2025
+                - generic [ref=f8e641]: 27 - 34
+              - generic [ref=f8e645]:
+                - heading "ReliaQuest Bowl" [level=2] [ref=f8e646]
+                - generic [ref=f8e647]: 1 pt
+            - generic [ref=f8e655] [cursor=pointer]:
+              - generic [ref=f8e656]:
+                - generic [ref=f8e657]:
+                  - img "Duke logo" [ref=f8e659]
+                  - generic [ref=f8e660]:
+                    - heading "Duke" [level=3] [ref=f8e661]
+                    - paragraph [ref=f8e662]: Blue Devils
+                - generic [ref=f8e663]:
+                  - generic [ref=f8e664]:
+                    - heading "Arizona State" [level=3] [ref=f8e665]
+                    - paragraph [ref=f8e666]: Sun Devils
+                  - img "Arizona State logo" [ref=f8e668]
+              - generic [ref=f8e670]:
+                - paragraph [ref=f8e671]: Dec 31, 2025
+                - generic [ref=f8e672]: 42 - 39
+              - generic [ref=f8e676]:
+                - heading "Tony the Tiger Sun Bowl" [level=2] [ref=f8e677]
+                - generic [ref=f8e678]: 1 pt
+            - generic [ref=f8e686] [cursor=pointer]:
+              - generic [ref=f8e687]:
+                - generic [ref=f8e688]:
+                  - img "Texas logo" [ref=f8e690]
+                  - generic [ref=f8e691]:
+                    - heading "Texas" [level=3] [ref=f8e692]
+                    - paragraph [ref=f8e693]: Longhorns
+                - generic [ref=f8e694]:
+                  - generic [ref=f8e695]:
+                    - heading "Michigan" [level=3] [ref=f8e696]
+                    - paragraph [ref=f8e697]: Wolverines
+                  - img "Michigan logo" [ref=f8e699]
+              - generic [ref=f8e701]:
+                - paragraph [ref=f8e702]: Dec 31, 2025
+                - generic [ref=f8e703]: 41 - 27
+              - generic [ref=f8e707]:
+                - heading "Cheez-It Citrus Bowl" [level=2] [ref=f8e708]
+                - generic [ref=f8e709]: 1 pt
+            - generic [ref=f8e717] [cursor=pointer]:
+              - generic [ref=f8e718]:
+                - generic [ref=f8e719]:
+                  - img "Utah logo" [ref=f8e721]
+                  - generic [ref=f8e722]:
+                    - heading "Utah" [level=3] [ref=f8e723]
+                    - paragraph [ref=f8e724]: Utes
+                - generic [ref=f8e725]:
+                  - generic [ref=f8e726]:
+                    - heading "Nebraska" [level=3] [ref=f8e727]
+                    - paragraph [ref=f8e728]: Cornhuskers
+                  - img "Nebraska logo" [ref=f8e730]
+              - generic [ref=f8e732]:
+                - paragraph [ref=f8e733]: Dec 31, 2025
+                - generic [ref=f8e734]: 44 - 22
+              - generic [ref=f8e738]:
+                - heading "SRS Distribution Las Vegas Bowl" [level=2] [ref=f8e739]
+                - generic [ref=f8e740]: 1 pt
+            - generic [ref=f8e749] [cursor=pointer]:
+              - generic [ref=f8e750]:
+                - generic [ref=f8e751]:
+                  - img "Ohio State logo" [ref=f8e753]
+                  - generic [ref=f8e754]:
+                    - heading "Ohio State" [level=3] [ref=f8e755]
+                    - paragraph [ref=f8e756]: Buckeyes
+                - generic [ref=f8e757]:
+                  - generic [ref=f8e758]:
+                    - heading "Miami" [level=3] [ref=f8e759]
+                    - paragraph [ref=f8e760]: Hurricanes
+                  - img "Miami logo" [ref=f8e762]
+              - generic [ref=f8e764]:
+                - paragraph [ref=f8e765]: Dec 31, 2025
+                - generic [ref=f8e766]: 14 - 24
+              - generic [ref=f8e770]:
+                - heading "College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic" [level=2] [ref=f8e771]
+                - generic [ref=f8e772]: 2 pts
+            - generic [ref=f8e780] [cursor=pointer]:
+              - generic [ref=f8e781]:
+                - generic [ref=f8e782]:
+                  - img "Oregon logo" [ref=f8e784]
+                  - generic [ref=f8e785]:
+                    - heading "Oregon" [level=3] [ref=f8e786]
+                    - paragraph [ref=f8e787]: Ducks
+                - generic [ref=f8e788]:
+                  - generic [ref=f8e789]:
+                    - heading "Texas Tech" [level=3] [ref=f8e790]
+                    - paragraph [ref=f8e791]: Red Raiders
+                  - img "Texas Tech logo" [ref=f8e793]
+              - generic [ref=f8e795]:
+                - paragraph [ref=f8e796]: Jan 1, 2026
+                - generic [ref=f8e797]: 23 - 0
+              - generic [ref=f8e801]:
+                - heading "College Football Playoff Quarterfinal at the Capital One Orange Bowl" [level=2] [ref=f8e802]
+                - generic [ref=f8e803]: 2 pts
+            - generic [ref=f8e811] [cursor=pointer]:
+              - generic [ref=f8e812]:
+                - generic [ref=f8e813]:
+                  - img "Indiana logo" [ref=f8e815]
+                  - generic [ref=f8e816]:
+                    - heading "Indiana" [level=3] [ref=f8e817]
+                    - paragraph [ref=f8e818]: Hoosiers
+                - generic [ref=f8e819]:
+                  - generic [ref=f8e820]:
+                    - heading "Alabama" [level=3] [ref=f8e821]
+                    - paragraph [ref=f8e822]: Crimson Tide
+                  - img "Alabama logo" [ref=f8e824]
+              - generic [ref=f8e826]:
+                - paragraph [ref=f8e827]: Jan 1, 2026
+                - generic [ref=f8e828]: 38 - 3
+              - generic [ref=f8e832]:
+                - heading "College Football Playoff Quarterfinal at the Rose Bowl Presented by Prudential" [level=2] [ref=f8e833]
+                - generic [ref=f8e834]: 2 pts
+            - generic [ref=f8e843] [cursor=pointer]:
+              - generic [ref=f8e844]:
+                - generic [ref=f8e845]:
+                  - img "Georgia logo" [ref=f8e847]
+                  - generic [ref=f8e848]:
+                    - heading "Georgia" [level=3] [ref=f8e849]
+                    - paragraph [ref=f8e850]: Bulldogs
+                - generic [ref=f8e851]:
+                  - generic [ref=f8e852]:
+                    - heading "Ole Miss" [level=3] [ref=f8e853]
+                    - paragraph [ref=f8e854]: Rebels
+                  - img "Ole Miss logo" [ref=f8e856]
+              - generic [ref=f8e858]:
+                - paragraph [ref=f8e859]: Jan 1, 2026
+                - generic [ref=f8e860]: 34 - 39
+              - generic [ref=f8e864]:
+                - heading "College Football Playoff Quarterfinal at the Allstate Sugar Bowl" [level=2] [ref=f8e865]
+                - generic [ref=f8e866]: 2 pts
+            - generic [ref=f8e874] [cursor=pointer]:
+              - generic [ref=f8e875]:
+                - generic [ref=f8e876]:
+                  - img "Texas State logo" [ref=f8e878]
+                  - generic [ref=f8e879]:
+                    - heading "Texas State" [level=3] [ref=f8e880]
+                    - paragraph [ref=f8e881]: Bobcats
+                - generic [ref=f8e882]:
+                  - generic [ref=f8e883]:
+                    - heading "Rice" [level=3] [ref=f8e884]
+                    - paragraph [ref=f8e885]: Owls
+                  - img "Rice logo" [ref=f8e887]
+              - generic [ref=f8e889]:
+                - paragraph [ref=f8e890]: Jan 2, 2026
+                - generic [ref=f8e891]: 41 - 10
+              - generic [ref=f8e895]:
+                - heading "Lockheed Martin Armed Forces Bowl" [level=2] [ref=f8e896]
+                - generic [ref=f8e897]: 1 pt
+            - generic [ref=f8e905] [cursor=pointer]:
+              - generic [ref=f8e906]:
+                - generic [ref=f8e907]:
+                  - img "Navy logo" [ref=f8e909]
+                  - generic [ref=f8e910]:
+                    - heading "Navy" [level=3] [ref=f8e911]
+                    - paragraph [ref=f8e912]: Midshipmen
+                - generic [ref=f8e913]:
+                  - generic [ref=f8e914]:
+                    - heading "Cincinnati" [level=3] [ref=f8e915]
+                    - paragraph [ref=f8e916]: Bearcats
+                  - img "Cincinnati logo" [ref=f8e918]
+              - generic [ref=f8e920]:
+                - paragraph [ref=f8e921]: Jan 2, 2026
+                - generic [ref=f8e922]: 35 - 13
+              - generic [ref=f8e926]:
+                - heading "AutoZone Liberty Bowl" [level=2] [ref=f8e927]
+                - generic [ref=f8e928]: 1 pt
+            - generic [ref=f8e936] [cursor=pointer]:
+              - generic [ref=f8e937]:
+                - generic [ref=f8e938]:
+                  - img "Wake Forest logo" [ref=f8e940]
+                  - generic [ref=f8e941]:
+                    - heading "Wake Forest" [level=3] [ref=f8e942]
+                    - paragraph [ref=f8e943]: Demon Deacons
+                - generic [ref=f8e944]:
+                  - generic [ref=f8e945]:
+                    - heading "Mississippi State" [level=3] [ref=f8e946]
+                    - paragraph [ref=f8e947]: Bulldogs
+                  - img "Mississippi State logo" [ref=f8e949]
+              - generic [ref=f8e951]:
+                - paragraph [ref=f8e952]: Jan 2, 2026
+                - generic [ref=f8e953]: 43 - 29
+              - generic [ref=f8e957]:
+                - heading "Duke's Mayo Bowl" [level=2] [ref=f8e958]
+                - generic [ref=f8e959]: 1 pt
+            - generic [ref=f8e968] [cursor=pointer]:
+              - generic [ref=f8e969]:
+                - generic [ref=f8e970]:
+                  - img "Arizona logo" [ref=f8e972]
+                  - generic [ref=f8e973]:
+                    - heading "Arizona" [level=3] [ref=f8e974]
+                    - paragraph [ref=f8e975]: Wildcats
+                - generic [ref=f8e976]:
+                  - generic [ref=f8e977]:
+                    - heading "SMU" [level=3] [ref=f8e978]
+                    - paragraph [ref=f8e979]: Mustangs
+                  - img "SMU logo" [ref=f8e981]
+              - generic [ref=f8e983]:
+                - paragraph [ref=f8e984]: Jan 2, 2026
+                - generic [ref=f8e985]: 19 - 24
+              - generic [ref=f8e989]:
+                - heading "Trust & Will Holiday Bowl" [level=2] [ref=f8e990]
+                - generic [ref=f8e991]: 1 pt
+            - generic [ref=f8e1000] [cursor=pointer]:
+              - generic [ref=f8e1001]:
+                - generic [ref=f8e1002]:
+                  - img "Ole Miss logo" [ref=f8e1004]
+                  - generic [ref=f8e1005]:
+                    - heading "Ole Miss" [level=3] [ref=f8e1006]
+                    - paragraph [ref=f8e1007]: Rebels
+                - generic [ref=f8e1008]:
+                  - generic [ref=f8e1009]:
+                    - heading "Miami" [level=3] [ref=f8e1010]
+                    - paragraph [ref=f8e1011]: Hurricanes
+                  - img "Miami logo" [ref=f8e1013]
+              - generic [ref=f8e1015]:
+                - paragraph [ref=f8e1016]: Jan 8, 2026
+                - generic [ref=f8e1017]: 27 - 31
+              - generic [ref=f8e1021]:
+                - heading "College Football Playoff Semifinal at the Vrbo Fiesta Bowl" [level=2] [ref=f8e1022]
+                - generic [ref=f8e1023]: 3 pts
+            - generic [ref=f8e1031] [cursor=pointer]:
+              - generic [ref=f8e1032]:
+                - generic [ref=f8e1033]:
+                  - img "Indiana logo" [ref=f8e1035]
+                  - generic [ref=f8e1036]:
+                    - heading "Indiana" [level=3] [ref=f8e1037]
+                    - paragraph [ref=f8e1038]: Hoosiers
+                - generic [ref=f8e1039]:
+                  - generic [ref=f8e1040]:
+                    - heading "Oregon" [level=3] [ref=f8e1041]
+                    - paragraph [ref=f8e1042]: Ducks
+                  - img "Oregon logo" [ref=f8e1044]
+              - generic [ref=f8e1046]:
+                - paragraph [ref=f8e1047]: Jan 9, 2026
+                - generic [ref=f8e1048]: 56 - 22
+              - generic [ref=f8e1052]:
+                - heading "College Football Playoff Semifinal at the Chick-fil-A Peach Bowl" [level=2] [ref=f8e1053]
+                - generic [ref=f8e1054]: 3 pts
+            - generic [ref=f8e1062] [cursor=pointer]:
+              - generic [ref=f8e1063]:
+                - generic [ref=f8e1064]:
+                  - img "Indiana logo" [ref=f8e1066]
+                  - generic [ref=f8e1067]:
+                    - heading "Indiana" [level=3] [ref=f8e1068]
+                    - paragraph [ref=f8e1069]: Hoosiers
+                - generic [ref=f8e1070]:
+                  - generic [ref=f8e1071]:
+                    - heading "Miami" [level=3] [ref=f8e1072]
+                    - paragraph [ref=f8e1073]: Hurricanes
+                  - img "Miami logo" [ref=f8e1075]
+              - generic [ref=f8e1077]:
+                - paragraph [ref=f8e1078]: Jan 19, 2026
+                - generic [ref=f8e1079]: 27 - 21
+              - generic [ref=f8e1083]:
+                - heading "College Football Playoff National Championship Presented by AT&T" [level=2] [ref=f8e1084]
+                - generic [ref=f8e1085]: 4 pts
+  - region "Notifications (F8)":
+    - list
+  - button "Open Next.js Dev Tools" [ref=f8e1091] [cursor=pointer]
+  - alert [ref=f8e1095]

@@ -9,7 +9,7 @@ import {
   Trophy,
   TrendingUpDown,
   Users,
-  PieChart,
+  ScanSearch,
   Menu,
   Shield,
   ListOrdered,
@@ -79,7 +79,7 @@ export const navItems: Array<NavItemInfo> = [
     href: '/compare'
   },
   {
-    icon: <PieChart className="h-5 w-5" />,
+    icon: <ScanSearch className="h-5 w-5" />,
     label: 'Picks analysis',
     href: '/analysis'
   }

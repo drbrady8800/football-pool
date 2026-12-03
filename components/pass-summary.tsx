@@ -20,13 +20,13 @@ type Props = {
   teamName: (id: string) => string;
 };
 
-// "You and Amy agree on 22 of 31 games. You differ on 9. 3 are still to play, worth up to 10 pts. On the 6 finished, you gained 2 pts and Amy gained 4 pts."
+// "You and Amy agree on 22 of 31 games. You differ on 9. 3 still to play, worth up to 10 pts. Of the 6 finished, you gained 2 pts and Amy gained 4 pts."
 function overlapText(name: string, o: Overlap): string[] {
   const out = [`You and ${name} agree on ${o.agree} of ${o.games} ${o.games === 1 ? "game" : "games"}.`];
   if (o.differ === 0) return out;
   out.push(`You differ on ${o.differ}.`);
-  out.push(o.undecided === 0 ? "None of those are still to play." : `${o.undecided} ${o.undecided === 1 ? "is" : "are"} still to play, worth up to ${pts(o.atStake)}.`);
-  if (o.decided > 0) out.push(`On the ${o.decided} finished, you gained ${pts(o.gained.me)} and ${name} gained ${pts(o.gained.them)}.`);
+  if (o.undecided > 0) out.push(`${o.undecided} still to play, worth up to ${pts(o.atStake)}.`);
+  if (o.decided > 0) out.push(`Of the ${o.decided} finished, you gained ${pts(o.gained.me)} and ${name} gained ${pts(o.gained.them)}.`);
   return out;
 }
 
@@ -50,7 +50,7 @@ export function PassSummary({ opponentName, plan, overlap, theyCanPass, games, t
   const hasNeeds = (outlook === "can-pass" || outlook === "can-tie") && (plan.needed.length > 0 || plan.needsTiebreak);
   return (
     <Card>
-      <CardContent className="flex flex-col gap-3 p-4">
+      <CardContent className="flex flex-col gap-4 p-4 sm:p-6">
         <p className="max-w-prose text-lg">
           <span className="font-semibold">{lead}</span> {follow}
         </p>

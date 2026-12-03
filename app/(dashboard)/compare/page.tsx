@@ -10,7 +10,7 @@ import { compareRows, groupRows, overlap, passPlan } from '@/lib/compare';
 import { compareStandings, computeStandings } from '@/lib/scoring';
 import { ComparePicks } from '@/components/compare-picks';
 import { PassSummary } from '@/components/pass-summary';
-import { PicksHidden } from '@/components/picks-hidden';
+import { PicksHiddenPage } from '@/components/picks-hidden';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import MultiSelect from '@/components/multi-select';
@@ -21,7 +21,7 @@ import { PageShell, PageHeading } from '@/components/page';
 
 const MAX_OPPONENTS = 3;
 // One summary card per opponent, side by side on wide screens.
-const SUMMARY_COLS: Record<number, string> = { 1: '', 2: 'lg:grid-cols-2 easy:grid-cols-1', 3: 'lg:grid-cols-3 easy:grid-cols-1' };
+const SUMMARY_COLS: Record<number, string> = { 1: 'max-w-3xl', 2: 'lg:grid-cols-2 easy:grid-cols-1', 3: 'lg:grid-cols-3 easy:grid-cols-1' };
 
 export default function ComparePage() {
   return (
@@ -43,12 +43,24 @@ function Compare() {
   const users = React.useMemo(() => (data?.users ?? []).toSorted((a, b) => a.name.localeCompare(b.name)), [data?.users]);
   const standings = React.useMemo(() => (data ? computeStandings(data).toSorted(compareStandings) : []), [data]);
 
-  if (scoring.isError) return <ErrorState message={scoring.error.message} />;
-  if (!data) return <Skeleton className="h-64 w-full" />;
+  const framed = (body: React.ReactNode) => (
+    <PageShell>
+      <PageHeading title="Compare" />
+      {body}
+    </PageShell>
+  );
+  if (scoring.isError) return framed(<ErrorState message={scoring.error.message} />);
+  if (!data) return framed(<Skeleton className="h-64 w-full" />);
 
   const window = picksWindow(year, data.games, new Date());
-  if (!data.locked && window.state === 'open') return <PicksHidden window={window} />;
-  if (users.length < 2) return <EmptyState title="Comparing needs at least two players this season." />;
+  if (!data.locked && window.state === 'open') return (
+    <PicksHiddenPage
+      title="Compare"
+      window={window}
+      unlocks="Compare puts your picks next to other players' picks, game by game, and shows what you would need to pass them."
+    />
+  );
+  if (users.length < 2) return framed(<EmptyState title="Comparing needs at least two players this season." />);
 
   const known = new Set(users.map((u) => u.id));
   const meParam = params.get('me');

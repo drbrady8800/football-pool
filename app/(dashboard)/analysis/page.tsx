@@ -10,7 +10,7 @@ import { picksWindow } from '@/lib/pick-lock';
 import { cardSplit, pickHighlights, summarizePicks } from '@/lib/pick-summary';
 import { InfoGameCard } from '@/components/game-card';
 import { PickSplit } from '@/components/pick-split';
-import { PicksHidden } from '@/components/picks-hidden';
+import { PicksHiddenPage } from '@/components/picks-hidden';
 import SeasonLink from '@/components/season-link';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
@@ -45,11 +45,23 @@ export default function AnalysisPage() {
   const summaries = React.useMemo(() => (data ? summarizePicks(data) : {}), [data]);
   const highlights = React.useMemo(() => (data ? pickHighlights(data, summaries) : null), [data, summaries]);
 
-  if (scoring.isError) return <ErrorState message={scoring.error.message} />;
-  if (!data || !highlights || gamesQuery.isLoading) return <Skeleton className="h-64 w-full" />;
+  const framed = (body: React.ReactNode) => (
+    <PageShell>
+      <PageHeading title="Picks analysis" />
+      {body}
+    </PageShell>
+  );
+  if (scoring.isError) return framed(<ErrorState message={scoring.error.message} />);
+  if (!data || !highlights || gamesQuery.isLoading) return framed(<Skeleton className="h-64 w-full" />);
   const window = picksWindow(year, data.games, new Date());
-  if (!data.locked && window.state === 'open') return <PicksHidden window={window} />;
-  if (data.games.length === 0) return <EmptyState title="No games yet for this season." />;
+  if (!data.locked && window.state === 'open') return (
+    <PicksHiddenPage
+      title="Picks analysis"
+      window={window}
+      unlocks="Picks analysis shows how the pool split on each game and who went against the crowd."
+    />
+  );
+  if (data.games.length === 0) return framed(<EmptyState title="No games yet for this season." />);
 
   const gameOf = (id: string) => (gamesQuery.data ?? []).find((g) => g.id === id);
   const teamName = (id: string) => data.teams.find((t) => t.id === id)?.name ?? 'a team';

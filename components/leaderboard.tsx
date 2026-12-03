@@ -117,7 +117,7 @@ export default function Leaderboard({
   )
 
   return (
-    <div id={listId} className="space-y-4">
+    <div id={listId} className={condensed ? "space-y-2" : "space-y-4"}>
       {sortedStandings
         .filter((standing) => !visibleIds || visibleIds.has(standing.userId))
         .slice(0, userCount)
@@ -140,14 +140,14 @@ export default function Leaderboard({
               key={standing.userId}
               className="block"
             >
-              <div className="flex items-center justify-between gap-2 p-3 sm:p-4 border bg-card hover:bg-accent/50 transition-colors rounded-control cursor-pointer">
+              <div className={`flex items-center justify-between gap-2 border bg-card hover:bg-accent/50 transition-colors rounded-control cursor-pointer ${condensed ? "px-3 py-2" : "p-3 sm:p-4"}`}>
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
                     <span className="text-sm font-bold tabular-nums">
                       {displayRank}
                     </span>
                   </div>
-                  <Avatar className="hidden md:block h-10 w-10">
+                  <Avatar className={`hidden h-10 w-10 ${condensed ? "" : "md:block"}`}>
                     <AvatarFallback className="avatar-ring bg-card font-bold text-pen">{standing.name[0]}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">

@@ -1,0 +1,23 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - paragraph [ref=e5]: Big George's Football Pool
+      - generic [ref=e8]:
+        - generic [ref=e9]:
+          - term [ref=e10]: Bowl game
+          - definition [ref=e11]: 1 point
+        - generic [ref=e12]:
+          - term [ref=e13]: Quarterfinal
+          - definition [ref=e14]: 2 points
+        - generic [ref=e15]:
+          - term [ref=e16]: Semifinal
+          - definition [ref=e17]: 3 points
+        - generic [ref=e18]:
+          - term [ref=e19]: Championship
+          - definition [ref=e20]:
+            - strong [ref=e21]: 4 points
+    - main [ref=e22]
+  - region "Notifications (F8)":
+    - list
+  - button "Open Next.js Dev Tools" [ref=e28] [cursor=pointer]
+  - alert [ref=e32]

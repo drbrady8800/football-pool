@@ -1,0 +1,181 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - paragraph [ref=f1e5]: Big George's Football Pool
+    - main [ref=f1e8]:
+      - generic [ref=f1e12]:
+        - generic [ref=f1e13]:
+          - heading "Which player are you?" [level=1] [ref=f1e14]
+          - paragraph [ref=f1e15]: Pick your name to keep your past picks.
+          - generic [ref=f1e16]: Find your name
+          - searchbox "Find your name" [ref=f1e17]
+          - group "Players" [ref=f1e18]:
+            - generic [ref=f1e20]:
+              - generic [ref=f1e21] [cursor=pointer]:
+                - radio "Adam Last played 2025" [ref=f1e22]
+                - generic [ref=f1e23]: Adam
+                - generic [ref=f1e24]: Last played 2025
+              - generic [ref=f1e25] [cursor=pointer]:
+                - radio "Anthony Last played 2025" [ref=f1e26]
+                - generic [ref=f1e27]: Anthony
+                - generic [ref=f1e28]: Last played 2025
+              - generic [ref=f1e29] [cursor=pointer]:
+                - radio "April Last played 2025" [ref=f1e30]
+                - generic [ref=f1e31]: April
+                - generic [ref=f1e32]: Last played 2025
+              - generic [ref=f1e33] [cursor=pointer]:
+                - radio "Austin Last played 2024" [ref=f1e34]
+                - generic [ref=f1e35]: Austin
+                - generic [ref=f1e36]: Last played 2024
+              - generic [ref=f1e37] [cursor=pointer]:
+                - radio "Bob Last played 2025" [ref=f1e38]
+                - generic [ref=f1e39]: Bob
+                - generic [ref=f1e40]: Last played 2025
+              - generic [ref=f1e41] [cursor=pointer]:
+                - radio "Brian Last played 2025" [ref=f1e42]
+                - generic [ref=f1e43]: Brian
+                - generic [ref=f1e44]: Last played 2025
+              - generic [ref=f1e45] [cursor=pointer]:
+                - radio "Curtis Last played 2025" [ref=f1e46]
+                - generic [ref=f1e47]: Curtis
+                - generic [ref=f1e48]: Last played 2025
+              - generic [ref=f1e49] [cursor=pointer]:
+                - radio "David Last played 2025" [ref=f1e50]
+                - generic [ref=f1e51]: David
+                - generic [ref=f1e52]: Last played 2025
+              - generic [ref=f1e53] [cursor=pointer]:
+                - radio "Diane Last played 2025" [ref=f1e54]
+                - generic [ref=f1e55]: Diane
+                - generic [ref=f1e56]: Last played 2025
+              - generic [ref=f1e57] [cursor=pointer]:
+                - radio "Drugan Last played 2025" [ref=f1e58]
+                - generic [ref=f1e59]: Drugan
+                - generic [ref=f1e60]: Last played 2025
+              - generic [ref=f1e61] [cursor=pointer]:
+                - radio "Ed Last played 2025" [ref=f1e62]
+                - generic [ref=f1e63]: Ed
+                - generic [ref=f1e64]: Last played 2025
+              - generic [ref=f1e65] [cursor=pointer]:
+                - radio "George Last played 2025" [ref=f1e66]
+                - generic [ref=f1e67]: George
+                - generic [ref=f1e68]: Last played 2025
+              - generic [ref=f1e69] [cursor=pointer]:
+                - radio "Hannah Last played 2025" [ref=f1e70]
+                - generic [ref=f1e71]: Hannah
+                - generic [ref=f1e72]: Last played 2025
+              - generic [ref=f1e73] [cursor=pointer]:
+                - radio "Henry Last played 2025" [ref=f1e74]
+                - generic [ref=f1e75]: Henry
+                - generic [ref=f1e76]: Last played 2025
+              - generic [ref=f1e77] [cursor=pointer]:
+                - radio "Joan Last played 2025" [ref=f1e78]
+                - generic [ref=f1e79]: Joan
+                - generic [ref=f1e80]: Last played 2025
+              - generic [ref=f1e81] [cursor=pointer]:
+                - radio "Kathleen Last played 2025" [ref=f1e82]
+                - generic [ref=f1e83]: Kathleen
+                - generic [ref=f1e84]: Last played 2025
+              - generic [ref=f1e85] [cursor=pointer]:
+                - radio "Kelly Last played 2025" [ref=f1e86]
+                - generic [ref=f1e87]: Kelly
+                - generic [ref=f1e88]: Last played 2025
+              - generic [ref=f1e89] [cursor=pointer]:
+                - radio "Kieran Last played 2025" [ref=f1e90]
+                - generic [ref=f1e91]: Kieran
+                - generic [ref=f1e92]: Last played 2025
+              - generic [ref=f1e93] [cursor=pointer]:
+                - radio "Koen Last played 2025" [ref=f1e94]
+                - generic [ref=f1e95]: Koen
+                - generic [ref=f1e96]: Last played 2025
+              - generic [ref=f1e97] [cursor=pointer]:
+                - radio "Lauren Last played 2025" [ref=f1e98]
+                - generic [ref=f1e99]: Lauren
+                - generic [ref=f1e100]: Last played 2025
+              - generic [ref=f1e101] [cursor=pointer]:
+                - radio "Leah Last played 2025" [ref=f1e102]
+                - generic [ref=f1e103]: Leah
+                - generic [ref=f1e104]: Last played 2025
+              - generic [ref=f1e105] [cursor=pointer]:
+                - radio "Leslie Last played 2025" [ref=f1e106]
+                - generic [ref=f1e107]: Leslie
+                - generic [ref=f1e108]: Last played 2025
+              - generic [ref=f1e109] [cursor=pointer]:
+                - radio "Maddie Last played 2025" [ref=f1e110]
+                - generic [ref=f1e111]: Maddie
+                - generic [ref=f1e112]: Last played 2025
+              - generic [ref=f1e113] [cursor=pointer]:
+                - radio "Makenzie Last played 2024" [ref=f1e114]
+                - generic [ref=f1e115]: Makenzie
+                - generic [ref=f1e116]: Last played 2024
+              - generic [ref=f1e117] [cursor=pointer]:
+                - radio "Mark Last played 2025" [ref=f1e118]
+                - generic [ref=f1e119]: Mark
+                - generic [ref=f1e120]: Last played 2025
+              - generic [ref=f1e121] [cursor=pointer]:
+                - radio "Mark L Last played 2025" [ref=f1e122]
+                - generic [ref=f1e123]: Mark L
+                - generic [ref=f1e124]: Last played 2025
+              - generic [ref=f1e125] [cursor=pointer]:
+                - radio "Mark S Last played 2025" [ref=f1e126]
+                - generic [ref=f1e127]: Mark S
+                - generic [ref=f1e128]: Last played 2025
+              - generic [ref=f1e129] [cursor=pointer]:
+                - radio "Mock All Picks Last played 2099" [ref=f1e130]
+                - generic [ref=f1e131]: Mock All Picks
+                - generic [ref=f1e132]: Last played 2099
+              - generic [ref=f1e133] [cursor=pointer]:
+                - radio "Mock Coinflip Last played 2099" [ref=f1e134]
+                - generic [ref=f1e135]: Mock Coinflip
+                - generic [ref=f1e136]: Last played 2099
+              - generic [ref=f1e137] [cursor=pointer]:
+                - radio "Mock Favorite Last played 2099" [ref=f1e138]
+                - generic [ref=f1e139]: Mock Favorite
+                - generic [ref=f1e140]: Last played 2099
+              - generic [ref=f1e141] [cursor=pointer]:
+                - radio "Mock No Picks" [ref=f1e142]
+                - generic [ref=f1e143]: Mock No Picks
+              - generic [ref=f1e144] [cursor=pointer]:
+                - radio "Mock Some Picks" [ref=f1e145]
+                - generic [ref=f1e146]: Mock Some Picks
+              - generic [ref=f1e147] [cursor=pointer]:
+                - radio "Mock Underdog Last played 2099" [ref=f1e148]
+                - generic [ref=f1e149]: Mock Underdog
+                - generic [ref=f1e150]: Last played 2099
+              - generic [ref=f1e151] [cursor=pointer]:
+                - radio "Owen Last played 2025" [ref=f1e152]
+                - generic [ref=f1e153]: Owen
+                - generic [ref=f1e154]: Last played 2025
+              - generic [ref=f1e155] [cursor=pointer]:
+                - radio "Paul Last played 2025" [ref=f1e156]
+                - generic [ref=f1e157]: Paul
+                - generic [ref=f1e158]: Last played 2025
+              - generic [ref=f1e159] [cursor=pointer]:
+                - radio "Quinn Last played 2025" [ref=f1e160]
+                - generic [ref=f1e161]: Quinn
+                - generic [ref=f1e162]: Last played 2025
+              - generic [ref=f1e163] [cursor=pointer]:
+                - radio "Rita Last played 2025" [ref=f1e164]
+                - generic [ref=f1e165]: Rita
+                - generic [ref=f1e166]: Last played 2025
+              - generic [ref=f1e167] [cursor=pointer]:
+                - radio "Ron Last played 2025" [ref=f1e168]
+                - generic [ref=f1e169]: Ron
+                - generic [ref=f1e170]: Last played 2025
+              - generic [ref=f1e171] [cursor=pointer]:
+                - radio "Stevie Last played 2025" [ref=f1e172]
+                - generic [ref=f1e173]: Stevie
+                - generic [ref=f1e174]: Last played 2025
+              - generic [ref=f1e175] [cursor=pointer]:
+                - radio "Will Last played 2024" [ref=f1e176]
+                - generic [ref=f1e177]: Will
+                - generic [ref=f1e178]: Last played 2024
+              - generic [ref=f1e179] [cursor=pointer]:
+                - radio "I'm new" [ref=f1e180]
+                - generic [ref=f1e181]: I'm new
+          - generic [ref=f1e182]:
+            - button "Pick your name" [disabled]
+        - link "Back to the results" [ref=f1e183] [cursor=pointer]:
+          - /url: /?year=2099
+  - region "Notifications (F8)":
+    - list
+  - button "Open Next.js Dev Tools" [ref=f1e189] [cursor=pointer]
+  - alert [ref=f1e193]
