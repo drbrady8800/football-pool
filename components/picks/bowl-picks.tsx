@@ -2,13 +2,14 @@
 
 import { PickGameCard } from "@/components/picks/pick-game-card";
 import type { GameWithTeams } from "@/db/types";
+import type { ReachContext } from "@/lib/reach";
 import type { StoredPick } from "@/lib/pick-sheet";
 
 type Props = {
   games: GameWithTeams[];
   picks: StoredPick[];
   locked: boolean;
-  eliminated: string[];
+  reach: ReachContext;
   onPick: (gameId: string, teamId: string) => void;
 };
 
@@ -16,8 +17,8 @@ export const GRID = "grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center"
 
 // The pick-card for one game: tapping a team saves it; after the lock it shows the pick instead.
 export function PickCard({
-  game, pick, locked, eliminated, onPick
-}: { game: GameWithTeams; pick?: StoredPick; locked: boolean; eliminated: string[]; onPick: (gameId: string, teamId: string) => void }) {
+  game, pick, locked, reach, onPick
+}: { game: GameWithTeams; pick?: StoredPick; locked: boolean; reach: ReachContext; onPick: (gameId: string, teamId: string) => void }) {
   const winner = pick ? [game.homeTeam, game.awayTeam].find((t) => t?.id === pick.winningTeamId) : undefined;
   return (
     <div id={`game-${game.id}`} data-picked={pick ? "yes" : "no"} className="w-full max-w-md min-w-0">
@@ -25,21 +26,21 @@ export function PickCard({
         game={game}
         selectedTeamId={pick?.winningTeamId}
         onTeamSelect={locked ? undefined : (teamId) => onPick(game.id, teamId)}
-        locked={locked && winner ? { winner, eliminated } : null}
+        locked={locked && winner ? { winner, loser: [game.homeTeam, game.awayTeam].find((t) => t && t.id === pick?.losingTeamId) ?? undefined, reach } : null}
       />
       {locked && !pick && <p className="pt-1 text-base text-muted-foreground">No pick</p>}
     </div>
   );
 }
 
-export function BowlPicks({ games, picks, locked, eliminated, onPick }: Props) {
+export function BowlPicks({ games, picks, locked, reach, onPick }: Props) {
   const byGame = new Map(picks.map((p) => [p.gameId, p]));
   return (
     <section aria-labelledby="bowl-games" className="flex flex-col gap-3">
       <h2 id="bowl-games" className="font-display text-2xl">Bowl games</h2>
       <div className={GRID}>
         {games.map((g) => (
-          <PickCard key={g.id} game={g} pick={byGame.get(g.id)} locked={locked} eliminated={eliminated} onPick={onPick} />
+          <PickCard key={g.id} game={g} pick={byGame.get(g.id)} locked={locked} reach={reach} onPick={onPick} />
         ))}
       </div>
     </section>

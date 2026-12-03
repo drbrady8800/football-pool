@@ -13,6 +13,7 @@ import type { BracketResult } from "@/lib/api/bracket";
 import type { useSavePicks } from "@/lib/api/hooks/use-pick-sheet";
 import { slotSides, type Side } from "@/lib/bracket-display";
 import { CHAMPIONSHIP_SLOT, getRound, resolveMatchups, type CfpSlot } from "@/lib/cfp";
+import type { ReachContext } from "@/lib/reach";
 import type { StoredPick } from "@/lib/pick-sheet";
 import { placeholderLabel, playerBracket, type BracketSlotView } from "@/lib/season-bracket";
 import { bracketTreeColumns, roundHeading, roundLabel } from "@/lib/user-bracket";
@@ -23,7 +24,7 @@ export type PlayoffProps = {
   bracketQuery: UseQueryResult<BracketResult>;
   picks: StoredPick[];
   locked: boolean;
-  eliminated: string[];
+  reach: ReachContext;
   save: ReturnType<typeof useSavePicks>;
 };
 
@@ -39,7 +40,7 @@ function Heading({ children }: { children: React.ReactNode }) {
   return <h2 id="the-playoff" className="font-display text-2xl">{children}</h2>;
 }
 
-export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: PlayoffProps) {
+export function PlayoffPicks({ bracketQuery, picks, locked, reach, save }: PlayoffProps) {
   const [tapped, setTapped] = useState<CfpSlot | null>(null);
   // cleared cards say "Pick again" until they are picked, whatever else happens meanwhile
   const [again, setAgain] = useState<Set<string>>(new Set());
@@ -140,7 +141,7 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
                 : undefined
             }
             undecidedLabels={shownLabels}
-            locked={locked && winner ? { winner, eliminated } : null}
+            locked={locked && winner ? { winner, loser: pick ? bracket.teams[pick.losingTeamId] : undefined, reach } : null}
           />
         </div>
         {!locked && !known && <p className="text-base text-muted-foreground">Pick the games before this one first.</p>}
