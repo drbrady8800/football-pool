@@ -2,7 +2,7 @@
 // tests/design-tokens.test.ts fails if they drift. Add a value to both, with a contrast pair.
 export type ColorToken =
   | "ink" | "inkMuted" | "paper" | "chalk" | "pen" | "penInk" | "goldenrod" | "turf" | "miss"
-  | "drained" | "drainedInk" | "line" | "lineStrong"
+  | "winWash" | "lossWash" | "drained" | "drainedInk" | "line" | "lineStrong"
   | "chart1" | "chart2" | "chart3" | "chart4" | "chart5" | "chartMuted";
 
 export const colors: Record<ColorToken, string> = {
@@ -15,6 +15,8 @@ export const colors: Record<ColorToken, string> = {
   goldenrod: "#F4C542",
   turf: "#15803D",
   miss: "#B91C1C",
+  winWash: "#C8F1D7",
+  lossWash: "#F8C6C5",
   drained: "#E2E8F0",
   drainedInk: "#334155",
   line: "#E2E8F0",
@@ -45,6 +47,8 @@ export const cssVar: Record<ColorToken, string> = {
   goldenrod: "--goldenrod",
   turf: "--turf",
   miss: "--miss",
+  winWash: "--win-wash",
+  lossWash: "--loss-wash",
   drained: "--drained",
   drainedInk: "--drained-ink",
   line: "--line",
@@ -64,6 +68,7 @@ export const TEXT_PAIRS: [ColorToken, ColorToken][] = [
   ["pen", "paper"], ["pen", "chalk"],
   ["turf", "paper"], ["turf", "chalk"],
   ["miss", "paper"], ["miss", "chalk"],
+  ["ink", "winWash"], ["ink", "lossWash"],
   ["drainedInk", "drained"],
   ["ink", "goldenrod"],
   ["penInk", "pen"], ["penInk", "miss"], ["penInk", "turf"]
