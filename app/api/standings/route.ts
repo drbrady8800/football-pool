@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { loadSeasonScoringData } from "@/db/utils/load-season";
+import { isLocked } from "@/lib/pick-lock";
 import { computeStandings } from "@/lib/scoring";
 import { withPublic } from "@/lib/server/viewer";
 import { getBowlYear } from "@/lib/utils";
@@ -17,8 +18,10 @@ export const GET = withPublic(async (request: NextRequest) => {
 
   try {
     const data = await loadSeasonScoringData(season);
+    // Before the lock a tiebreaker guess is someone's pick: players are listed, guesses stay hidden.
+    const visible = isLocked(data.games, new Date()) ? data : { ...data, scorePredictions: [] };
     const numGames = Number(searchParams.get("numGames"));
-    return Response.json({ standings: computeStandings(data, { numGames }) });
+    return Response.json({ standings: computeStandings(visible, { numGames }) });
   } catch (error) {
     console.error("Error calculating standings:", error);
     return Response.json({ error: "Failed to calculate standings" }, { status: 500 });
