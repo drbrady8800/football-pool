@@ -16,7 +16,7 @@ import { EmptyState } from "@/components/states/empty-state";
 import { ErrorState } from "@/components/states/error-state";
 import { SignInPrompt } from "@/components/states/sign-in-prompt";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MOCK_SEASON, MOCK_SEASON_LABEL } from "@/config/seasons/mock";
+import { isMockSeason, mockSeasonLabel } from "@/config/seasons/mock";
 import { useSeasonBracket } from "@/lib/api/hooks/use-bracket";
 import { useGames } from "@/lib/api/hooks/use-games";
 import { useSeasonScoring } from "@/lib/api/hooks/use-scoring";
@@ -28,7 +28,7 @@ import { ApiError } from "@/lib/api/client";
 import { sheetCompleteness, sheetProgressLabel, submitBlocker, type SheetMissing } from "@/lib/pick-sheet";
 
 const NO_GAMES: ScoringGame[] = [];
-const label = (year: number) => (year === MOCK_SEASON ? MOCK_SEASON_LABEL : String(year));
+const label = (year: number) => (isMockSeason(year) ? mockSeasonLabel(year) : String(year));
 
 export function PickSheetView() {
   const { year } = useYear();

@@ -1,6 +1,6 @@
-// Writes and removes the 2099 mock season inside the caller's transaction.
+// Writes and removes the mock seasons (2099, and the live 2098) inside the caller's transaction.
 // Only imported by the seed and reset scripts, never by app/.
-import { and, eq, inArray, like, ne, or, sql } from "drizzle-orm";
+import { and, eq, inArray, like, notInArray, or, sql } from "drizzle-orm";
 
 import type db from "@/db/db";
 import games from "@/db/schema/games";
@@ -10,7 +10,7 @@ import scorePredictions from "@/db/schema/scorePredictions";
 import teams from "@/db/schema/teams";
 import users from "@/db/schema/users";
 import { scoreSeasonPicks } from "@/db/utils/score-season-picks";
-import { MOCK_CONFERENCE, MOCK_EMAIL_DOMAIN, MOCK_SEASON, mockSeasonConfig } from "@/config/seasons/mock";
+import { LIVE_MOCK_SEASON, MOCK_CONFERENCE, MOCK_EMAIL_DOMAIN, MOCK_SEASONS, mockSeasonConfig } from "@/config/seasons/mock";
 import { playerNameKey } from "@/lib/players";
 import type { MockSeason } from "@/db/mock-season/build";
 
@@ -24,7 +24,7 @@ const EMAIL_SUFFIX = `%@${MOCK_EMAIL_DOMAIN}`;
 const PLACEHOLDER_LOGO = "/placeholder-logo.svg";
 
 // A claim overwrites users.email, so a mock player is recognised by name plus
-// either the mock email or "linked to an account and no picks outside 2099".
+// either the mock email or "linked to an account and no picks outside the mock seasons".
 async function findMockUsers(tx: Tx, names: string[]): Promise<Map<string, { id: string; name: string }>> {
   const keys = names.map(playerNameKey);
   const rows = await tx
@@ -35,8 +35,8 @@ async function findMockUsers(tx: Tx, names: string[]): Promise<Map<string, { id:
   for (const row of rows) {
     let mock = row.email?.endsWith(`@${MOCK_EMAIL_DOMAIN}`) ?? false;
     if (!mock && row.clerkUserId) {
-      const [otherPicks] = await tx.select({ id: picks.id }).from(picks).where(and(eq(picks.userId, row.id), ne(picks.season, MOCK_SEASON))).limit(1);
-      const [otherScores] = await tx.select({ id: scorePredictions.id }).from(scorePredictions).where(and(eq(scorePredictions.userId, row.id), ne(scorePredictions.season, MOCK_SEASON))).limit(1);
+      const [otherPicks] = await tx.select({ id: picks.id }).from(picks).where(and(eq(picks.userId, row.id), notInArray(picks.season, [...MOCK_SEASONS]))).limit(1);
+      const [otherScores] = await tx.select({ id: scorePredictions.id }).from(scorePredictions).where(and(eq(scorePredictions.userId, row.id), notInArray(scorePredictions.season, [...MOCK_SEASONS]))).limit(1);
       mock = !otherPicks && !otherScores;
     }
     if (mock) found.set(playerNameKey(row.name), row);
@@ -44,19 +44,20 @@ async function findMockUsers(tx: Tx, names: string[]): Promise<Map<string, { id:
   return found;
 }
 
-async function deleteSeasonRows(tx: Tx, userIds: string[]): Promise<{ picks: number; scores: number; games: number }> {
+// seasons: the mock seasons whose rows go. userIds: mock users whose picks go in every season (reset only).
+async function deleteSeasonRows(tx: Tx, userIds: string[], seasons: number[]): Promise<{ picks: number; scores: number; games: number }> {
   const pickRows = await tx
     .delete(picks)
-    .where(userIds.length ? or(eq(picks.season, MOCK_SEASON), inArray(picks.userId, userIds)) : eq(picks.season, MOCK_SEASON))
+    .where(userIds.length ? or(inArray(picks.season, seasons), inArray(picks.userId, userIds)) : inArray(picks.season, seasons))
     .returning({ id: picks.id });
   const scoreRows = await tx
     .delete(scorePredictions)
-    .where(userIds.length ? or(eq(scorePredictions.season, MOCK_SEASON), inArray(scorePredictions.userId, userIds)) : eq(scorePredictions.season, MOCK_SEASON))
+    .where(userIds.length ? or(inArray(scorePredictions.season, seasons), inArray(scorePredictions.userId, userIds)) : inArray(scorePredictions.season, seasons))
     .returning({ id: scorePredictions.id });
   await tx
     .delete(pickSubmissions)
-    .where(userIds.length ? or(eq(pickSubmissions.season, MOCK_SEASON), inArray(pickSubmissions.userId, userIds)) : eq(pickSubmissions.season, MOCK_SEASON));
-  const gameRows = await tx.delete(games).where(eq(games.season, MOCK_SEASON)).returning({ id: games.id });
+    .where(userIds.length ? or(inArray(pickSubmissions.season, seasons), inArray(pickSubmissions.userId, userIds)) : inArray(pickSubmissions.season, seasons));
+  const gameRows = await tx.delete(games).where(inArray(games.season, seasons)).returning({ id: games.id });
   return { picks: pickRows.length, scores: scoreRows.length, games: gameRows.length };
 }
 
@@ -71,8 +72,8 @@ function isNameCollision(error: unknown): boolean {
 }
 
 export async function writeMockSeason(tx: Tx, data: MockSeason): Promise<MockSummary> {
-  // 1. Clear the season (mock users and teams stay, so a claim stays).
-  await deleteSeasonRows(tx, []);
+  // 1. Clear this season only (mock users and teams stay, so a claim stays; the other mock season is untouched).
+  await deleteSeasonRows(tx, [], [data.season]);
 
   // 2. Teams.
   const teamIds = new Map<string, string>();
@@ -150,7 +151,7 @@ export async function writeMockSeason(tx: Tx, data: MockSeason): Promise<MockSum
   // Match by order: insert ... returning keeps the values order.
   data.games.forEach((g, i) => gameIds.set(g.key, gameRows[i].id));
 
-  // Full sheets are submitted; "Mock Some Picks" stays a draft (a player who is not entered).
+  // Full sheets are submitted; a player with some picks stays a draft (a player who is not entered).
   const draftPlayers = new Set(data.players.filter((p) => p.picks === "some").map((p) => p.name));
   if (data.picks.length) {
     await tx.insert(picks).values(
@@ -181,13 +182,19 @@ export async function writeMockSeason(tx: Tx, data: MockSeason): Promise<MockSum
   return { teams: data.teams.length, games: data.games.length, players: data.players.length, picks: data.picks.length, scores: data.scores.length };
 }
 
+// Only the live season: its games, picks, scores and submissions. Mock users, teams and 2099 stay.
+export async function removeLiveMockSeason(tx: Tx): Promise<MockSummary> {
+  const removed = await deleteSeasonRows(tx, [], [LIVE_MOCK_SEASON]);
+  return { teams: 0, games: removed.games, players: 0, picks: removed.picks, scores: removed.scores };
+}
+
 export async function removeMockSeason(tx: Tx): Promise<MockSummary> {
   const mockUsers = await findMockUsers(tx, ["Mock No Picks", "Mock Some Picks", "Mock All Picks", "Mock Favorite", "Mock Underdog", "Mock Coinflip"]);
   // Also any other email-marked mock user.
   const marked = await tx.select({ id: users.id }).from(users).where(like(users.email, EMAIL_SUFFIX));
   const userIds = [...new Set([...[...mockUsers.values()].map((u) => u.id), ...marked.map((u) => u.id)])];
 
-  const removed = await deleteSeasonRows(tx, userIds);
+  const removed = await deleteSeasonRows(tx, userIds, [...MOCK_SEASONS]);
   const userRows = userIds.length ? await tx.delete(users).where(inArray(users.id, userIds)).returning({ id: users.id }) : [];
 
   const teamRows = await tx

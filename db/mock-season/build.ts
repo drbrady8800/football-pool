@@ -30,10 +30,10 @@ export type MockSeason = {
   scores: { player: string; score: number }[];
 };
 
-const HOUR = 3600e3;
-const DAY = 24 * HOUR;
+export const HOUR = 3600e3;
+export const DAY = 24 * HOUR;
 
-const TEAM_STYLE: [string, string, string, string][] = [
+export const TEAM_STYLE: [string, string, string, string][] = [
   ["HRB", "Mariners", "#0b3d5c", "#f2c14e"],
   ["RMA", "Coyotes", "#a63a2a", "#f4e3c1"],
   ["IRG", "Miners", "#3b3f46", "#d98e32"],
@@ -64,7 +64,7 @@ const TEAM_STYLE: [string, string, string, string][] = [
   ["SMP", "Drifters", "#ca6702", "#001219"]
 ];
 
-const BOWL_NAMES = ["Harbor Bowl", "Lantern Bowl", "Cedar Bowl", "Prairie Bowl", "Copper Bowl", "Thistle Bowl", "Fox Creek Bowl", "Juniper Bowl"];
+export const BOWL_NAMES = ["Harbor Bowl", "Lantern Bowl", "Cedar Bowl", "Prairie Bowl", "Copper Bowl", "Thistle Bowl", "Fox Creek Bowl", "Juniper Bowl"];
 
 type Outcome = { home: number; away: number; winner: "home" | "away" };
 
@@ -81,7 +81,7 @@ const CFP_FINALS: Outcome[] = [
   { home: 20, away: 27, winner: "away" }
 ];
 
-const topOfHour = (now: Date) => Math.floor(now.getTime() / HOUR) * HOUR;
+export const topOfHour = (now: Date) => Math.floor(now.getTime() / HOUR) * HOUR;
 
 export function buildMockSeason(now: Date, phase: MockPhase): MockSeason {
   const base = topOfHour(now);

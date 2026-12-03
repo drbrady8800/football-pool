@@ -95,3 +95,32 @@ test("full mock sheets are complete (they are submitted); Mock Some Picks is a d
     assert.equal(check("Mock Some Picks").complete, false);
   }
 });
+
+test("live test season (2098): in flight, locked, scored sheets for everyone", async () => {
+  const { buildLiveMockSeason } = await import("@/db/mock-season/build-live");
+  const { LIVE_MOCK_SEASON, liveMockSeasonConfig } = await import("@/config/seasons/mock");
+  const { sheetCompleteness } = await import("@/lib/pick-sheet");
+  const s = buildLiveMockSeason(NOW);
+  assert.equal(s.season, LIVE_MOCK_SEASON);
+  assert.equal(getSeasonConfig(2098), liveMockSeasonConfig);
+  assert.equal(seasonLabel(2098), "Live test season");
+  assert.deepEqual([games(s, "final").length, games(s, "in_progress").length, games(s, "upcoming").length], [10, 2, 7]);
+  assert.ok(Math.min(...s.games.map((g) => g.gameDate.getTime())) < NOW.getTime(), "locked");
+  for (const g of games(s, "final")) { assert.ok(g.winner && g.gameDate < NOW); assert.notEqual(g.homeScore, g.awayScore); }
+  for (const g of games(s, "upcoming").filter((x) => x.cfpSlot === 8)) assert.ok(g.home && g.away && g.gameDate > NOW);
+  assert.deepEqual([9, 10, 11].map((slot) => s.games.find((g) => g.cfpSlot === slot)!.away), [null, null, null]);
+  const sheetGames = s.games.map((g) => ({ id: g.key, cfpSlot: g.cfpSlot, homeTeamId: g.home, awayTeamId: g.away }));
+  for (const p of s.players) {
+    assert.equal(p.picks, "all");
+    const mine = s.picks.filter((x) => x.player === p.name);
+    assert.equal(mine.length, 19);
+    assert.equal(sheetCompleteness({ bracket: liveMockSeasonConfig.bracket, games: sheetGames, picks: mine.map((x) => ({ gameId: x.game, winningTeamId: x.winner })), score: s.scores.find((x) => x.player === p.name)!.score }).complete, true, p.name);
+  }
+  // Points on decided games (what scoreSeasonPicks writes): 1 per bowl / first round, 2 per quarterfinal.
+  const points = (name: string) => s.picks.filter((x) => x.player === name).reduce((sum, x) => {
+    const g = s.games.find((y) => y.key === x.game)!;
+    return sum + (g.state === "final" && g.winner === x.winner ? g.pointValue : 0);
+  }, 0);
+  assert.deepEqual(s.players.map((p) => points(p.name)), [11, 7, 7, 6, 5, 1]);
+  assert.deepEqual(buildLiveMockSeason(NOW), s);
+});

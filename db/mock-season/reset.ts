@@ -1,16 +1,18 @@
-// npm run db:reset-mock: removes the 2099 test season from the local database.
-import { MOCK_SEASON_LABEL } from "@/config/seasons/mock";
+// npm run db:reset-mock [-- --live]: removes the test seasons (2099 and 2098, and the mock players) from the local database.
+// --live removes only 2098 and leaves 2099 and the mock players alone.
+import { LIVE_MOCK_SEASON_LABEL, MOCK_SEASON_LABEL } from "@/config/seasons/mock";
 import { describeDatabaseError, refuseUnlessLocal } from "@/db/mock-season/cli";
 
-if (process.argv.length > 2) {
-  console.error("Usage: npm run db:reset-mock");
+const liveOnly = process.argv[2] === "--live";
+if (process.argv.length > 3 || (process.argv.length === 3 && !liveOnly)) {
+  console.error("Usage: npm run db:reset-mock [-- --live]");
   process.exit(1);
 }
 
 async function main(): Promise<void> {
   const url = refuseUnlessLocal();
 
-  const [{ Pool }, { drizzle }, { default: schema }, { removeMockSeason }] = await Promise.all([
+  const [{ Pool }, { drizzle }, { default: schema }, { removeLiveMockSeason, removeMockSeason }] = await Promise.all([
     import("pg"),
     import("drizzle-orm/node-postgres"),
     import("@/db/schema"),
@@ -22,8 +24,8 @@ async function main(): Promise<void> {
   let code = 0;
   try {
     const db = drizzle(pool, { schema });
-    const summary = await db.transaction((tx) => removeMockSeason(tx));
-    console.log(`Mock season removed: ${MOCK_SEASON_LABEL}, ${summary.games} games, ${summary.players} players, ${summary.picks} picks.`);
+    const summary = await db.transaction((tx) => (liveOnly ? removeLiveMockSeason(tx) : removeMockSeason(tx)));
+    console.log(`Mock season removed: ${liveOnly ? LIVE_MOCK_SEASON_LABEL : `${MOCK_SEASON_LABEL} and ${LIVE_MOCK_SEASON_LABEL}`}, ${summary.games} games, ${summary.players} players, ${summary.picks} picks.`);
   } catch (error) {
     console.error(describeDatabaseError(error).replace("Couldn't write", "Couldn't remove"));
     code = 1;
