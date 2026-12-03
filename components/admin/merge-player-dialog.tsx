@@ -25,9 +25,13 @@ export function mergeSentences(summary: MergeSummary, fromName: string, intoName
     }
     if (s.dropped > 0) {
       lines.push(
-        `${s.season}: ${plural(s.dropped, "pick is", "picks are")} not used, because ${intoName} already has picks on those games.`
+        s.submission !== null
+          ? `${s.season}: ${plural(s.dropped, "pick is", "picks are")} dropped. One player's whole sheet is kept for each season, and the submitted one wins.`
+          : `${s.season}: ${plural(s.dropped, "pick is", "picks are")} not used, because ${intoName} already has picks on those games.`
       );
     }
+    if (s.submission === "moved") lines.push(`${s.season}: ${fromName}'s submitted sheet moves to ${intoName}.`);
+    if (s.submission === "dropped") lines.push(`${s.season}: ${fromName}'s sheet is dropped; ${intoName}'s sheet stays.`);
     if (s.score === "dropped") {
       lines.push(`${s.season}: ${fromName}'s championship score is not used; ${intoName} already has one.`);
     }

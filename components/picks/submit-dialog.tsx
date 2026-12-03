@@ -15,7 +15,7 @@ import {
 import type { GameWithTeams } from "@/db/types";
 import type { BracketResult } from "@/lib/api/bracket";
 import { getRound } from "@/lib/cfp";
-import type { StoredPick } from "@/lib/pick-sheet";
+import { describeMissing, type SheetMissing, type StoredPick } from "@/lib/pick-sheet";
 import { playerBracket } from "@/lib/season-bracket";
 import { bracketTreeColumns, pickedLoser, roundHeading } from "@/lib/user-bracket";
 
@@ -25,6 +25,7 @@ type Props = {
   onConfirm: () => void;
   submitting: boolean;
   error: string | null;
+  missing: SheetMissing | null; // the server's list when it refused an unfinished sheet
   bowls: GameWithTeams[];
   bracket: NonNullable<BracketResult["bracket"]> | null;
   picks: StoredPick[];
@@ -32,7 +33,7 @@ type Props = {
 };
 
 // The last look before a sheet becomes final: every pick in one list, and the warning.
-export function SubmitDialog({ open, onOpenChange, onConfirm, submitting, error, bowls, bracket, picks, score }: Props) {
+export function SubmitDialog({ open, onOpenChange, onConfirm, submitting, error, missing, bowls, bracket, picks, score }: Props) {
   const winnerOf = useMemo(() => new Map(picks.map((p) => [p.gameId, p.winningTeamId])), [picks]);
   const bowlLines = bowls.map((g) => {
     const id = winnerOf.get(g.id);
@@ -89,7 +90,11 @@ export function SubmitDialog({ open, onOpenChange, onConfirm, submitting, error,
             </ul>
           </section>
         </div>
-        {error && <p role="alert" className="text-base text-miss">{error}</p>}
+        {error && (
+          <p role="alert" className="text-base text-miss">
+            {error}{missing ? ` ${describeMissing(missing)}` : ""}
+          </p>
+        )}
         <DialogFooter className="gap-2 sm:gap-2">
           <Button type="button" variant="outline" className="min-h-11" disabled={submitting} onClick={() => onOpenChange(false)}>
             Keep editing

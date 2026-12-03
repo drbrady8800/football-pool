@@ -12,7 +12,7 @@ export type MergeSummary = {
   email: string | null;
   picksMoved: number;
   picksDropped: number;
-  seasons: { season: number; moved: number; dropped: number; score: "moved" | "dropped" | null }[];
+  seasons: { season: number; moved: number; dropped: number; score: "moved" | "dropped" | null; submission: "moved" | "dropped" | null }[];
 };
 export type MergeConfirm = Omit<MergeSummary, "from" | "into">;
 
@@ -46,11 +46,15 @@ type MergeResult = {
   droppedPicks: Row[];
   movedScores: Row[];
   droppedScores: Row[];
+  movedSubmissions?: Row[]; // absent in merges recorded before submissions existed
+  droppedSubmissions?: Row[];
 };
 
 export function summarizeMerge(from: string, into: string, result: MergeResult): MergeSummary {
   const count = (rows: Row[], season: number) => rows.filter((r) => r.season === season).length;
-  const all = [result.movedPicks, result.droppedPicks, result.movedScores, result.droppedScores].flat();
+  const movedSubs = result.movedSubmissions ?? [];
+  const droppedSubs = result.droppedSubmissions ?? [];
+  const all = [result.movedPicks, result.droppedPicks, result.movedScores, result.droppedScores, movedSubs, droppedSubs].flat();
   const years = [...new Set(all.map((r) => r.season))].sort((a, b) => b - a);
   return {
     from,
@@ -63,7 +67,8 @@ export function summarizeMerge(from: string, into: string, result: MergeResult):
       season,
       moved: count(result.movedPicks, season),
       dropped: count(result.droppedPicks, season),
-      score: count(result.movedScores, season) > 0 ? "moved" : count(result.droppedScores, season) > 0 ? "dropped" : null
+      score: count(result.movedScores, season) > 0 ? "moved" : count(result.droppedScores, season) > 0 ? "dropped" : null,
+      submission: count(movedSubs, season) > 0 ? "moved" : count(droppedSubs, season) > 0 ? "dropped" : null
     }))
   };
 }
@@ -107,7 +112,7 @@ const canonical = (s: MergeConfirm) =>
     s.email,
     s.picksMoved,
     s.picksDropped,
-    s.seasons.map((x) => [x.season, x.moved, x.dropped, x.score])
+    s.seasons.map((x) => [x.season, x.moved, x.dropped, x.score, x.submission])
   ]);
 
 export function sameSummary(a: MergeConfirm, b: MergeConfirm): boolean {

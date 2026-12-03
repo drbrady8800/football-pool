@@ -3,12 +3,14 @@ import { signInHref } from "@/lib/access";
 export class ApiError extends Error {
   status: number;
   code?: string;
+  data?: unknown; // the error body, for callers that need more than the message
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(message: string, status: number, code?: string, data?: unknown) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -23,13 +25,13 @@ export type ApiFetchOptions = {
 };
 
 // Reads an error body once: the server's message (details, then error) and code.
-export async function readError(response: Response): Promise<{ message?: string; code?: string }> {
+export async function readError(response: Response): Promise<{ message?: string; code?: string; data?: unknown }> {
   try {
     const data: unknown = await response.json();
     if (data && typeof data === "object") {
       const { details, error, code } = data as { details?: unknown; error?: unknown; code?: unknown };
       const message = typeof details === "string" && details ? details : typeof error === "string" && error ? error : undefined;
-      return { message, code: typeof code === "string" && code ? code : undefined };
+      return { message, code: typeof code === "string" && code ? code : undefined, data };
     }
   } catch {
     // Non-JSON error body: the caller uses its fallback.
@@ -112,8 +114,8 @@ export async function apiFetch<T>(path: `/${string}`, options: ApiFetchOptions):
     else if (recovered) response = recovered;
   }
   if (!response.ok) {
-    const { message, code } = await readError(response);
-    throw new ApiError(fixedMessage || !message ? errorMessage : message, response.status, code);
+    const { message, code, data } = await readError(response);
+    throw new ApiError(fixedMessage || !message ? errorMessage : message, response.status, code, data);
   }
   return (await response.json()) as T;
 }

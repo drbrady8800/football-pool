@@ -139,7 +139,7 @@ export function useSubmitPicks(season: number) {
       void invalidateSeason(client, season);
     },
     onError: (e) => {
-      if (e instanceof ApiError && (e.code === "already_submitted" || e.code === "locked" || e.code === "not_open")) {
+      if (e instanceof ApiError && (e.code === "already_submitted" || e.code === "locked" || e.code === "not_open" || e.code === "incomplete")) {
         client.invalidateQueries({ queryKey: queryKeys.picks.me(season) });
       }
     }

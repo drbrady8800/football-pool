@@ -24,7 +24,8 @@ import { reachContext, type ScoringGame } from "@/lib/scoring";
 import { usePickSheet, useSavePicks, useSubmitPicks } from "@/lib/api/hooks/use-pick-sheet";
 import { PageHeading } from "@/components/page";
 import { useYear } from "@/lib/contexts/year-context";
-import { sheetCompleteness, sheetProgressLabel, submitBlocker } from "@/lib/pick-sheet";
+import { ApiError } from "@/lib/api/client";
+import { sheetCompleteness, sheetProgressLabel, submitBlocker, type SheetMissing } from "@/lib/pick-sheet";
 
 const NO_GAMES: ScoringGame[] = [];
 const label = (year: number) => (year === MOCK_SEASON ? MOCK_SEASON_LABEL : String(year));
@@ -46,7 +47,7 @@ export function PickSheetView() {
   const save = useSavePicks(year);
   const submit = useSubmitPicks(year);
   const [confirming, setConfirming] = useState(false);
-  const [tiebreaker, setTiebreaker] = useState<TiebreakerState>({ problem: false, unsaved: false });
+  const [tiebreaker, setTiebreaker] = useState<TiebreakerState>({ problem: false, blank: false, failed: false, saving: false });
   const doneRef = useRef<HTMLParagraphElement>(null);
 
   const sheet = sheetQuery.data;
@@ -73,7 +74,7 @@ export function PickSheetView() {
     [sheet, bracket, bracketReady, games]
   );
   const progressText = check ? sheetProgressLabel(check) : "";
-  const blocker = submitBlocker(check, { saving: save.status === "saving" || tiebreaker.unsaved, tiebreakerProblem: tiebreaker.problem });
+  const blocker = submitBlocker(check, { saving: save.status === "saving", tiebreaker });
   const onTiebreaker = useCallback((state: TiebreakerState) => setTiebreaker(state), []);
   const confirm = () =>
     submit.mutate(undefined, {
@@ -170,6 +171,7 @@ export function PickSheetView() {
         onConfirm={confirm}
         submitting={submit.isPending}
         error={submit.error ? submit.error.message : null}
+        missing={submit.error instanceof ApiError && submit.error.code === "incomplete" ? ((submit.error.data as { missing?: SheetMissing } | undefined)?.missing ?? null) : null}
         bowls={bowls}
         bracket={bracket}
         picks={sheet.picks}

@@ -182,15 +182,24 @@ export function sheetProgressLabel(c: SheetCompleteness): string {
 }
 
 // Why Submit is off, in plain words; null when it can be pressed.
-export function submitBlocker(c: SheetCompleteness | null, state: { saving: boolean; tiebreakerProblem: boolean }): string | null {
-  if (c === null) return "Loading your sheet.";
-  if (state.tiebreakerProblem) return "Fix the tiebreaker first: a whole number from 0 to 200.";
+export function describeMissing(m: SheetMissing): string {
   const left: string[] = [];
-  if (c.missing.bowls.length > 0) left.push(count(c.missing.bowls.length, "bowl game", "bowl games"));
-  if (c.missing.slots.length > 0) left.push(count(c.missing.slots.length, "playoff game", "playoff games"));
-  if (c.missing.tiebreaker) left.push("the tiebreaker");
-  if (left.length > 0) return `Still to do: ${left.join(", ")}.`;
-  if (state.saving) return "Saving your latest change. One moment.";
+  if (m.bowls.length > 0) left.push(count(m.bowls.length, "bowl game", "bowl games"));
+  if (m.slots.length > 0) left.push(count(m.slots.length, "playoff game", "playoff games"));
+  if (m.tiebreaker) left.push("the tiebreaker");
+  return left.length > 0 ? `Still to do: ${left.join(", ")}.` : "";
+}
+
+export type TiebreakerBlock = { problem: boolean; blank: boolean; failed: boolean; saving: boolean };
+
+export function submitBlocker(c: SheetCompleteness | null, state: { saving: boolean; tiebreaker: TiebreakerBlock }): string | null {
+  if (c === null) return "Loading your sheet.";
+  const t = state.tiebreaker;
+  if (t.problem) return "Fix the tiebreaker first: a whole number from 0 to 200.";
+  if (t.failed) return "Your tiebreaker did not save. Tap outside the box to try again.";
+  const left = describeMissing({ ...c.missing, tiebreaker: c.missing.tiebreaker || t.blank });
+  if (left) return left;
+  if (state.saving || t.saving) return "Saving your latest change. One moment.";
   return null;
 }
 

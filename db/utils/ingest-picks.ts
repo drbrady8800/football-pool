@@ -43,6 +43,11 @@ export async function ingestPicks({ year, csvContent }: { year: number; csvConte
   return db.transaction(async (tx) => {
     const allTeams = await tx.select({ id: teams.id, name: teams.name }).from(teams);
     const allUsers = await tx.select({ id: users.id, name: users.name }).from(users);
+    // the same per-player lock the site's save and submit take, in a fixed order, taken before the
+    // submissions are read: a player submitting on the site cannot be overwritten by this file
+    for (const id of allUsers.map((u) => u.id).sort()) {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`picks:${id}:${year}`}))`);
+    }
     const seasonGames = await tx
       .select({ id: games.id, cfpSlot: games.cfpSlot, homeTeamId: games.homeTeamId, awayTeamId: games.awayTeamId })
       .from(games)

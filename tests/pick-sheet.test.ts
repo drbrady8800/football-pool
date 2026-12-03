@@ -121,8 +121,18 @@ test("sheetCompleteness: all bowls, every playoff slot and the tiebreaker, or it
 
 import { sheetProgressLabel, submitBlocker } from "@/lib/pick-sheet";
 test("progress and submit blocker wording", () => {
+  const tb = { problem: false, blank: false, failed: false, saving: false };
   const c = sheetCompleteness({ bracket, games, picks: [], score: null });
   assert.equal(sheetProgressLabel(c), "0 of 12 picks, tiebreaker missing");
-  assert.equal(submitBlocker(c, { saving: false, tiebreakerProblem: false }), "Still to do: 1 bowl game, 11 playoff games, the tiebreaker.");
-  assert.equal(submitBlocker(null, { saving: false, tiebreakerProblem: false }), "Loading your sheet.");
+  assert.equal(submitBlocker(c, { saving: false, tiebreaker: tb }), "Still to do: 1 bowl game, 11 playoff games, the tiebreaker.");
+  assert.equal(submitBlocker(null, { saving: false, tiebreaker: tb }), "Loading your sheet.");
+});
+
+test("a cleared tiebreaker box or an unsaved one blocks Submit even when the server has a score", () => {
+  const done = { complete: true, picked: 12, total: 12, missing: { bowls: [], slots: [], tiebreaker: false } };
+  const tb = { problem: false, blank: false, failed: false, saving: false };
+  assert.equal(submitBlocker(done, { saving: false, tiebreaker: tb }), null);
+  assert.equal(submitBlocker(done, { saving: false, tiebreaker: { ...tb, blank: true } }), "Still to do: the tiebreaker.");
+  assert.match(submitBlocker(done, { saving: false, tiebreaker: { ...tb, failed: true } })!, /did not save/);
+  assert.match(submitBlocker(done, { saving: false, tiebreaker: { ...tb, saving: true } })!, /Saving/);
 });

@@ -199,8 +199,8 @@ export function planPicksImport(input: Input): { players: PlannedPlayer[]; repor
     if (scoreColumn) {
       const v = cell(scoreColumn);
       if (v && !problem) {
-        if (/^\d{1,3}$/.test(v)) score = Number(v);
-        else problem = `Score "${v}" is not a whole number from 0 to 999`;
+        if (/^\d{1,3}$/.test(v) && Number(v) <= 200) score = Number(v);
+        else problem = `Score "${v}" is not a whole number from 0 to 200`;
       }
     }
 

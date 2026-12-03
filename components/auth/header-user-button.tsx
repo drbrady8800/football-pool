@@ -27,7 +27,10 @@ export function HeaderUserButton({ playerId }: { playerId: string | null }) {
   const { easy, setEasy } = useEasyMode();
   const { currentYear } = useYear();
   const sheet = usePickSheet(currentYear, !!playerId);
-  const pickState = !sheet.data ? "" : sheet.data.submitted ? " (submitted)" : sheet.data.window.state === "locked" ? " (not entered)" : " (draft)";
+  const d = sheet.data;
+  const started = !!d && (d.picks.length > 0 || d.score !== null);
+  const pickState = !d || d.window.state === "none" ? "" : d.submitted ? " (submitted)"
+    : d.window.state === "locked" ? " (not entered)" : started ? " (draft, not submitted)" : "";
   // Clerk adds a host node on the client only when it is already loaded, so the first client render
   // would not match the server HTML. Show the same skeleton until mounted.
   const mounted = useMounted();
