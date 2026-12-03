@@ -117,7 +117,7 @@ export function ChoosePlayer({ players, returnTo = "/", easyOn = false }: Choose
     "flex min-h-11 cursor-pointer items-center gap-4 rounded-md px-3 hover:bg-slate-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-pen";
   const radioClass = "h-4 w-4 shrink-0 accent-pen focus-visible:outline-none";
 
-  if (claimed) return <EasyModeOffer current={easyOn} next={yearHref(returnTo)} />;
+  if (claimed) return <EasyModeOffer current={easyOn} next={`/continue?to=${encodeURIComponent(yearHref(returnTo))}`} />;
 
   return (
     <form onSubmit={submit} className="pb-36 lg:pb-0" noValidate>

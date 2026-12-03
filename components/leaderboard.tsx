@@ -2,12 +2,14 @@
 import SeasonLink from "@/components/season-link"
 import React from "react"
 
+import { ArrowDown, ArrowUp, Ban, Trophy } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useYear } from "@/lib/contexts/year-context"
 import { useStandings } from "@/lib/api/hooks/use-standings"
-import { rankByPoints } from "@/lib/scoring"
+import { useSeasonScoring } from "@/lib/api/hooks/use-scoring"
+import { getChampionshipTotal, rankByPoints } from "@/lib/scoring"
 import { type Standing } from "@/lib/types"
 import { isLastPlace, isFirstPlace, hasSpread } from '@/lib/utils';
 
@@ -18,6 +20,20 @@ interface LeaderboardProps {
   standingsOverride?: Array<Standing>;
   loading?: boolean;
   sortBy?: 'total' | 'max';
+  // What if: how far each player moves and whether first place is settled
+  projection?: Record<string, { move: number; outlook: "clinched" | "eliminated" | null }>;
+  visibleIds?: Set<string>; // show only these rows (ranks still count everyone)
+}
+
+function Projection({ move, outlook }: { move: number; outlook: "clinched" | "eliminated" | null }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 text-sm font-semibold">
+      {move > 0 && <span className="flex items-center gap-1 text-turf"><ArrowUp aria-hidden className="size-4" />Up {move}</span>}
+      {move < 0 && <span className="flex items-center gap-1 text-miss"><ArrowDown aria-hidden className="size-4" />Down {-move}</span>}
+      {outlook === "clinched" && <span className="flex items-center gap-1 text-turf"><Trophy aria-hidden className="size-4" />Clinched 1st</span>}
+      {outlook === "eliminated" && <span className="flex items-center gap-1 text-miss"><Ban aria-hidden className="size-4" />Can&apos;t win</span>}
+    </p>
+  )
 }
 
 function LeaderboardSkeleton({ count = 5 }: { count?: number }) {
@@ -51,10 +67,15 @@ export default function Leaderboard({
   userCount,
   standingsOverride,
   loading: loadingProp = false,
-  sortBy = 'total'
+  sortBy = 'total',
+  projection,
+  visibleIds
 }: LeaderboardProps) {
   const { year } = useYear()
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year, gameCount)
+
+  const scoring = useSeasonScoring(year)
+  const finalTotal = scoring.data ? getChampionshipTotal(scoring.data.games) : null
 
   const allGameCompleted = standings.every(standing => standing.maxPoints === standing.points);
   
@@ -84,6 +105,7 @@ export default function Leaderboard({
   return (
     <div className="space-y-4">
       {sortedStandings
+        .filter((standing) => !visibleIds || visibleIds.has(standing.userId))
         .slice(0, userCount)
         .map((standing, index) => {
           // Always determine first/last place based on total points
@@ -117,6 +139,13 @@ export default function Leaderboard({
                   </Avatar>
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{standing.name}</p>
+                    {projection?.[standing.userId] && <Projection {...projection[standing.userId]} />}
+                    {!condensed && standing.predictedTotal != null && (
+                      <p className="truncate text-sm text-muted-foreground">
+                        Tiebreaker {standing.predictedTotal}
+                        {finalTotal !== null && `, off by ${Math.abs(standing.predictedTotal - finalTotal)}`}
+                      </p>
+                    )}
                   </div>
                   {isInFirstPlace && !condensed && (
                     <span className="text-2xl" role="img" aria-label="Crown">

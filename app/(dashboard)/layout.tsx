@@ -3,6 +3,7 @@ import { DesktopNav, MobileNav } from '@/components/navigation';
 import PageTitle from '@/components/page-title';
 import { YearSelector } from '@/components/year-selector';
 import { HeaderSignInButton, HeaderUserButton } from '@/components/auth/header-user-button';
+import { ScoreboardStrip } from '@/components/live/scoreboard-strip';
 import { JoinBanner } from '@/components/auth/join-banner';
 import { ViewerProvider, type ClientViewer } from '@/components/auth/viewer-context';
 import { getViewer } from '@/lib/server/viewer';
@@ -42,6 +43,7 @@ export default async function DashboardLayout({
                 )}
               </div>
             </header>
+            <ScoreboardStrip />
             <main className="grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-2 p-3 sm:px-6 sm:py-0 md:gap-4">
               {viewer.state === 'unlinked' && <JoinBanner />}
               {children}

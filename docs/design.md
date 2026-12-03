@@ -2,7 +2,7 @@
 
 One set of tokens, defined once in `app/globals.css` and mirrored in `lib/design-tokens.ts` (Clerk and the contrast tests read that copy). `tests/design-tokens.test.ts` fails if the two differ, if any text pair misses AA (AAA in easy mode), or if a component uses a raw color, a palette class, an arbitrary size or a stock shadow.
 
-Direction: the broadcast scorebug and team colors, read on phones by people of every age. Flat cards, one bold accent (the pen blue), a condensed display face for numbers and titles.
+Direction: a game-day scoreboard read on phones by people of every age. Flat cards, one bold accent (the pen blue), a condensed display face for numbers and titles. The game cards are the original (pre-v2) cards, restored verbatim by owner decision (2026-12-03); they are outside this design system.
 
 ## Colors
 
@@ -24,6 +24,11 @@ Direction: the broadcast scorebug and team colors, read on phones by people of e
 | `--chart-1..5`, `--chart-muted` | chart values, `#CBD5E1` | same | chart strokes | trend lines | text |
 
 Team colors come from data (`teams.primary_color`) through inline `style`, never a literal.
+
+### Game card
+
+The game cards (`components/game-card/*`) are the original (pre-v2) cards, restored verbatim by owner decision on 2026-12-03. They keep their own raw colors and are listed in the token test's `KNOWN_OFFENDERS`. Do not restyle them to the tokens.
+
 
 ## Type
 

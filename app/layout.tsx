@@ -28,7 +28,7 @@ export default async function RootLayout({
   return (
     <html lang="en" data-easy={easy ? '' : undefined} className={sofia.variable}>
       <body className="flex min-h-screen w-full flex-col">
-        <ClerkProvider appearance={clerkAppearance(easy)} afterSignOutUrl="/" signInUrl="/sign-in">
+        <ClerkProvider appearance={clerkAppearance(easy)} afterSignOutUrl="/" signInUrl="/sign-in" signInFallbackRedirectUrl="/continue" signUpFallbackRedirectUrl="/continue">
           <QueryProvider>
             <EasyModeProvider initial={easy} canSave={canSave}>
               <Suspense fallback={null}>

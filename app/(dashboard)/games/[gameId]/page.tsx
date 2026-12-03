@@ -8,9 +8,19 @@ import { useYear } from '@/lib/contexts/year-context';
 import { useGameById } from '@/lib/api/hooks/use-games';
 import { usePicks } from '@/lib/api/hooks/use-picks';
 import { GameCardSkeleton, InfoGameCard } from '@/components/game-card';
+import { PickSplit, usePickSummaries } from '@/components/pick-split';
+import { cardSplit } from '@/lib/pick-summary';
+import { type GameWithTeams } from '@/db/types';
+import { PicksHidden } from '@/components/picks-hidden';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type PickWithGameTeamUser } from '@/db/types';
+
+function HeaderSplit({ game, year }: { game: GameWithTeams; year: number }) {
+  const summaries = usePickSummaries(year);
+  if (!game.homeTeam || !game.awayTeam) return null;
+  return <PickSplit split={cardSplit(summaries?.[game.id], game.homeTeam.id, game.awayTeam.id)} home={game.homeTeam} away={game.awayTeam} />;
+}
 
 export default function GameIdPage({
   params,
@@ -20,7 +30,9 @@ export default function GameIdPage({
   const { gameId } = React.use(params)
   const { year } = useYear()
   const { data: game, isLoading: gameLoading } = useGameById(gameId, year)
-  const { data: picks = [], isLoading: picksLoading } = usePicks({ gameId, year })
+  const picksQuery = usePicks({ gameId, year })
+  const picks = picksQuery.data?.picks ?? []
+  const picksLoading = picksQuery.isLoading
   
   const loading = gameLoading || picksLoading;
 
@@ -30,7 +42,7 @@ export default function GameIdPage({
         <Card>
           <CardContent className="p-8">
             <div className="space-y-4">
-              <GameCardSkeleton />
+              <GameCardSkeleton isHeader={true} />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <Skeleton className="h-8 w-1/2" />
@@ -58,6 +70,25 @@ export default function GameIdPage({
 
   if (!game) {
     return null;
+  }
+
+  if (picksQuery.data?.hidden) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-4 space-y-8">
+        <Card>
+          <CardHeader className="pb-0">
+            <InfoGameCard game={game} isHeader={true} />
+            <HeaderSplit game={game} year={year} />
+          </CardHeader>
+          <CardContent className="pt-6 space-y-4">
+            {picks.map(pick => (
+              <p key={pick.id}>Your pick: {pick.winningTeam.name}</p>
+            ))}
+            <PicksHidden window={picksQuery.data.window} />
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   // Get all unique teams from picks
@@ -99,15 +130,18 @@ export default function GameIdPage({
     return 'bg-gray-50 hover:bg-gray-100 text-gray-600';
   };
 
-  if (shouldUseTwoTeamLayout) {
-    const homeTeamPicks = picks.filter(pick => pick.winningTeamId === game.homeTeam.id);
-    const awayTeamPicks = picks.filter(pick => pick.winningTeamId === game.awayTeam.id);
+  if (shouldUseTwoTeamLayout && game.homeTeam && game.awayTeam) {
+    const homeTeamId = game.homeTeam.id;
+    const awayTeamId = game.awayTeam.id;
+    const homeTeamPicks = picks.filter(pick => pick.winningTeamId === homeTeamId);
+    const awayTeamPicks = picks.filter(pick => pick.winningTeamId === awayTeamId);
 
     return (
       <div className="w-full max-w-4xl mx-auto space-y-8">
         <Card>
           <CardHeader className="pb-0">
             <InfoGameCard game={game} isHeader={true} />
+            <HeaderSplit game={game} year={year} />
           </CardHeader>
           <CardContent className="pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -183,6 +217,7 @@ export default function GameIdPage({
       <Card>
         <CardHeader className="pb-0">
           <InfoGameCard game={game} isHeader={true} />
+            <HeaderSplit game={game} year={year} />
         </CardHeader>
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

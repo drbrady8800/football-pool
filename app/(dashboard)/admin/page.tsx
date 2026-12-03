@@ -1,6 +1,8 @@
 "use client"
 import React from 'react';
 import { Loader2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { formatDistanceToNowStrict } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +20,8 @@ import { ingestPicks } from '@/lib/api/picks';
 import { PlayersSection } from '@/components/admin/players-section';
 import { ImportError, ImportReport } from '@/components/import-report';
 import { type GameSyncReport, type PicksImportReport } from '@/lib/admin-report';
+import { seasonConfigs } from '@/config/seasons';
+import { getSyncStatus, type SyncStatusView } from '@/lib/api/scoreboard';
 import { useAdminMutation } from '@/lib/api/hooks/use-admin';
 
 interface LoadingButtonProps<T extends { message: string }> {
@@ -54,6 +58,24 @@ const LoadingButton = <T extends { message: string }>({
     </Button>
   );
 };
+
+function syncLine(s: SyncStatusView, closed: boolean): string {
+  const ago = (iso: string) => formatDistanceToNowStrict(new Date(iso), { addSuffix: true });
+  if (closed) return 'This season is closed, so it is not auto-updated. Update Games still works.';
+  if (!s.enabled) return 'Auto-update is off here (AUTO_SYNC).';
+  if (s.lastError && s.lastErrorAt) {
+    return `Auto-update failed ${ago(s.lastErrorAt)}: ${s.lastError}. It tries again in 10 minutes.`;
+  }
+  const last = s.lastFullAt ?? s.lastLiveAt;
+  const used = `${s.callsThisMonth} of ${s.autoLimit} calls used this month`;
+  return last ? `Auto-update: last run ${ago(last)}, ${used}` : `Auto-update: no run yet, ${used}`;
+}
+
+function AutoUpdateStatus({ season }: { season: number }) {
+  const { data } = useQuery({ queryKey: ['admin-sync-status', season], queryFn: () => getSyncStatus(season) });
+  if (!data) return null;
+  return <p className="text-sm text-muted-foreground">{syncLine(data, !!seasonConfigs.find((c) => c.season === season)?.closed)}</p>;
+}
 
 export default function AdminPage() {
   const { year } = useYear();
@@ -133,6 +155,7 @@ export default function AdminPage() {
             loadingText="Updating Games"
           />
         </div>
+        <AutoUpdateStatus season={year} />
         {gamesReport && <ImportReport report={gamesReport} ref={gamesMessage} />}
         <h2 className="text-lg font-semibold">Picks</h2>
         <div className="flex grow flex-col gap-4 sm:flex-row">

@@ -10,6 +10,7 @@
     "db:run": "./scripts/docker-db.sh",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx db/migrate.ts",
+    "db:check-brackets": "node --env-file=.env.local --conditions=react-server --import tsx scripts/check-bracket-picks.ts",
     "db:seed-mock": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx db/mock-season/seed.ts",
     "db:reset-mock": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx db/mock-season/reset.ts"
   },

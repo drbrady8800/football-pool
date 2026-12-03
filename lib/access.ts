@@ -1,3 +1,4 @@
+import type { PicksWindow } from "@/lib/pick-lock";
 import { normalizePlayerName, playerNameKey } from "@/lib/players";
 
 export type PoolUser = { id: string; name: string; email: string | null; isAdmin: boolean; clerkUserId: string | null; easyMode: boolean };
@@ -100,15 +101,25 @@ export function safeReturnPath(from: string | null | undefined): string {
     if (url.origin !== RETURN_BASE) return "/";
     out = `${url.pathname}${url.search}${url.hash}`;
     if (!isSameSitePath(out) || new URL(out, RETURN_BASE).origin !== RETURN_BASE) return "/";
-    if (/^\/(welcome|sign-in)(\/|$)/.test(new URL(out, RETURN_BASE).pathname)) return "/";
+    if (/^\/(welcome|sign-in|continue)(\/|$)/.test(new URL(out, RETURN_BASE).pathname)) return "/";
   } catch {
     return "/";
   }
   return out;
 }
 
-// The sign-in page address that comes back to `path` afterwards.
+// The sign-in page address that comes back through /continue, which decides between the picks
+// page and `path`. Only Clerk's redirect after signing in and choosing a player lead to /continue.
 export function signInHref(path: string): string {
   const back = safeReturnPath(path);
-  return back === "/" ? "/sign-in" : `/sign-in?redirect_url=${encodeURIComponent(back)}`;
+  const through = back === "/" ? "/continue" : `/continue?to=${encodeURIComponent(back)}`;
+  return `/sign-in?redirect_url=${encodeURIComponent(through)}`;
+}
+
+// After signing in or choosing a player: someone with no picks in an open season goes to the
+// picks page; everyone else goes back where they were.
+export function nextAfterSignIn(args: { to: string | null | undefined; window: PicksWindow | null; hasPicks: boolean }): string {
+  const { to, window, hasPicks } = args;
+  if (window && window.state === "open" && !hasPicks) return `/picks?year=${window.season}`;
+  return safeReturnPath(to);
 }

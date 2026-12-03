@@ -4,6 +4,7 @@ import db from "@/db/db";
 import games from "@/db/schema/games";
 import picks from "@/db/schema/picks";
 import users from "@/db/schema/users";
+import { loadPicksWindow } from "@/db/utils/pick-lock";
 import { getSeasonStandings } from "@/db/utils/season-standings";
 import { rankByPoints } from "@/lib/scoring";
 import type { SeasonHistory } from "@/lib/types";
@@ -39,7 +40,8 @@ export const GET = withPublic(async (request: Request, { params }: { params: Pro
         rank: rank ? rank.rank : null,
         tied: rank ? rank.tied : false,
         players: standings.length,
-        maxPoints: mine.maxPoints,
+        // Before the lock max points would show whether a player entered a tiebreaker guess.
+        maxPoints: (await loadPicksWindow(season)).state === "locked" ? mine.maxPoints : null,
         predictionPoints: mine.predictionPoints
       });
     }

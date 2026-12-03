@@ -1,0 +1,123 @@
+"use client"
+import React, { Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+
+import { useYear, useYearHref } from '@/lib/contexts/year-context';
+import { useSeasonScoring } from '@/lib/api/hooks/use-scoring';
+import { useViewer } from '@/components/auth/viewer-context';
+import { picksWindow } from '@/lib/pick-lock';
+import { compareRows, passPlan } from '@/lib/compare';
+import { compareStandings, computeStandings } from '@/lib/scoring';
+import { CompareTable } from '@/components/compare-table';
+import { PassSummary } from '@/components/pass-summary';
+import { PicksHidden } from '@/components/picks-hidden';
+import { EmptyState } from '@/components/states/empty-state';
+import MultiSelect from '@/components/multi-select';
+import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const MAX_OPPONENTS = 3;
+
+export default function ComparePage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+      <Compare />
+    </Suspense>
+  );
+}
+
+function Compare() {
+  const { year } = useYear();
+  const yearHref = useYearHref();
+  const router = useRouter();
+  const params = useSearchParams();
+  const viewerId = useViewer()?.playerId ?? null;
+  const scoring = useSeasonScoring(year);
+  const data = scoring.data;
+
+  const users = React.useMemo(() => (data?.users ?? []).toSorted((a, b) => a.name.localeCompare(b.name)), [data?.users]);
+  const standings = React.useMemo(() => (data ? computeStandings(data).toSorted(compareStandings) : []), [data]);
+
+  if (scoring.isError) return <p role="alert" className="text-miss">{scoring.error.message}</p>;
+  if (!data) return <Skeleton className="h-64 w-full" />;
+
+  const window = picksWindow(year, data.games, new Date());
+  if (!data.locked && window.state === 'open') return <PicksHidden window={window} />;
+  if (users.length < 2) return <EmptyState title="Comparing needs at least two players this season." />;
+
+  const known = new Set(users.map((u) => u.id));
+  const meParam = params.get('me');
+  const me = meParam && known.has(meParam) ? meParam : viewerId && known.has(viewerId) ? viewerId : null;
+  const meChosen = me ?? users[0].id;
+  const vsParam = (params.get('vs') ?? '').split(',').filter((id) => known.has(id) && id !== meChosen);
+  let vs = vsParam.slice(0, MAX_OPPONENTS);
+  if (!params.has('vs')) {
+    const order = standings.map((s) => s.userId);
+    const at = order.indexOf(meChosen);
+    const other = at > 0 ? order[at - 1] : order[at + 1];
+    vs = other ? [other] : [];
+  }
+
+  const go = (nextMe: string, nextVs: string[]) => {
+    const q = new URLSearchParams({ me: nextMe, vs: nextVs.filter((id) => id !== nextMe).join(',') });
+    router.replace(yearHref(`/compare?${q}`), { scroll: false });
+  };
+  const teamName = (id: string) => data.teams.find((t) => t.id === id)?.name ?? 'a team';
+  const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? '';
+  const rows = compareRows(data, [meChosen, ...vs]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="font-display text-3xl font-bold">Compare</h1>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {!viewerId || !known.has(viewerId) || meParam ? (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="compare-as">Compare as</Label>
+            <Select value={meChosen} onValueChange={(v) => go(v, vs)}>
+              <SelectTrigger id="compare-as" className="tap-target w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {users.map((u) => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="compare-with">Compare with (up to {MAX_OPPONENTS})</Label>
+          <MultiSelect
+            id="compare-with"
+            max={MAX_OPPONENTS}
+            options={users.filter((u) => u.id !== meChosen).map((u) => ({ value: u.id, label: u.name }))}
+            selected={vs}
+            onChange={(values) => go(meChosen, values)}
+            placeholder="Choose players"
+          />
+        </div>
+      </div>
+      {vs.length === 0 ? (
+        <p className="text-muted-foreground">Choose a player to compare with.</p>
+      ) : (
+        <>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {vs.map((id) => {
+              const plan = passPlan(data, meChosen, id);
+              if (!plan) return null;
+              const theirs = plan.outlook === 'ahead' ? passPlan(data, id, meChosen) : null;
+              return (
+                <PassSummary
+                  key={id}
+                  opponentName={nameOf(id)}
+                  plan={plan}
+                  theyCanPass={theirs ? theirs.outlook === 'can-pass' || theirs.outlook === 'can-tie' : null}
+                  games={data.games}
+                  teamName={teamName}
+                />
+              );
+            })}
+          </div>
+          <CompareTable rows={rows} players={[meChosen, ...vs].map((id) => ({ id, name: id === meChosen ? `${nameOf(id)} (you)` : nameOf(id) }))} games={data.games} teams={data.teams} />
+        </>
+      )}
+    </div>
+  );
+}

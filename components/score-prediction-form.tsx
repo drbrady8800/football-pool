@@ -9,16 +9,18 @@ interface ScorePredictionFormProps {
   onScorePrediction: (game: string, scores: { homeScore: number; awayScore: number }) => void;
   selectedTeamId: string;
   onTeamSelect: (teamId: string) => void;
+  initialScores?: { home: number; away: number } | null;
 }
 
 const ScorePredictionForm = ({ 
   game,
   onScorePrediction,
   selectedTeamId,
-  onTeamSelect 
+  onTeamSelect,
+  initialScores
 }: ScorePredictionFormProps) => {
-  const [homeScore, setHomeScore] = React.useState('');
-  const [awayScore, setAwayScore] = React.useState('');
+  const [homeScore, setHomeScore] = React.useState(initialScores ? String(initialScores.home) : '');
+  const [awayScore, setAwayScore] = React.useState(initialScores ? String(initialScores.away) : '');
 
   // Update scores when team selection changes
   useEffect(() => {
@@ -73,7 +75,7 @@ const ScorePredictionForm = ({
   return (
     <Card className="mt-4">
       <CardHeader>
-        <CardTitle className='text-xl leading-7'>Score Tie Breaker</CardTitle>
+        <CardTitle className='text-xl leading-7'>Final score (for the tiebreaker)</CardTitle>
       </CardHeader>
       <CardContent className="pt-4">
         <div className="flex items-center justify-between gap-4">

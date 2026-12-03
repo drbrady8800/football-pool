@@ -28,3 +28,33 @@ export function hideUntilLock<T extends { games: Dated[]; picks: unknown[]; scor
     data: locked ? data : { ...data, picks: [], scorePredictions: [] }
   };
 }
+
+export type PicksWindow = { season: number; state: "none" | "open" | "locked"; locksAt: string | null };
+
+export function picksWindow(season: number, games: Dated[], now: Date): PicksWindow {
+  const lockAt = getLockAt(games);
+  if (lockAt === null) return { season, state: "none", locksAt: null };
+  return { season, state: isLocked(games, now) ? "locked" : "open", locksAt: lockAt.toISOString() };
+}
+
+// Before the lock you see only your own picks.
+export function canSeePicks(window: PicksWindow, viewerPlayerId: string | null, ownerId: string): boolean {
+  return window.state === "locked" || (viewerPlayerId !== null && viewerPlayerId === ownerId);
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+export function formatCountdown(locksAt: Date, now: Date): string {
+  const ms = locksAt.getTime() - now.getTime();
+  if (ms <= 0) return "Picks are locked";
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes < 1) return "Picks lock in less than a minute";
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  const parts =
+    days > 0 ? [plural(days, "day"), hours > 0 ? plural(hours, "hour") : ""]
+    : hours > 0 ? [plural(hours, "hour"), mins > 0 ? plural(mins, "minute") : ""]
+    : [plural(mins, "minute")];
+  return `Picks lock in ${parts.filter(Boolean).join(" ")}`;
+}

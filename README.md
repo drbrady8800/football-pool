@@ -59,8 +59,8 @@ Names only. Never commit values. `.env.example` lists the same names.
 | `CLERK_SECRET_KEY` | Clerk secret key. Server only. |
 | `ADMIN_EMAILS` | Comma-separated emails of pool admins (`lib/server/viewer.ts`). |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Sign-in page. `/sign-in`. |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | Where sign-in goes when there is no return page. `/`. |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | Where sign-up goes when there is no return page. `/`. |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | Where sign-in goes when there is no return page. `/continue`. |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | Where sign-up goes when there is no return page. `/continue`. |
 | `CLERK_AUTHORIZED_PARTIES` | Optional. Comma-separated origins Clerk accepts (`proxy.ts`). A wrong value signs everyone out. |
 
 ## Sign-in and who can do what
@@ -108,6 +108,7 @@ Guarded routes answer 401 `signed_out`, 403 `no_player` or `not_admin`, and 503 
 | `npm run build` | Build for production. |
 | `npm test` | Run the tests in `tests/*.test.ts` with Node's test runner. |
 | `npm run typecheck` | Type-check with `tsc --noEmit`. |
+| `npm run db:check-brackets` | Read-only check that every stored playoff pick fits the player's own bracket and names the right loser. Prints `OK` per season or the problems. |
 | `npm run db:generate` | Generate a migration from schema changes (`drizzle-kit generate`). |
 | `npm run db:migrate` | Apply pending migrations in one transaction (`db/migrate.ts`, drizzle-orm's migrator). Unlike `drizzle-kit migrate` it prints the database error on failure, such as a migration's "migration stopped: …" check, and exits 1. |
 
@@ -119,9 +120,33 @@ On deploy, Vercel runs the build and then `db:migrate` (`vercel.json`); a failed
 2. `npm test` checks the config.
 3. Deploy.
 4. In `/admin`, run Update Teams, then Ingest Games. Ingest Games creates the bowls and the 11 CFP placeholder games. Run it again as bowls are announced.
-5. Update Games fills in results and the later CFP rounds as games finish.
+5. Results and the later CFP rounds fill in on their own while the season is open (see Live scores). Update Games forces a refresh.
 
 A season with no config, or no bracket yet, still loads its pages. Syncing and uploading say what to add.
+
+## Picks
+
+Everyone's picks are hidden until the first game of the season kicks off (a bowl or a playoff game, whichever is first), then shown to all, admins included. The server enforces this in every route that returns picks, and the pages show a countdown to the lock. Scenario standings (`POST /api/standings`) open at the same time. A pick made at that instant counts as locked.
+
+### Picking on the site
+
+Players pick on `/picks`: one tap per game, saved as they go, with progress and a countdown. The playoff fills forward: a tapped team appears in its next-round game. Changing an earlier pick removes the later picks that no longer fit and says which. The tiebreaker comes last. Everything locks when the season's first game kicks off (the server refuses later saves). A pick made on the site is never replaced by a CSV upload; CSV stays on `/admin` for bulk entry.
+
+After signing in or choosing a player, someone with no picks in an open season goes straight to `/picks` (through `/continue`); everyone else goes back where they were.
+
+## Bracket
+
+`/bracket` shows the playoff with real results and, if you choose a player, their picks laid over it: right and wrong marks, a team they picked that never reached the game, and where the pick no longer fits. Before the lock you can see only your own picks. Phones show one round at a time with round buttons; wide screens show the whole tree.
+
+## Live scores
+
+A strip under the header shows live and just-finished games (and games starting within the hour) with scores, how many people picked each side, and an If games ended now list of where everyone would rank. It shows only for the current season and polls while a game is live.
+
+- What triggers an update: a visit to any page of the open season. The strip asks `/api/scoreboard`, and that request runs the update when it is due: at most every `LIVE_SYNC_MINUTES` while a game is live, and every 12 hours otherwise. Only that route starts an update, so the strip must stay mounted in the dashboard layout.
+- Closed seasons (`closed: true` in the season config) are never touched.
+- Budget: auto-update stops at 80% of `CFBD_MONTHLY_CALLS`. The admin buttons still work.
+- `/admin` shows a status line under Update Games: the last run and calls used this month, the last failure, or that auto-update is off.
+- Kill switch: set `AUTO_SYNC=0` and redeploy.
 
 ## Admin workflow
 
@@ -130,7 +155,7 @@ Open `/admin` and pick the season. Then:
 1. Update Teams.
 2. Ingest Games.
 3. Choose the picks CSV and click Ingest Picks.
-4. After games finish, click Update Games to pull in results and score the picks.
+4. Scores update by themselves while the season is open. Click Update Games only to force a refresh, or to update a closed season.
 
 Picks CSV:
 

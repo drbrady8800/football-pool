@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { loadSeasonScoringData } from "@/db/utils/load-season";
-import { hideUntilLock, isLocked } from "@/lib/pick-lock";
+import { isLocked } from "@/lib/pick-lock";
 import { computeStandings } from "@/lib/scoring";
 import { withPublic } from "@/lib/server/viewer";
 import { parseSeasonParam } from "@/lib/server/season-param";
@@ -23,34 +23,5 @@ export const GET = withPublic(async (request: NextRequest) => {
   } catch (error) {
     console.error("Error calculating standings:", error);
     return Response.json({ error: "Failed to calculate standings" }, { status: 500 });
-  }
-});
-
-// Type for the predictions payload
-type PredictionsPayload = {
-  predictions: Record<string, string>; // gameId -> predictedTeamId
-  totalScorePrediction?: number;
-  year?: number | string;
-};
-
-export const POST = withPublic(async (request: NextRequest) => {
-  try {
-    const body = (await request.json()) as PredictionsPayload;
-    const parsed = parseSeasonParam(body.year == null ? null : String(body.year));
-    if (!parsed.ok) return parsed.response;
-    const season = parsed.season;
-
-    // Guesses stay hidden before the lock, as in GET.
-    const { data } = hideUntilLock(await loadSeasonScoringData(season), new Date());
-    const standings = computeStandings(data, {
-      hypothetical: { winners: body.predictions, totalScore: body.totalScorePrediction }
-    });
-    return Response.json({ standings });
-  } catch (error) {
-    console.error("Error calculating hypothetical standings:", error);
-    return Response.json(
-      { error: "Failed to calculate hypothetical standings" },
-      { status: 500 }
-    );
   }
 });

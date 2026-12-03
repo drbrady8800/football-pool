@@ -10,7 +10,9 @@ import { seasonTag } from "@/db/utils/season-standings";
 import { ingestPicks } from "@/db/utils/ingest-picks";
 import { PicksImportError } from "@/lib/picks-import";
 import { errorMessage } from "@/lib/server/error-message";
-import { withAdmin, withPublic } from "@/lib/server/viewer";
+import { getViewer, withAdmin, withPublic } from "@/lib/server/viewer";
+import { loadPicksWindow } from "@/db/utils/pick-lock";
+import { canSeePicks } from "@/lib/pick-lock";
 import { isUuid } from "@/lib/utils";
 import { parseSeasonParam } from "@/lib/server/season-param";
 
@@ -31,6 +33,15 @@ export const GET = withPublic(async (request: NextRequest) => {
           { status: 400 }
         );
       }
+    }
+
+    // Before the lock nobody sees anyone else's picks (admins included).
+    const viewer = await getViewer();
+    const viewerId = viewer.state === 'player' ? viewer.user.id : null;
+    const window = await loadPicksWindow(year);
+    const wantedUser = searchParams.get('userId');
+    if (wantedUser !== null && !canSeePicks(window, viewerId, wantedUser)) {
+      return Response.json({ picks: [], hidden: true, window }, { status: 200 });
     }
 
     // Build conditions array starting with the base condition
@@ -60,8 +71,9 @@ export const GET = withPublic(async (request: NextRequest) => {
       },
     });
     
+    const visible = result.filter((pick) => canSeePicks(window, viewerId, pick.userId));
     return Response.json(
-      { picks: result },
+      { picks: visible, hidden: visible.length < result.length, window },
       { status: 200 }
     );
     

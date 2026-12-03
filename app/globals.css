@@ -287,3 +287,24 @@ input[type='search']::-ms-clear {
 html {
   scroll-padding-top: 3.5rem;
 }
+
+/* LiveGameChip: a changed score lights up goldenrod, then fades. */
+@keyframes score-flash {
+  from {
+    background-color: var(--goldenrod);
+    color: var(--ink);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.score-flash {
+  animation: score-flash 1.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-flash {
+    animation: none;
+  }
+}
