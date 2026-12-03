@@ -1,0 +1,87 @@
+# Design
+
+One set of tokens, defined once in `app/globals.css` and mirrored in `lib/design-tokens.ts` (Clerk and the contrast tests read that copy). `tests/design-tokens.test.ts` fails if the two differ, if any text pair misses AA (AAA in easy mode), or if a component uses a raw color, a palette class, an arbitrary size or a stock shadow.
+
+Direction: the broadcast scorebug and team colors, read on phones by people of every age. Flat cards, one bold accent (the pen blue), a condensed display face for numbers and titles.
+
+## Colors
+
+| Token | Normal | Easy | Class | Use for | Never for |
+|---|---|---|---|---|---|
+| `--ink` | `#020817` | same | `text-ink`, `foreground` | body text, active nav, selected segment | large fills except the active state |
+| `--ink-muted` | `#475569` | `#334155` | `text-muted-foreground` | secondary text (dates, captions) | anything the person must act on |
+| `--paper` | `#FFFFFF` | same | `bg-background`, `bg-card`, `bg-popover` | cards, menus, inputs | page background |
+| `--chalk` | `#F1F5F9` | same | `bg-chalk`, `bg-muted` | page background, quiet hover | text |
+| `--pen` | `#1F3FA0` | same | `bg-primary`, `text-pen`, `ring` | primary buttons, links, focus ring | status (won/lost) |
+| `--pen-ink` | `#FFFFFF` | same | `text-primary-foreground` | text on pen and miss fills | |
+| `--goldenrod` | `#F4C542` | same | `bg-goldenrod` | stake chip, active-nav edge | text, borders |
+| `--turf` | `#15803D` | `#14532D` | `text-turf`, `bg-turf`, `success` | won, saved | buttons |
+| `--miss` | `#B91C1C` | `#991B1B` | `text-miss`, `bg-miss`, `destructive` | lost, errors, destructive buttons | |
+| `--drained` / `--drained-ink` | `#E2E8F0` / `#334155` | same | `bg-drained`, `text-drained-foreground` | a pick that can no longer score; skeletons | |
+| `--line` | `#E2E8F0` | same | `border-border` (default) | card edges, dividers | input borders |
+| `--line-strong` | `#64748B` | `#475569` | `border-input` | input, select, outline-button borders (3:1) | text |
+| `--scrim` | `rgb(2 8 23 / 0.6)` | same | `bg-scrim` | dialog and sheet overlay | |
+| `--chart-1..5`, `--chart-muted` | chart values, `#CBD5E1` | same | chart strokes | trend lines | text |
+
+Team colors come from data (`teams.primary_color`) through inline `style`, never a literal.
+
+## Type
+
+`font-display` (Sofia Sans Extra Condensed 700/800): page titles, card titles, scores, team abbreviations, nav labels. System sans for everything else. Left-aligned; paragraphs `max-w-prose`.
+
+| Class | Size | Use |
+|---|---|---|
+| `text-xs` | 12px | badges only, never a sentence |
+| `text-sm` | 14px | captions, table cells |
+| `text-base` | 16px | body |
+| `text-lg` | 18px | the one sentence on an empty state, lead text |
+| `text-xl` / `text-2xl` | 21 / 24px | card titles |
+| `text-3xl` / `text-4xl` | 36 / 48px | page titles, big scores |
+
+## Space, size, shape
+
+- Tailwind's 4px spacing scale only; no arbitrary values.
+- `tap-target`: minimum height and width of `--tap` (44px, 56px in easy). Put `gap-tap` between neighboring tap targets.
+- Radius by role: `rounded-control` (buttons, inputs, selects), `rounded-card` (cards, dialogs, sheets, menus), `rounded-pill` (chips, avatars, player pills).
+- Shadow: cards are flat with a 1px `line` edge. Only floating layers (menus, popovers, dialogs, toasts) use `shadow-overlay`.
+- Focus: 3px `pen` outline, 2px offset, on every focusable element (global rule).
+- Motion only in answer to a tap; none under `prefers-reduced-motion` (global rule).
+
+## Components
+
+- `Button`: variants `default` (primary action), `outline` (second action), `ghost` (quiet, in toolbars), `destructive` (removes data), `link` (inline). Sizes `default`, `compact`, `icon` (square; still needs a text label nearby or `aria-label`).
+- `Card` (flat, `CardTitle` in the display face), `Badge` (`default`, `outline`, `success`, `destructive`), `Input`, `Select`, `Dialog`, `Sheet`, `DropdownMenu`, `Tooltip`, `Tabs`, `Table`, `Skeleton`, toasts.
+
+## States
+
+| State | Use |
+|---|---|
+| Loading | `Skeleton` in the content's shape. Never a spinner alone; never on a background refetch. |
+| Empty | `EmptyState`: one sentence and, if there is one, the link that fixes it. |
+| Error | `ErrorState` with the `errorMessage()` text and a "Try again" button when a retry exists. |
+| Signed out | `SignInPrompt`: "Sign in to {action}." and a Sign in button that returns to this page. |
+| Locked, hidden until lock | Phase 5's `<LockCountdown>` and `<PicksHidden>`. |
+| After a change | A toast whose title starts with `Saved`, or Phase 6's status bar on the picks page. |
+| The pick deadline | Phase 5's `<LockCountdown>`: words only, no date or time. |
+
+## Easy mode ("Bigger text and buttons")
+
+The `data-easy` attribute on `<html>` (set in Part B) changes tokens, not pages: root font size 125% (body 20px), `text-xs` and `text-sm` floored at 18px, `--tap` 56px, `--tap-gap` 16px, darker muted, turf and miss text (AAA). The `easy:` variant styles one thing differently only when it is on (`easy:grid-cols-1`, `easy:hidden`). Easy shows one column everywhere and folds secondary detail (charts, extra stats) behind a "More" button (`MoreDetails`). Never hide a primary action in easy mode.
+
+## Always on, for everyone
+
+- WCAG AA contrast.
+- Plain words on every button and label ("Save my picks"), never an icon alone.
+- No hover-only or gesture-only actions.
+- "Saved" after every change.
+- Plain-language errors that say what to do next.
+- The pick deadline as a countdown (no date and time needed).
+- Works at 200% browser zoom.
+
+## Copy
+
+Sentence case, plain verbs, no middle dots, no arrow after link text. Errors say what to do next and never apologize. An action keeps one name through the flow ("Save my picks" then "Saved").
+
+## Adding a value
+
+A new color or size goes in `app/globals.css` and `lib/design-tokens.ts` with a contrast pair in `TEXT_PAIRS` or `UI_PAIRS`. Never inline.

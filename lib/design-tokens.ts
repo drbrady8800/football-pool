@@ -1,0 +1,63 @@
+// The color tokens as TS (Clerk, tests). app/globals.css holds the same values;
+// tests/design-tokens.test.ts fails if they drift. Add a value to both, with a contrast pair.
+export type ColorToken =
+  | "ink" | "inkMuted" | "paper" | "chalk" | "pen" | "penInk" | "goldenrod" | "turf" | "miss"
+  | "drained" | "drainedInk" | "line" | "lineStrong";
+
+export const colors: Record<ColorToken, string> = {
+  ink: "#020817",
+  inkMuted: "#475569",
+  paper: "#FFFFFF",
+  chalk: "#F1F5F9",
+  pen: "#1F3FA0",
+  penInk: "#FFFFFF",
+  goldenrod: "#F4C542",
+  turf: "#15803D",
+  miss: "#B91C1C",
+  drained: "#E2E8F0",
+  drainedInk: "#334155",
+  line: "#E2E8F0",
+  lineStrong: "#64748B"
+};
+
+// Only where "bigger text and buttons" differs from normal.
+export const easyColors: Partial<Record<ColorToken, string>> = {
+  inkMuted: "#334155",
+  turf: "#14532D",
+  miss: "#991B1B",
+  lineStrong: "#475569"
+};
+
+export const cssVar: Record<ColorToken, string> = {
+  ink: "--ink",
+  inkMuted: "--ink-muted",
+  paper: "--paper",
+  chalk: "--chalk",
+  pen: "--pen",
+  penInk: "--pen-ink",
+  goldenrod: "--goldenrod",
+  turf: "--turf",
+  miss: "--miss",
+  drained: "--drained",
+  drainedInk: "--drained-ink",
+  line: "--line",
+  lineStrong: "--line-strong"
+};
+
+// Text on background: AA in normal mode, AAA in easy mode.
+export const TEXT_PAIRS: [ColorToken, ColorToken][] = [
+  ["ink", "paper"], ["ink", "chalk"],
+  ["inkMuted", "paper"], ["inkMuted", "chalk"],
+  ["pen", "paper"], ["pen", "chalk"],
+  ["turf", "paper"], ["turf", "chalk"],
+  ["miss", "paper"], ["miss", "chalk"],
+  ["drainedInk", "drained"],
+  ["ink", "goldenrod"],
+  ["penInk", "pen"], ["penInk", "miss"]
+];
+
+// Borders and focus on background: 3:1.
+export const UI_PAIRS: [ColorToken, ColorToken][] = [
+  ["lineStrong", "paper"], ["lineStrong", "chalk"],
+  ["pen", "paper"], ["pen", "chalk"]
+];
