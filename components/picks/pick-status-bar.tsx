@@ -13,12 +13,13 @@ type Props = {
   window: PicksWindow;
   status: "idle" | "saving" | "saved" | "error";
   error: string | null;
+  errorId: number;
   locked: boolean;
   onNext: () => void;
 };
 
 // Sticks under the header: how far along, whether the last tap is safe, and how long is left.
-export function PickStatusBar({ label, picked, total, window, status, error, locked, onNext }: Props) {
+export function PickStatusBar({ label, picked, total, window, status, error, errorId, locked, onNext }: Props) {
   const share = total === 0 ? 0 : Math.round((picked / total) * 100);
   return (
     <section
@@ -73,7 +74,7 @@ export function PickStatusBar({ label, picked, total, window, status, error, loc
         </button>
       )}
       {error && (
-        <p role="alert" className="text-base text-miss">
+        <p key={errorId} role="alert" className="text-base text-miss">
           {error}
         </p>
       )}

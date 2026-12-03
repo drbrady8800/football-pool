@@ -7,6 +7,7 @@ import { useCallback, useMemo } from "react";
 import { useViewer } from "@/components/auth/viewer-context";
 import { GameCardSkeleton } from "@/components/game-card";
 import { BowlPicks, GRID } from "@/components/picks/bowl-picks";
+import { focusPickCard } from "@/components/picks/pick-game-card";
 import { PickStatusBar } from "@/components/picks/pick-status-bar";
 import { PlayoffPicks } from "@/components/picks/playoff-picks";
 import { TiebreakerField } from "@/components/picks/tiebreaker-field";
@@ -53,7 +54,7 @@ export function PickSheetView() {
     const card = ids.filter((id) => !taken.has(id)).map((id) => document.getElementById(`game-${id}`)).find((el) => el !== null) ?? null;
     if (!card) return;
     card.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    card.querySelector<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true });
+    focusPickCard(card);
   };
 
   const title = <h1 className="font-display text-3xl font-bold">My picks</h1>;
@@ -93,6 +94,7 @@ export function PickSheetView() {
         window={sheet.window}
         status={save.status}
         error={save.error}
+        errorId={save.errorId}
         locked={!!locked}
         onNext={goNext}
       />
@@ -105,7 +107,8 @@ export function PickSheetView() {
         eliminated={eliminated}
         save={save}
       />
-      <TiebreakerField score={sheet.score} locked={!!locked} onSave={save.saveScore} saved={save.status === "saved" && save.lastKind === "score"} />
+      <TiebreakerField score={sheet.score} locked={!!locked} onSave={save.saveScore} saved={save.status === "saved" && save.lastKind === "score"}
+        error={save.status === "error" && save.lastKind === "score" ? save.error : null} />
     </div>
   );
 }

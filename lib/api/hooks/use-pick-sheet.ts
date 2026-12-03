@@ -34,6 +34,7 @@ export function useSavePicks(season: number) {
   const [status, setStatus] = useState<Status>("idle");
   const [lastKind, setLastKind] = useState<"pick" | "score">("pick");
   const [error, setError] = useState<string | null>(null);
+  const [errorId, setErrorId] = useState(0);
   const [cleared, setCleared] = useState<ClearedGamePick[]>([]);
   const [lastAdvance, setLastAdvance] = useState<Advance>(null);
   const confirmed = useRef<PickSheet | null>(null);
@@ -84,6 +85,7 @@ export function useSavePicks(season: number) {
       setCleared(render());
       setError(e instanceof ApiError ? e.message : pickSaveMessage("network"));
       setStatus("error");
+      setErrorId((n) => n + 1);
       setLastAdvance(null);
       if (e instanceof ApiError && (e.code === "locked" || e.code === "not_open")) {
         client.invalidateQueries({ queryKey: queryKeys.bracket(season) });
@@ -122,5 +124,5 @@ export function useSavePicks(season: number) {
   const pick = useCallback((choice: PickChoice) => send({ choice }), [send]);
   const saveScore = useCallback((score: number) => send({ score }), [send]);
   const dismissCleared = useCallback(() => setCleared([]), []);
-  return { pick, saveScore, status, lastKind, error, cleared, lastAdvance, dismissCleared };
+  return { pick, saveScore, status, lastKind, error, errorId, cleared, lastAdvance, dismissCleared };
 }

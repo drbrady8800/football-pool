@@ -6,15 +6,14 @@ import { useEffect, useState } from "react";
 import { ClearedNotice } from "@/components/picks/cleared-notice";
 import { GRID } from "@/components/picks/bowl-picks";
 import { GameCardSkeleton } from "@/components/game-card";
-import { PickGameCard } from "@/components/picks/pick-game-card";
+import { focusPickCard, PickGameCard } from "@/components/picks/pick-game-card";
 import { Button } from "@/components/ui/button";
 import type { GameWithTeams } from "@/db/types";
 import type { BracketResult } from "@/lib/api/bracket";
 import type { useSavePicks } from "@/lib/api/hooks/use-pick-sheet";
-import { placeholderTeam, slotSides, type Side } from "@/lib/bracket-display";
+import { slotSides, type Side } from "@/lib/bracket-display";
 import { CHAMPIONSHIP_SLOT, getRound, resolveMatchups, type CfpSlot } from "@/lib/cfp";
 import type { StoredPick } from "@/lib/pick-sheet";
-import { getPickState } from "@/lib/pick-state";
 import { placeholderLabel, playerBracket, type BracketSlotView } from "@/lib/season-bracket";
 import { bracketTreeColumns, roundHeading, roundLabel } from "@/lib/user-bracket";
 import { cn } from "@/lib/utils";
@@ -33,7 +32,7 @@ function focusCard(gameId: string) {
   if (!card) return;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   card.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
-  card.querySelector<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true });
+  focusPickCard(card);
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
@@ -78,7 +77,7 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
   const teamName = (id: string) => bracket.teams[id]?.name ?? "that team";
   const advance = save.lastAdvance;
   const advanceView = advance ? views.get(advance.slot) : undefined;
-  const teamOf = (side: Side) => ("team" in side ? side.team : placeholderTeam(side.placeholder));
+  const teamOf = (side: Side) => ("team" in side ? side.team : null);
   const announce =
     !locked && tapped !== null && advance && winners[tapped]
       ? tapped === CHAMPIONSHIP_SLOT
@@ -89,13 +88,14 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
   const card = (view: BracketSlotView) => {
     const { game, slot } = view;
     const [a, b] = matchups[slot] ?? [null, null];
-    const home = a ? bracket.teams[a] : null;
-    const away = b ? bracket.teams[b] : null;
+    const home = a ? bracket.teams[a] ?? null : null;
+    const away = b ? bracket.teams[b] ?? null : null;
     const known = !!home && !!away;
-    const predicted: GameWithTeams = {
-      ...game,
-      homeTeam: home ?? placeholderTeam(placeholderLabel(bracket, slot, 0)),
-      awayTeam: away ?? placeholderTeam(placeholderLabel(bracket, slot, 1))
+    // a side with no team yet stays null; the card words it ("Winner of ...", "To be decided")
+    const predicted: GameWithTeams = { ...game, homeTeam: home, awayTeam: away, homeTeamId: null, awayTeamId: null };
+    const labels = {
+      home: home ? undefined : placeholderLabel(bracket, slot, 0),
+      away: away ? undefined : placeholderLabel(bracket, slot, 1)
     };
     // after the lock the card shows the real game (as /bracket does) with the pick marked on it
     const sides = slotSides(bracket, view, winners);
@@ -104,6 +104,9 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
       : game.homeTeam && game.awayTeam
         ? game
         : { ...game, homeTeam: teamOf(sides[0]), awayTeam: teamOf(sides[1]), homeTeamId: null, awayTeamId: null };
+    const shownLabels = locked
+      ? { home: shown.homeTeam ? undefined : placeholderLabel(bracket, slot, 0), away: shown.awayTeam ? undefined : placeholderLabel(bracket, slot, 1) }
+      : labels;
     const pick = pickByGame.get(game.id);
     const winner = pick ? bracket.teams[pick.winningTeamId] : undefined;
     const arriving = advance?.slot === slot;
@@ -136,7 +139,8 @@ export function PlayoffPicks({ bracketQuery, picks, locked, eliminated, save }: 
                   }
                 : undefined
             }
-            locked={locked && winner ? { winner, state: getPickState(game, winner.id, eliminated) } : null}
+            undecidedLabels={shownLabels}
+            locked={locked && winner ? { winner, eliminated } : null}
           />
         </div>
         {!locked && !known && <p className="text-base text-muted-foreground">Pick the games before this one first.</p>}

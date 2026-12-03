@@ -3,7 +3,6 @@
 import { PickGameCard } from "@/components/picks/pick-game-card";
 import type { GameWithTeams } from "@/db/types";
 import type { StoredPick } from "@/lib/pick-sheet";
-import { getPickState } from "@/lib/pick-state";
 
 type Props = {
   games: GameWithTeams[];
@@ -26,7 +25,7 @@ export function PickCard({
         game={game}
         selectedTeamId={pick?.winningTeamId}
         onTeamSelect={locked ? undefined : (teamId) => onPick(game.id, teamId)}
-        locked={locked && winner ? { winner, state: getPickState(game, winner.id, eliminated) } : null}
+        locked={locked && winner ? { winner, eliminated } : null}
       />
       {locked && !pick && <p className="pt-1 text-base text-muted-foreground">No pick</p>}
     </div>

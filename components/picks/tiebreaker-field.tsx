@@ -5,9 +5,9 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { pickSaveMessage } from "@/lib/pick-sheet";
 
-type Props = { score: number | null; locked: boolean; onSave: (score: number) => void; saved: boolean };
+type Props = { score: number | null; locked: boolean; onSave: (score: number) => void; saved: boolean; error: string | null };
 
-export function TiebreakerField({ score, locked, onSave, saved }: Props) {
+export function TiebreakerField({ score, locked, onSave, saved, error }: Props) {
   const id = useId();
   const [text, setText] = useState(score === null ? "" : String(score));
   const [problem, setProblem] = useState<string | null>(null);
@@ -59,6 +59,7 @@ export function TiebreakerField({ score, locked, onSave, saved }: Props) {
           aria-invalid={problem ? true : undefined}
           className="h-14 w-full rounded-md border border-input bg-card px-3 font-display text-2xl tabular-nums focus-visible:ring-2 focus-visible:ring-ring"
         />
+        {!problem && error && <p role="alert" className="text-base text-miss">{error}</p>}
         {problem && <p id={`${id}-err`} role="alert" className="text-base text-miss">{problem}</p>}
         <div className="flex items-center gap-3">
           <Button type="submit" className="min-h-11">Save tiebreaker</Button>
