@@ -43,7 +43,7 @@ export default function HomePage() {
 
   return (
     <PageShell>
-      <PageHeading title="Big George's Football Pool" />
+      <PageHeading title="George's Football Pool" />
       <PicksCta />
       {!gamesLoading && allGames.length === 0 ? (
         <EmptyState title="No games yet for this season." />
