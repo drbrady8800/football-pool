@@ -4,7 +4,7 @@ import { Check, Clock, Radio, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getRound, type CfpRound } from "@/lib/cfp";
-import { displayStatus, formatLiveStatus } from "@/lib/live";
+import { displayStatus } from "@/lib/live";
 import { type PickState } from "@/lib/pick-state";
 import { type GameWithTeams, type Team } from "@/db/types";
 import SeasonLink from "@/components/season-link";
@@ -49,7 +49,7 @@ function Status({ game, pick, selectionMode }: { game: GameWithTeams; pick: Game
     return (
       <p className={cn(base, "font-bold")}>
         <Radio aria-hidden className="size-4 shrink-0" />
-        Live: {formatLiveStatus(game, new Date())}
+        Live
       </p>
     );
   }
@@ -74,11 +74,11 @@ export function GameCard({ game, href, pick, selection }: GameCardProps) {
   };
 
   const rows = [
-    { team: home, score: showScores ? game.homeTeamScore : null },
-    { team: away, score: showScores ? game.awayTeamScore : null }
-  ].map(({ team, score }) => (
+    { key: "home", team: home, score: showScores ? game.homeTeamScore : null },
+    { key: "away", team: away, score: showScores ? game.awayTeamScore : null }
+  ].map(({ key, team, score }) => (
     <TeamRow
-      key={team === home ? "home" : "away"}
+      key={key}
       team={team}
       score={score}
       fill={fillFor(team)}

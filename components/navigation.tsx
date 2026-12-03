@@ -100,7 +100,7 @@ export function NavItem({ href, label, children }: NavItemProps) {
           className={cn(
             'flex size-11 items-center justify-center rounded-control text-muted-foreground transition-colors hover:text-foreground',
             {
-              'border-l-4 border-goldenrod bg-ink text-white hover:text-white': active
+              'border-l-4 border-goldenrod bg-ink text-primary-foreground hover:text-primary-foreground': active
             }
           )}
         >
@@ -135,6 +135,8 @@ export function MobileNav() {
   const pathname = usePathname();
   const items = useNavItems();
   const [openAt, setOpenAt] = useState<string | null>(null);
+  // Forget a stale open state while rendering, so Back then Forward cannot reopen the menu
+  if (openAt !== null && openAt !== pathname) setOpenAt(null);
 
   return (
     <Sheet open={openAt === pathname} onOpenChange={(o) => setOpenAt(o ? pathname : null)}>
@@ -144,7 +146,7 @@ export function MobileNav() {
           Menu
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="sm:max-w-xs">
+      <SheetContent side="left" aria-describedby={undefined} className="sm:max-w-xs">
         <SheetHeader>
           <SheetTitle>Big George&apos;s Football Pool</SheetTitle>
         </SheetHeader>
@@ -158,7 +160,7 @@ export function MobileNav() {
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex h-12 items-center gap-4 rounded-control px-3 font-display text-xl text-foreground',
-                    active ? 'border-l-4 border-goldenrod bg-ink text-white' : 'hover:bg-accent'
+                    active ? 'border-l-4 border-goldenrod bg-ink text-primary-foreground' : 'hover:bg-accent'
                   )}
                 >
                   {item.icon}

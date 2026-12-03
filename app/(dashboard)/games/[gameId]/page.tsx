@@ -162,9 +162,9 @@ export default function GameIdPage({
                       href={`/leaderboard/${pick.userId}`}
                       className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
-                      <span className="flex items-center justify-between">
-                        {pick.user.name}
-                        <ArrowRight className="w-4 h-4 " />
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-1">
+                        <span className="truncate">{pick.user.name}</span>
+                        <ArrowRight aria-hidden className="w-4 h-4 shrink-0" />
                       </span>
                     </SeasonLink>
                   ))}
