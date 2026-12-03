@@ -15,6 +15,8 @@ interface MultiSelectProps {
   onChange: (values: string[]) => void
   placeholder?: string
   className?: string
+  id?: string
+  max?: number // at max, unchecked options are disabled and "Select All" is hidden
 }
 
 export default function MultiSelectClient({
@@ -23,6 +25,8 @@ export default function MultiSelectClient({
   onChange,
   placeholder = "Select items...",
   className,
+  id,
+  max,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
@@ -39,8 +43,10 @@ export default function MultiSelectClient({
   }
 
   const handleSelectAll = () => {
-    onChange(options.map(opt => opt.value))
+    onChange(options.map(opt => opt.value).slice(0, max))
   }
+
+  const atMax = max !== undefined && selected.length >= max
 
   const handleClearAll = () => {
     onChange([])
@@ -122,6 +128,7 @@ export default function MultiSelectClient({
               <Plus className="h-4 w-4 shrink-0 opacity-50" />
               <CommandPrimitive.Input
                 ref={inputRef}
+                id={id}
                 placeholder={placeholder}
                 className="flex h-8 max-w-48 rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onFocus={() => setOpen(true)}
@@ -134,19 +141,23 @@ export default function MultiSelectClient({
         <div className="relative mt-2">
           <div className="absolute w-full z-10 top-0 rounded-md border bg-popover text-popover-foreground shadow-md outline-hidden animate-in">
             <div className="flex items-center gap-2 p-2 border-b">
-              <Button
-                variant="ghost"
-                size="compact"
-                className="h-8 text-xs"
-                onClick={(e) => {
-                  e.preventDefault()
-                  handleSelectAll()
-                }}
-              >
-                <CheckIcon className="mr-2 h-3 w-3" />
-                Select All
-              </Button>
-              <Separator orientation="vertical" className="h-4" />
+              {!atMax && (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="compact"
+                    className="h-8 text-xs"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      handleSelectAll()
+                    }}
+                  >
+                    <CheckIcon className="mr-2 h-3 w-3" />
+                    Select All
+                  </Button>
+                  <Separator orientation="vertical" className="h-4" />
+                </>
+              )}
               <Button
                 variant="ghost"
                 size="compact"
@@ -168,6 +179,7 @@ export default function MultiSelectClient({
                     <CommandItem
                       key={option.value}
                       value={option.label}
+                      disabled={atMax && !isSelected}
                       onSelect={() => {
                         onChange(
                           isSelected
