@@ -47,20 +47,12 @@ const FORBIDDEN: [string, RegExp][] = [
   ["shadow other than overlay", /\b(?:drop-)?shadow(?:-(?:xs|sm|md|lg|xl|2xl|inner|none))?\b(?!-)/]
 ];
 const EXEMPT = ["components/ui/chart.tsx"]; // its selectors match Recharts' own default stroke colors
-// Task 3 empties this list.
+// Only the original game cards (restored verbatim, owner decision 2026-12-03) stay on the old classes.
 const KNOWN_OFFENDERS: string[] = [
   // owner 2026-12-03: old cards restored verbatim
   "components/game-card/base-game-card.tsx",
   "components/game-card/info-game-card.tsx",
-  "components/game-card/player-game-card.tsx",
-  "app/(dashboard)/error.tsx",
-  "app/(dashboard)/games/[gameId]/page.tsx",
-  "app/not-found.tsx",
-  "components/admin/merge-player-dialog.tsx",
-  "components/auth/auth-screen.tsx",
-  "components/auth/choose-player.tsx",
-  "components/import-report.tsx",
-  "components/multi-select.tsx"
+  "components/game-card/player-game-card.tsx"
 ];
 const files = [...globSync("{app,components}/**/*.tsx"), "lib/clerk-appearance.ts"].filter((f) => !EXEMPT.includes(f));
 const offends = (f: string) => FORBIDDEN.filter(([, re]) => re.test(readFileSync(f, "utf8"))).map(([n]) => n);

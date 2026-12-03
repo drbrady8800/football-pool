@@ -19,7 +19,7 @@ export default function Error({
 
   return (
     <div className="w-full flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-lg">
+      <Card className="w-full max-w-md">
         <CardContent className="pt-6">
           <div className="flex flex-col items-center text-center space-y-6">
             <div className="relative">

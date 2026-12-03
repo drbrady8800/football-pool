@@ -12,6 +12,7 @@ import { CompareTable } from '@/components/compare-table';
 import { PassSummary } from '@/components/pass-summary';
 import { PicksHidden } from '@/components/picks-hidden';
 import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
 import MultiSelect from '@/components/multi-select';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -39,7 +40,7 @@ function Compare() {
   const users = React.useMemo(() => (data?.users ?? []).toSorted((a, b) => a.name.localeCompare(b.name)), [data?.users]);
   const standings = React.useMemo(() => (data ? computeStandings(data).toSorted(compareStandings) : []), [data]);
 
-  if (scoring.isError) return <p role="alert" className="text-miss">{scoring.error.message}</p>;
+  if (scoring.isError) return <ErrorState message={scoring.error.message} />;
   if (!data) return <Skeleton className="h-64 w-full" />;
 
   const window = picksWindow(year, data.games, new Date());

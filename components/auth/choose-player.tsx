@@ -36,7 +36,7 @@ function messageFor(error: unknown, name: string): string {
 }
 
 const field =
-  "h-11 w-full rounded-md border border-[#64748B] bg-white px-3 text-base placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pen";
+  "h-11 w-full rounded-control border border-input bg-background px-3 text-base placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pen";
 
 type ChoosePlayerProps = {
   players: ClaimablePlayer[];
@@ -114,7 +114,7 @@ export function ChoosePlayer({ players, returnTo = "/", easyOn = false }: Choose
 
   const label = chosen ? `Play as ${chosen.name}` : isNew ? (typedName ? `Play as ${typedName}` : "Join the pool") : "Pick your name";
   const rowClass =
-    "flex min-h-11 cursor-pointer items-center gap-4 rounded-md px-3 hover:bg-slate-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-pen";
+    "flex min-h-11 cursor-pointer items-center gap-4 rounded-control px-3 hover:bg-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-pen";
   const radioClass = "h-4 w-4 shrink-0 accent-pen focus-visible:outline-none";
 
   if (claimed) return <EasyModeOffer current={easyOn} next={`/continue?to=${encodeURIComponent(yearHref(returnTo))}`} />;
@@ -122,7 +122,7 @@ export function ChoosePlayer({ players, returnTo = "/", easyOn = false }: Choose
   return (
     <form onSubmit={submit} className="pb-36 lg:pb-0" noValidate>
       <h1 className="text-2xl font-semibold">Which player are you?</h1>
-      <p className="mt-2 text-[#64748B]">
+      <p className="mt-2 text-muted-foreground">
         {hasList ? "Pick your name to keep your past picks." : "Enter your name to join the pool."}
       </p>
 
@@ -141,7 +141,7 @@ export function ChoosePlayer({ players, returnTo = "/", easyOn = false }: Choose
 
           <fieldset className="mt-3">
             <legend className="sr-only">Players</legend>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-border">
               {shown.map((player) => (
                 <label key={player.id} className={rowClass}>
                   <input
@@ -156,12 +156,12 @@ export function ChoosePlayer({ players, returnTo = "/", easyOn = false }: Choose
                     {choice === player.id ? <PenCircle>{player.name}</PenCircle> : player.name}
                   </span>
                   {player.lastSeason !== null && (
-                    <span className="text-sm text-[#64748B]">Last played {player.lastSeason}</span>
+                    <span className="text-sm text-muted-foreground">Last played {player.lastSeason}</span>
                   )}
                 </label>
               ))}
               {shown.length === 0 && (
-                <p className="flex min-h-11 items-center px-3 text-sm text-[#64748B]">
+                <p className="flex min-h-11 items-center px-3 text-sm text-muted-foreground">
                   No player matches &ldquo;{filter.trim()}&rdquo;.
                 </p>
               )}
@@ -199,18 +199,18 @@ export function ChoosePlayer({ players, returnTo = "/", easyOn = false }: Choose
             aria-invalid={message === ENTER_NAME || undefined}
             className={cn(field, "mt-1.5")}
           />
-          <p id={`${ids}-hint`} className="mt-1.5 text-sm text-[#64748B]">As it should appear on the leaderboard</p>
+          <p id={`${ids}-hint`} className="mt-1.5 text-sm text-muted-foreground">As it should appear on the leaderboard</p>
         </div>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white p-4 lg:static lg:mt-8 lg:border-0 lg:p-0">
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background p-4 lg:static lg:mt-8 lg:border-0 lg:p-0">
         {message && (
-          <p role="alert" className="mb-3 text-sm text-[#B91C1C]">{message}</p>
+          <p role="alert" className="mb-3 text-sm text-miss">{message}</p>
         )}
         <Button
           type="submit"
           disabled={(!isNew && !chosen) || claim.isPending}
-          className="h-11 w-full bg-pen text-base text-white hover:bg-pen/90 focus-visible:ring-pen lg:w-auto lg:px-6"
+          className="h-11 w-full bg-pen text-base text-primary-foreground hover:bg-pen/90 focus-visible:ring-pen lg:w-auto lg:px-6"
         >
           {claim.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
           {label}

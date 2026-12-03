@@ -139,7 +139,7 @@ export default function MultiSelectClient({
       </div>
       {open && (
         <div className="relative mt-2">
-          <div className="absolute w-full z-10 top-0 rounded-md border bg-popover text-popover-foreground shadow-md outline-hidden animate-in">
+          <div className="absolute w-full z-10 top-0 rounded-md border bg-popover text-popover-foreground shadow-overlay outline-hidden animate-in">
             <div className="flex items-center gap-2 p-2 border-b">
               {!atMax && (
                 <>

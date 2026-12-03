@@ -15,6 +15,7 @@ import { PicksHidden } from '@/components/picks-hidden';
 import ScorePredictionForm from '@/components/score-prediction-form';
 import Leaderboard from '@/components/leaderboard';
 import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -66,7 +67,7 @@ function WhatIf() {
   const matchups = React.useMemo(() => (data ? scenarioMatchups(data, scenario.winners) : {}), [data, scenario.winners]);
   const projected = React.useMemo(() => (data ? projectStandings(data, scenario) : []), [data, scenario]);
 
-  if (scoring.isError) return <p role="alert" className="text-miss">{scoring.error.message}</p>;
+  if (scoring.isError) return <ErrorState message={scoring.error.message} />;
   if (!data || gamesQuery.isLoading) return <Skeleton className="h-64 w-full" />;
 
   const window = picksWindow(year, data.games, new Date());

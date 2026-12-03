@@ -118,16 +118,16 @@ export default function GameIdPage({
   // Helper function to get pick status class
   const getPickStatusClass = (pick: PickWithGameTeamUser) => {
     if (!isValidPick(pick)) {
-      return 'bg-red-50 hover:bg-red-100 text-red-700';
+      return 'bg-miss/10 hover:bg-miss/20 text-miss';
     }
     
     if (game.isComplete) {
       return game.winningTeamId === pick.winningTeamId 
-        ? 'bg-green-50 hover:bg-green-100 text-green-700'
-        : 'bg-red-50 hover:bg-red-100 text-red-700';
+        ? 'bg-turf/10 hover:bg-turf/20 text-turf'
+        : 'bg-miss/10 hover:bg-miss/20 text-miss';
     }
     
-    return 'bg-gray-50 hover:bg-gray-100 text-gray-600';
+    return 'bg-chalk hover:bg-drained text-muted-foreground';
   };
 
   if (shouldUseTwoTeamLayout && game.homeTeam && game.awayTeam) {
@@ -155,7 +155,7 @@ export default function GameIdPage({
                     />
                     <h3 className="font-semibold text-lg">{game.homeTeam.name} Picks</h3>
                   </div>
-                  <div className="bg-gray-100 rounded-full px-2 py-0.5 text-xs text-gray-600">
+                  <div className="bg-drained text-drained-foreground rounded-pill px-2 py-0.5 text-xs">
                     {homeTeamPicks.length}
                   </div>
                 </div>
@@ -185,7 +185,7 @@ export default function GameIdPage({
                     />
                     <h3 className="font-semibold text-lg">{game.awayTeam.name} Picks</h3>
                   </div>
-                  <div className="bg-gray-100 rounded-full px-2 py-0.5 text-xs text-gray-600">
+                  <div className="bg-drained text-drained-foreground rounded-pill px-2 py-0.5 text-xs">
                     {awayTeamPicks.length}
                   </div>
                 </div>
@@ -231,7 +231,7 @@ export default function GameIdPage({
                     />
                     <h3 className="font-semibold text-lg truncate">{team.name} Picks</h3>
                   </div>
-                  <div className="bg-gray-100 rounded-full px-2 py-0.5 text-xs text-gray-600">
+                  <div className="bg-drained text-drained-foreground rounded-pill px-2 py-0.5 text-xs">
                     {teamPicks.length}
                   </div>
                 </div>

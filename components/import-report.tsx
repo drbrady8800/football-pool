@@ -14,7 +14,7 @@ function isPicksReport(report: PicksImportReport | GameSyncReport): report is Pi
 function Section({ title, destructive, children }: { title: string; destructive?: boolean; children: React.ReactNode }) {
   return (
     <section className="mt-4">
-      <h3 className={`text-base font-semibold ${destructive ? "text-red-700 dark:text-red-400" : ""}`}>{title}</h3>
+      <h3 className={`text-base font-semibold ${destructive ? "text-miss" : ""}`}>{title}</h3>
       {children}
     </section>
   );
@@ -102,7 +102,7 @@ export function ImportError({ message }: { message: string }) {
     <p
       ref={ref}
       tabIndex={-1}
-      className="max-w-[65ch] break-words text-left text-sm font-medium text-red-700 outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-red-400"
+      className="max-w-[65ch] break-words text-left text-sm font-medium text-miss outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {message}
     </p>

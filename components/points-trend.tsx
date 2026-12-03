@@ -9,6 +9,7 @@ import { ChartContainer, ChartTooltip } from "@/components/ui/chart"
 import { cn } from "@/lib/utils"
 import { useYear } from "@/lib/contexts/year-context"
 import { useStandingsChart } from "@/lib/api/hooks/use-standings"
+import { ErrorState } from "@/components/states/error-state"
 import { useUsers } from "@/lib/api/hooks/use-users"
 import { sliceTimeline, topPlayers, type TrendRange } from "@/lib/trend-range"
 import { type StandingChartRow } from "@/lib/types"
@@ -85,7 +86,7 @@ export default function PointsTrend({ miniature, highlights, range = ALL }: Poin
   }, [visible])
   const dayOf = React.useMemo(() => new Map(visible.map((r) => [r.gameId, format(new Date(r.gameDate), "MMM d")])), [visible])
 
-  if (isError) return <p role="alert" className="text-miss">{error.message}</p>
+  if (isError) return <ErrorState message={error.message} />
   if (isLoading) return <Skeleton className={cn("w-full", height(miniature))} />
   if (!rows.length) return <p className="text-muted-foreground">The trend starts when the first game ends.</p>
 
