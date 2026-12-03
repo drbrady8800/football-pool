@@ -207,7 +207,7 @@ export function BaseGameCard({
               <TeamLogoImage team={leftTeam} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-lg break-words [overflow-wrap:anywhere]">{leftTeam.name}</h3>
+              <h3 className="font-bold text-lg break-words hyphens-auto">{leftTeam.name}</h3>
               <p className="text-sm text-gray-600">{leftTeam.mascot}</p>
             </div>
           </div>
@@ -224,7 +224,7 @@ export function BaseGameCard({
             {...(rightSelectable ? selectProps(rightTeam) : {})}
           >
             <div className="text-right min-w-0">
-              <h3 className="font-bold text-lg break-words [overflow-wrap:anywhere]">{rightTeam.name}</h3>
+              <h3 className="font-bold text-lg break-words hyphens-auto">{rightTeam.name}</h3>
               <p className="text-sm text-gray-600">{rightTeam.mascot}</p>
             </div>
             <div className="relative w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center p-2">

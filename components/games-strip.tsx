@@ -62,10 +62,10 @@ export function GamesStrip({ games, live }: { games: GameWithTeams[]; live?: Sco
         {groups.map((group) => (
           <section key={group.day} data-day={group.day} aria-label={dayLabel(group.day, now, timeZone)} className="flex shrink-0 snap-start flex-col gap-2">
             <h2 className="font-display text-xl font-bold">{dayLabel(group.day, now, timeZone)}</h2>
-            <div className="flex gap-2">
+            <div className="flex flex-1 gap-2">
               {group.games.map((game) => (
-                <div key={game.id} className="w-48 shrink-0">
-                  <InfoGameCard game={game} />
+                <div key={game.id} lang="en" className="w-64 shrink-0">
+                  <InfoGameCard game={game} className="h-full mb-0" />
                 </div>
               ))}
             </div>
