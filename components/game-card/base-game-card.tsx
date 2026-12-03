@@ -178,11 +178,11 @@ export function BaseGameCard({
     >
       {/* Background gradients */}
       <div 
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 rounded-card opacity-20"
         style={{ background: leftGradient }}
       />
       <div 
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 rounded-card opacity-20"
         style={{ background: rightGradient }}
       />
 
@@ -234,8 +234,13 @@ export function BaseGameCard({
         </div>
 
         {/* Game Info - Mobile */}
-        <div className="w-full mt-4 @lg:hidden">
+        <div className="relative w-full mt-4 @lg:hidden">
           <GameInfo />
+          {onClick && (
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-2">
+              <ArrowRight className="w-10 h-10 text-gray-600" />
+            </div>
+          )}
         </div>
 
         {/* Game Name Row */}
@@ -248,7 +253,7 @@ export function BaseGameCard({
       </div>
 
       {onClick && (
-        <div className="absolute right-4 -translate-y-1/2 top-1/2 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-4 z-50">
+        <div className="absolute right-4 -translate-y-1/2 top-1/2 hidden @lg:block transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-4 z-50">
           <ArrowRight className="w-10 h-10 text-gray-600" />
         </div>
       )}
