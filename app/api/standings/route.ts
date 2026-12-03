@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { loadSeasonScoringData } from "@/db/utils/load-season";
+import { hideUntilLock, isLocked } from "@/lib/pick-lock";
 import { computeStandings } from "@/lib/scoring";
 import { withPublic } from "@/lib/server/viewer";
 import { parseSeasonParam } from "@/lib/server/season-param";
@@ -15,8 +16,10 @@ export const GET = withPublic(async (request: NextRequest) => {
 
   try {
     const data = await loadSeasonScoringData(season);
+    // Before the lock a tiebreaker guess is someone's pick: players are listed, guesses stay hidden.
+    const visible = isLocked(data.games, new Date()) ? data : { ...data, scorePredictions: [] };
     const numGames = Number(searchParams.get("numGames"));
-    return Response.json({ standings: computeStandings(data, { numGames }) });
+    return Response.json({ standings: computeStandings(visible, { numGames }) });
   } catch (error) {
     console.error("Error calculating standings:", error);
     return Response.json({ error: "Failed to calculate standings" }, { status: 500 });
@@ -37,7 +40,8 @@ export const POST = withPublic(async (request: NextRequest) => {
     if (!parsed.ok) return parsed.response;
     const season = parsed.season;
 
-    const data = await loadSeasonScoringData(season);
+    // Guesses stay hidden before the lock, as in GET.
+    const { data } = hideUntilLock(await loadSeasonScoringData(season), new Date());
     const standings = computeStandings(data, {
       hypothetical: { winners: body.predictions, totalScore: body.totalScorePrediction }
     });

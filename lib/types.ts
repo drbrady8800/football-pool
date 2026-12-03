@@ -1,3 +1,5 @@
+import type { ScoringPick, SeasonScoringData } from "@/lib/scoring";
+
 export type Standing = {
   userId: string;
   name: string;
@@ -6,6 +8,7 @@ export type Standing = {
   predictionPoints: number;
   predictionDifference?: number;
   maxPoints?: number;
+  predictedTotal?: number | null; // the player's championship total guess
 }
 
 export type StandingChartColumn = {
@@ -26,4 +29,14 @@ export type SeasonHistory = {
   players: number;
   maxPoints: number | null;
   predictionPoints: number;
+};
+
+export type SeasonPick = ScoringPick & { losingTeamId: string };
+export type TeamSummary = { id: string; name: string; abbreviation: string; logoUrl: string; primaryColor: string };
+export type SeasonPayload = Omit<SeasonScoringData, "picks"> & {
+  season: number;
+  locked: boolean;
+  lockAt: string | null;
+  picks: SeasonPick[];
+  teams: TeamSummary[];
 };

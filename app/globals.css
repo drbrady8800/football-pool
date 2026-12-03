@@ -5,6 +5,7 @@
 @source '../components';
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant easy (&:is([data-easy] *));
 
 /* Tailwind 3 behavior: hover styles also apply on touch devices. */
 @custom-variant hover (&:hover);
@@ -20,45 +21,118 @@
   }
 }
 
+/* Raw tokens. Every color is also in lib/design-tokens.ts; tests/design-tokens.test.ts keeps them equal. */
+:root {
+  --ink: #020817;
+  --ink-muted: #475569;
+  --paper: #FFFFFF;
+  --chalk: #F1F5F9;
+  --pen: #1F3FA0;
+  --pen-ink: #FFFFFF;
+  --goldenrod: #F4C542;
+  --turf: #15803D;
+  --miss: #B91C1C;
+  --drained: #E2E8F0;
+  --drained-ink: #334155;
+  --line: #E2E8F0;
+  --line-strong: #64748B;
+  --scrim: rgb(2 8 23 / 0.6);
+
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-muted: #CBD5E1;
+
+  --tap: 2.75rem;
+  --tap-gap: 0.5rem;
+}
+
+/* "Bigger text and buttons": the root scales every rem, small text is floored at 18px, tap targets grow. */
+[data-easy] {
+  font-size: 125%;
+  --ink-muted: #334155;
+  --turf: #14532D;
+  --miss: #991B1B;
+  --line-strong: #475569;
+  --text-xs: 0.9rem;
+  --text-sm: 0.9rem;
+  --tap: 2.8rem;
+  --tap-gap: 0.8rem;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-chalk: var(--chalk);
+  --color-pen: var(--pen);
+  --color-goldenrod: var(--goldenrod);
+  --color-turf: var(--turf);
+  --color-miss: var(--miss);
+  --color-drained: var(--drained);
+  --color-drained-foreground: var(--drained-ink);
+  --color-scrim: var(--scrim);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-muted: var(--chart-muted);
+
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--paper);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--paper);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--pen);
+  --color-primary-foreground: var(--pen-ink);
+  --color-secondary: var(--chalk);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--chalk);
+  --color-muted-foreground: var(--ink-muted);
+  --color-accent: var(--chalk);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--miss);
+  --color-destructive-foreground: var(--pen-ink);
+  --color-success: var(--turf);
+  --color-success-foreground: var(--pen-ink);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--pen);
+}
+
+/* Not inline: the [data-easy] overrides must reach the utilities through var(). */
 @theme {
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
+  --font-display: var(--font-sofia), 'Arial Narrow', sans-serif;
 
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1;
 
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-pill: 9999px;
+  --shadow-overlay: 0 8px 24px rgb(2 8 23 / 0.16);
 
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-
-  --color-success: hsl(var(--success));
-  --color-success-foreground: hsl(var(--success-foreground));
-
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-
-  --color-goldenrod: #F4C542;
-  --color-pen: #1F3FA0;
-
-  /* Tailwind 3 values for defaults that changed in Tailwind 4. */
   --font-sans:
     ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
-  --default-ring-color: rgb(59 130 246 / 0.5);
+  --default-ring-color: var(--pen);
 
   --color-gray-50: #f9fafb;
   --color-gray-100: #f3f4f6;
@@ -78,9 +152,10 @@
   --color-red-600: #dc2626;
   --color-red-700: #b91c1c;
 
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  /* Until Task 3 removes the callers of rounded-sm/md/lg. */
+  --radius-lg: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-sm: var(--radius-control);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -117,12 +192,12 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--line);
   }
 
   /* Tailwind 3 defaults that Tailwind 4 dropped. */
   ::placeholder {
-    color: var(--color-gray-400);
+    color: var(--ink-muted);
   }
 
   /* The browser's own padding and color, as Tailwind 3 left them. */
@@ -142,78 +217,32 @@
 }
 
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --success: 142.1 70.6% 45.3%;  /* A nice forest green */
-    --success-foreground: 144 100% 98%;  /* Almost white with slight green tint */
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
-    --radius: 0.5rem;
+  body {
+    @apply bg-chalk text-ink;
   }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+  :focus-visible {
+    outline: 3px solid var(--pen);
+    outline-offset: 2px;
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
+@utility tap-target {
+  min-height: var(--tap);
+  min-width: var(--tap);
+}
+
+@utility gap-tap {
+  gap: var(--tap-gap);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
