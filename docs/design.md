@@ -50,6 +50,7 @@ Team colors come from data (`teams.primary_color`) through inline `style`, never
 ## Components
 
 - `Button`: variants `default` (primary action), `outline` (second action), `ghost` (quiet, in toolbars), `destructive` (removes data), `link` (inline). Sizes `default`, `compact`, `icon` (square; still needs a text label nearby or `aria-label`).
+- Dialog and sheet titles always go inside `DialogHeader` / `SheetHeader`: they reserve room for the "Close" text, which is absolutely positioned and would otherwise sit on top of the title.
 - `Card` (flat, `CardTitle` in the display face), `Badge` (`default`, `outline`, `success`, `destructive`), `Input`, `Select`, `Dialog`, `Sheet`, `DropdownMenu`, `Tooltip`, `Tabs`, `Table`, `Skeleton`, toasts.
 
 ## States

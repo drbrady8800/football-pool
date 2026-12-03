@@ -53,7 +53,7 @@ export const TEXT_PAIRS: [ColorToken, ColorToken][] = [
   ["miss", "paper"], ["miss", "chalk"],
   ["drainedInk", "drained"],
   ["ink", "goldenrod"],
-  ["penInk", "pen"], ["penInk", "miss"]
+  ["penInk", "pen"], ["penInk", "miss"], ["penInk", "turf"]
 ];
 
 // Borders and focus on background: 3:1.
