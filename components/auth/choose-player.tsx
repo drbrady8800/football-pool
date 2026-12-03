@@ -71,7 +71,7 @@ export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
       }),
     onSuccess: () => {
       // A full load: the header, the banner and every cached query start over as a player.
-      window.location.replace(yearHref(returnTo));
+      window.location.replace(`/continue?to=${encodeURIComponent(yearHref(returnTo))}`);
     },
     onError: (error, request) => {
       const name = "playerId" in request ? players.find((p) => p.id === request.playerId)?.name ?? "that player" : "";

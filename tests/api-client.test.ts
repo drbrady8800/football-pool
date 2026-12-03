@@ -77,7 +77,7 @@ for (const [label, getToken, session] of [
     await assert.rejects(apiFetch("/onboarding", { method: "POST", json: {}, errorMessage: "no" }),
       (e: unknown) => e instanceof ApiError && e.code === "signed_out");
     assert.equal(m.calls.length, 1);
-    assert.deepEqual(assigned, ["/sign-in?redirect_url=%2Fgames%3Fyear%3D2025"]);
+    assert.deepEqual(assigned, [`/sign-in?redirect_url=${encodeURIComponent(`/continue?to=${encodeURIComponent("/games?year=2025")}`)}`]);
   });
 }
 

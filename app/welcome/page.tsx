@@ -19,10 +19,10 @@ type WelcomeProps = { searchParams: Promise<{ from?: string | string[] }> };
 export default async function WelcomePage({ searchParams }: WelcomeProps) {
   const viewer = await getViewer();
   if (viewer.state === "signed_out") return (await auth()).redirectToSignIn();
-  if (viewer.state === "player") redirect("/");
-
   const { from } = await searchParams;
   const returnTo = safeReturnPath(typeof from === "string" ? from : null);
+  if (viewer.state === "player") redirect(`/continue?to=${encodeURIComponent(returnTo)}`);
+
   const players = claimablePlayers(await listPlayerRows());
 
   return (

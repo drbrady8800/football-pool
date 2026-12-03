@@ -8,7 +8,8 @@ export const queryKeys = {
   picks: {
     all: (season: number) => ["picks", season] as const,
     list: (season: number, filters: { gameId?: string; userId?: string }) =>
-      ["picks", season, filters] as const
+      ["picks", season, filters] as const,
+    me: (season: number) => ["picks", season, "me"] as const
   },
   standings: {
     list: (season: number, numGames?: number) =>

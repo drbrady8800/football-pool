@@ -25,6 +25,7 @@ import { useUsers } from "@/lib/api/hooks/use-users";
 import { type User } from "@/db/types";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states/empty-state";
+import { PicksCta } from "@/components/picks/picks-cta"
 import { Separator } from "@/components/ui/separator";
 
 export default function HomePage() {
@@ -40,6 +41,7 @@ export default function HomePage() {
 
   return (
     <>
+      <PicksCta />
       {!gamesLoading && allGames.length === 0 ? (
         <EmptyState title="No games yet for this season." />
       ) : (

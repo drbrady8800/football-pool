@@ -11,7 +11,7 @@ export default function SignInPage() {
   return (
     <AuthScreen scoring>
       <Suspense>
-        <SignIn withSignUp path="/sign-in" />
+        <SignIn withSignUp path="/sign-in" fallbackRedirectUrl="/continue" signUpFallbackRedirectUrl="/continue" />
       </Suspense>
     </AuthScreen>
   );

@@ -49,7 +49,6 @@ export default function PersonPage({
   const { userId } = React.use(params);
   const { year } = useYear();
   const viewerId = useViewer()?.playerId ?? null;
-  // Phase 6: when this is the viewer's own page and picks are open, add a `Change my picks` link here.
   const picksQuery = usePicks({ userId, year });
   const standingsQuery = useStandings(year);
   const { data: player } = useUserById(userId);
@@ -130,6 +129,11 @@ export default function PersonPage({
                 <span className="text-sm text-muted-foreground">Up to {userInfo.maxPoints - userInfo.points} more</span>
               )}
             </p>
+          )}
+          {viewerId === userId && picksQuery.data?.window.state === 'open' && (
+            <SeasonLink href="/picks" className="min-h-11 w-fit content-center text-ink underline underline-offset-4">
+              Change my picks
+            </SeasonLink>
           )}
           {viewerId && viewerId !== userId && !picksQuery.data?.hidden && standings.some((s) => s.userId === viewerId) && (
             <Button asChild variant="outline" className="tap-target w-fit">

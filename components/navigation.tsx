@@ -12,7 +12,8 @@ import {
   Menu,
   Shield,
   ListOrdered,
-  Network
+  Network,
+  ListChecks
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -59,6 +60,11 @@ export const navItems: Array<NavItemInfo> = [
     icon: <Network className="h-5 w-5" />,
     label: 'Bracket',
     href: '/bracket'
+  },
+  {
+    icon: <ListChecks className="h-5 w-5" />,
+    label: 'My picks',
+    href: '/picks'
   },
   {
     icon: <LineChart className="h-5 w-5" />,
