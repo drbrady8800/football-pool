@@ -19,7 +19,7 @@ export const GET = withPublic(async (request: Request, { params }: { params: Pro
     const { userId } = await params;
     if (!isUuid(userId)) return Response.json({ error: "That isn't a valid player id." }, { status: 400 });
     const user = await db.query.users.findFirst({ columns: { id: true }, where: eq(users.id, userId) });
-    if (!user) return Response.json({ error: "Player not found" }, { status: 404 });
+    if (!user) return Response.json({ error: "That player isn't in the pool. Go back to the leaderboard." }, { status: 404 });
 
     const rows = await db
       .selectDistinct({ season: games.season })
@@ -48,6 +48,6 @@ export const GET = withPublic(async (request: Request, { params }: { params: Pro
     return Response.json({ history });
   } catch (error) {
     console.error("Error fetching player history:", error);
-    return Response.json({ error: "Getting history failed", details: errorMessage(error) }, { status: 500 });
+    return Response.json({ error: "Couldn't load the history. Reload the page to try again.", details: errorMessage(error) }, { status: 500 });
   }
 });

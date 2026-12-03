@@ -17,7 +17,7 @@ export const GET = withPublic(async (
   try {
     const { gameId } = await params;
     if (!isUuid(gameId)) {
-      return Response.json({ error: 'Game not found' }, { status: 404 });
+      return Response.json({ error: "That game isn't on the schedule. Go back to the games." }, { status: 404 });
     }
     const { searchParams } = new URL(request.url);
     const parsed = parseSeasonParam(searchParams.get('year'));
@@ -41,7 +41,7 @@ export const GET = withPublic(async (
     console.error('Error fetching game:', error);
     return Response.json(
       { 
-        error: 'Getting game failed',
+        error: "Couldn't load this game. Reload the page to try again.",
         details: errorMessage(error)
       },
       { status: 500 }

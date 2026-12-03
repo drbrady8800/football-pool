@@ -44,6 +44,6 @@ export const GET = withPublic(async (request: Request) => {
 
   } catch (error) {
     console.error('Error calculating standings over time:', error);
-    return Response.json({ error: 'Failed to calculate standings over time' }, { status: 500 });
+    return Response.json({ error: "Couldn't load the trend. Reload the page to try again." }, { status: 500 });
   }
 });

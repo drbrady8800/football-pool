@@ -8,7 +8,7 @@ import users from "@/db/schema/users";
 import type { PlayerRow, PoolUser } from "@/lib/access";
 import { normalizePlayerName } from "@/lib/players";
 
-export type LinkValues = { clerkUserId: string; email: string | null; isAdmin: boolean };
+export type LinkValues = { clerkUserId: string; email: string | null; isAdmin: boolean; easyMode?: boolean };
 export type ClaimResult = "ok" | "already_linked" | "taken" | "name_taken" | "email_taken";
 export type AdminPlayer = {
   id: string;
@@ -41,7 +41,9 @@ function linkColumns(values: LinkValues) {
   return {
     clerkUserId: values.clerkUserId,
     email: values.email === "" ? null : values.email,
-    isAdmin: values.isAdmin
+    isAdmin: values.isAdmin,
+    // Only a "yes" is written; a claim never switches an account's setting off.
+    ...(values.easyMode ? { easyMode: true } : {})
   };
 }
 
@@ -70,7 +72,7 @@ function mapUniqueViolation(error: unknown): ClaimResult {
 }
 
 export async function findPoolUserByClerkId(clerkUserId: string): Promise<PoolUser | undefined> {
-  const rows = await db.select(poolUserColumns).from(users).where(eq(users.clerkUserId, clerkUserId)).limit(1);
+  const rows = await db.select({ ...poolUserColumns, easyMode: users.easyMode }).from(users).where(eq(users.clerkUserId, clerkUserId)).limit(1);
   return rows[0];
 }
 
@@ -146,6 +148,10 @@ export async function promoteToAdmin(user: PoolUser): Promise<void> {
     );
 }
 
+export async function setEasyMode(userId: string, on: boolean): Promise<void> {
+  await db.update(users).set({ easyMode: on }).where(eq(users.id, userId));
+}
+
 // The only read that returns email and admin status: admin pages only.
 export async function listAdminPlayers(): Promise<AdminPlayer[]> {
   const seasons = lastSeasons();
@@ -157,11 +163,11 @@ export async function listAdminPlayers(): Promise<AdminPlayer[]> {
   return rows.map(({ clerkUserId, ...row }) => ({ ...row, linked: clerkUserId !== null }));
 }
 
-// Frees the row for a new claimant: no account, no address, not an admin.
+// Frees the row for a new claimant: no account, no address, not an admin, default text size.
 export async function unlinkPlayer(id: string): Promise<boolean> {
   const rows = await db
     .update(users)
-    .set({ clerkUserId: null, email: null, isAdmin: false })
+    .set({ clerkUserId: null, email: null, isAdmin: false, easyMode: false })
     .where(eq(users.id, id))
     .returning({ id: users.id });
   return rows.length === 1;

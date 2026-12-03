@@ -15,6 +15,7 @@ import { PicksHidden } from '@/components/picks-hidden';
 import ScorePredictionForm from '@/components/score-prediction-form';
 import Leaderboard from '@/components/leaderboard';
 import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -66,7 +67,7 @@ function WhatIf() {
   const matchups = React.useMemo(() => (data ? scenarioMatchups(data, scenario.winners) : {}), [data, scenario.winners]);
   const projected = React.useMemo(() => (data ? projectStandings(data, scenario) : []), [data, scenario]);
 
-  if (scoring.isError) return <p role="alert" className="text-miss">{scoring.error.message}</p>;
+  if (scoring.isError) return <ErrorState message={scoring.error.message} />;
   if (!data || gamesQuery.isLoading) return <Skeleton className="h-64 w-full" />;
 
   const window = picksWindow(year, data.games, new Date());
@@ -153,8 +154,8 @@ function WhatIf() {
         <p className="max-w-prose text-muted-foreground">This is only a what-if. Nothing here changes anyone&apos;s picks.</p>
         <Button variant="outline" className="tap-target" onClick={clearAll} disabled={!hasChanges}>Clear all</Button>
       </div>
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <Card className="lg:sticky lg:top-4 lg:order-2 lg:w-96 lg:shrink-0">
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start easy:flex-col">
+        <Card className="lg:sticky lg:top-4 lg:order-2 lg:w-96 lg:shrink-0 easy:static easy:w-full">
           <CardHeader><CardTitle>Projected standings</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Leaderboard condensed standingsOverride={projected} projection={projection} visibleIds={showEveryone ? undefined : shown} />
@@ -172,7 +173,7 @@ function WhatIf() {
           {bowls.length > 0 && (
             <section className="flex flex-col gap-3">
               <h2 className="font-display text-2xl font-bold">Bowls</h2>
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">{bowls.map((g) => renderGame(g.id, false))}</div>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">{bowls.map((g) => renderGame(g.id, false))}</div>
             </section>
           )}
           {rounds.length > 0 && (
@@ -181,7 +182,7 @@ function WhatIf() {
               {rounds.map(({ round, games }) => (
                 <div key={round} className="flex flex-col gap-3">
                   <h3 className="font-display text-xl font-bold">{ROUND_HEADINGS[round]}</h3>
-                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">{games.map((g) => renderGame(g.id, round === 'championship'))}</div>
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">{games.map((g) => renderGame(g.id, round === 'championship'))}</div>
                 </div>
               ))}
             </section>

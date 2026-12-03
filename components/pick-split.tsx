@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 
+import { MoreDetails } from "@/components/states/more-details";
 import { type Team } from "@/db/types";
 import { useSeasonScoring } from "@/lib/api/hooks/use-scoring";
 import { cardSplit, summarizePicks, type GameSummary } from "@/lib/pick-summary";
@@ -26,7 +27,8 @@ export function PickSplit({ split, home, away }: { split: Split; home: SplitTeam
     { key: "other", n: split.other, style: { backgroundColor: "var(--chart-muted)" } }
   ].filter((s) => s.n > 0);
   return (
-    <div data-secondary role="img" aria-label={aria} className="flex w-full max-w-xs flex-col gap-1">
+    <MoreDetails label={`More: who picked ${home.name} or ${away.name}`}>
+    <div role="img" aria-label={aria} className="flex w-full max-w-xs flex-col gap-1">
       <div className="flex h-2 gap-0.5 overflow-hidden rounded-pill">
         {segments.map((s) => (
           <span key={s.key} style={{ ...s.style, flexGrow: s.n }} className="h-full" />
@@ -38,5 +40,6 @@ export function PickSplit({ split, home, away }: { split: Split; home: SplitTeam
         <span>{label(away)} {pct(split.away, split.pickers)}% ({split.away})</span>
       </p>
     </div>
+    </MoreDetails>
   );
 }

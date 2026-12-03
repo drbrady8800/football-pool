@@ -4,6 +4,7 @@ import React from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MoreDetails } from '@/components/states/more-details';
 import { SeasonHistory } from '@/components/season-history';
 import { PicksHidden } from '@/components/picks-hidden';
 import SeasonLink from '@/components/season-link';
@@ -31,7 +32,7 @@ function LoadingState() {
         <Skeleton className="h-6 w-32" />
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">
           {[...Array(6)].map((_, index) => (
             <GameCardSkeleton key={index} />
           ))}
@@ -121,14 +122,14 @@ export default function PersonPage({
             )}
           </div>
           {userInfo && (
-            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-display text-4xl font-extrabold tabular-nums">
                 {userInfo.points} <span className="text-xl">{userInfo.points === 1 ? 'point' : 'points'}</span>
               </span>
               {hasAlive && userInfo.maxPoints != null && userInfo.maxPoints > userInfo.points && (
-                <span className="text-sm text-muted-foreground">Up to {userInfo.maxPoints - userInfo.points} more</span>
+                <MoreDetails label="More: points still possible"><span className="text-sm text-muted-foreground">Up to {userInfo.maxPoints - userInfo.points} more</span></MoreDetails>
               )}
-            </p>
+            </div>
           )}
           {viewerId === userId && picksQuery.data?.window.state === 'open' && (
             <SeasonLink href="/picks" className="min-h-11 w-fit content-center text-ink underline underline-offset-4">
@@ -150,15 +151,17 @@ export default function PersonPage({
             </p>
           )}
         </CardHeader>
-        <SeasonHistory userId={userId} year={year} />
+        <MoreDetails label="More: season history">
+          <SeasonHistory userId={userId} year={year} />
+        </MoreDetails>
         <CardContent>
           {picksQuery.data?.hidden ? (
             <PicksHidden window={picksQuery.data.window} />
           ) : sections.length > 0 ? (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">
               {sections.map(({ label, picks }) => (
                 <React.Fragment key={label}>
-                  <h2 className="col-span-1 xl:col-span-2 w-full mt-2 font-display text-2xl font-bold first:mt-0">
+                  <h2 className="col-span-1 xl:col-span-2 easy:col-span-1 w-full mt-2 font-display text-2xl font-bold first:mt-0">
                     {label} ({picks.length})
                   </h2>
                   {picks.map((pick) => (

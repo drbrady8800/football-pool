@@ -1,4 +1,5 @@
 "use client";
+import { MoreDetails } from "@/components/states/more-details";
 import SeasonLink from "@/components/season-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -59,7 +60,7 @@ export function PassSummary({ opponentName, plan, theyCanPass, games, teamName }
           </div>
         )}
         {outlook !== "ahead" && (
-          <p data-secondary className="text-sm text-muted-foreground">Most you can gain on {opponentName}: {pts(plan.bestSwing)}</p>
+          <MoreDetails><p className="text-sm text-muted-foreground">Most you can gain on {opponentName}: {pts(plan.bestSwing)}</p></MoreDetails>
         )}
       </CardContent>
     </Card>

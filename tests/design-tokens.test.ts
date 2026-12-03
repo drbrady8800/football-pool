@@ -47,20 +47,12 @@ const FORBIDDEN: [string, RegExp][] = [
   ["shadow other than overlay", /\b(?:drop-)?shadow(?:-(?:xs|sm|md|lg|xl|2xl|inner|none))?\b(?!-)/]
 ];
 const EXEMPT = ["components/ui/chart.tsx"]; // its selectors match Recharts' own default stroke colors
-// Task 3 empties this list.
+// Only the original game cards (restored verbatim, owner decision 2026-12-03) stay on the old classes.
 const KNOWN_OFFENDERS: string[] = [
   // owner 2026-12-03: old cards restored verbatim
   "components/game-card/base-game-card.tsx",
   "components/game-card/info-game-card.tsx",
-  "components/game-card/player-game-card.tsx",
-  "app/(dashboard)/error.tsx",
-  "app/(dashboard)/games/[gameId]/page.tsx",
-  "app/not-found.tsx",
-  "components/admin/merge-player-dialog.tsx",
-  "components/auth/auth-screen.tsx",
-  "components/auth/choose-player.tsx",
-  "components/import-report.tsx",
-  "components/multi-select.tsx"
+  "components/game-card/player-game-card.tsx"
 ];
 const files = [...globSync("{app,components}/**/*.tsx"), "lib/clerk-appearance.ts"].filter((f) => !EXEMPT.includes(f));
 const offends = (f: string) => FORBIDDEN.filter(([, re]) => re.test(readFileSync(f, "utf8"))).map(([n]) => n);
@@ -70,4 +62,19 @@ test("no colors, font sizes or shadows outside the tokens", () => {
 });
 test("the known-offender list only shrinks", () => {
   for (const f of KNOWN_OFFENDERS) assert.notDeepEqual(offends(f), [], `${f} is clean: remove it from KNOWN_OFFENDERS`);
+});
+
+// The welcome offer is two side-by-side previews on purpose: each is drawn at the size it stands for.
+const SIDE_BY_SIDE = ["components/easy-mode/easy-mode-offer.tsx"];
+test("every multi-column grid goes to one column in easy mode", () => {
+  for (const f of globSync("{app,components}/**/*.tsx"))
+    if (!f.includes("game-card/") && !SIDE_BY_SIDE.includes(f))
+      for (const lit of readFileSync(f, "utf8").match(/(["'`])(?:(?!\1).)*\bgrid-cols-[2-9]\b(?:(?!\1).)*\1/g) ?? [])
+        assert.match(lit, /\beasy:grid-cols-1\b|\beasy:hidden\b/, `${f}: ${lit}`);
+});
+test("no icon-only button size", () => {
+  assert.doesNotMatch(readFileSync("components/ui/button.tsx", "utf8"), /\bicon:/);
+});
+test("nothing is marked data-secondary any more", () => {
+  for (const f of files) assert.doesNotMatch(readFileSync(f, "utf8"), /data-secondary/, f);
 });

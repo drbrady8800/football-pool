@@ -4,7 +4,7 @@ import { type SeasonHistory } from '@/lib/types';
 
 export async function getUsers(year: number): Promise<PublicUser[]> {
   const data = await apiFetch<{ users: PublicUser[] }>(`/users?year=${year}`, {
-    errorMessage: 'Failed to fetch users',
+    errorMessage: "Couldn't load the players. Reload the page to try again.",
     fixedMessage: true
   });
   return data.users;
@@ -12,7 +12,7 @@ export async function getUsers(year: number): Promise<PublicUser[]> {
 
 export async function getUserById(userId: string): Promise<PublicUser> {
   const data = await apiFetch<{ user: PublicUser }>(`/users/${userId}`, {
-    errorMessage: 'Failed to fetch user',
+    errorMessage: "Couldn't load this player. Reload the page to try again.",
     fixedMessage: true
   });
   return data.user;

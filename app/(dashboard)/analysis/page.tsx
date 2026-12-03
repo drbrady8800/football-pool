@@ -1,5 +1,6 @@
 "use client"
 import React from 'react';
+import { MoreDetails } from '@/components/states/more-details';
 
 import { useYear } from '@/lib/contexts/year-context';
 import { useGames } from '@/lib/api/hooks/use-games';
@@ -12,15 +13,16 @@ import { PickSplit } from '@/components/pick-split';
 import { PicksHidden } from '@/components/picks-hidden';
 import SeasonLink from '@/components/season-link';
 import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const GRID = 'grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center';
+const GRID = 'grid grid-cols-1 xl:grid-cols-2 easy:grid-cols-1 gap-6 justify-items-center';
 
 function Section({ title, empty, children }: { title: string; empty: boolean; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-display text-2xl font-bold">{title}</h2>
-      {empty ? <p className="text-muted-foreground">Nothing here yet.</p> : <div className={GRID}>{children}</div>}
+      {empty ? <EmptyState title="Nothing here yet." /> : <div className={GRID}>{children}</div>}
     </section>
   );
 }
@@ -42,7 +44,7 @@ export default function AnalysisPage() {
   const summaries = React.useMemo(() => (data ? summarizePicks(data) : {}), [data]);
   const highlights = React.useMemo(() => (data ? pickHighlights(data, summaries) : null), [data, summaries]);
 
-  if (scoring.isError) return <p role="alert" className="text-miss">{scoring.error.message}</p>;
+  if (scoring.isError) return <ErrorState message={scoring.error.message} />;
   if (!data || !highlights || gamesQuery.isLoading) return <Skeleton className="h-64 w-full" />;
   const window = picksWindow(year, data.games, new Date());
   if (!data.locked && window.state === 'open') return <PicksHidden window={window} />;
@@ -87,7 +89,8 @@ export default function AnalysisPage() {
           );
         })}
       </Section>
-      <section data-secondary className="flex flex-col gap-3">
+      <MoreDetails label="More: every game">
+      <section className="flex flex-col gap-3">
         <h2 className="font-display text-2xl font-bold">Every game</h2>
         <div className={GRID}>
           {all.map((game) => (
@@ -100,6 +103,7 @@ export default function AnalysisPage() {
           ))}
         </div>
       </section>
+      </MoreDetails>
     </div>
   );
 }

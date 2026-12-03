@@ -10,7 +10,7 @@ import { ApiError } from "@/lib/api/client";
 import type { AdminPlayer } from "@/lib/api/hooks/use-admin-users";
 import { type MergeSummary, useMergePlayers, useMergePreview } from "@/lib/api/hooks/use-merge-players";
 
-const red = "text-red-700 dark:text-red-400";
+const red = "text-miss";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export function mergeSentences(summary: MergeSummary, fromName: string, intoName: string): string[] {
@@ -169,7 +169,7 @@ export function MergePlayerDialog({ from, players, onClose, onMerged, returnFocu
               placeholder="Find a player"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="h-11 w-full rounded-md border border-[#64748B] bg-background px-3 text-base placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="h-11 w-full rounded-control border border-input bg-background px-3 text-base placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             />
             <div role="group" aria-label="Players" className="mt-3">
               <div className="divide-y">

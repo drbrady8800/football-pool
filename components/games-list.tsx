@@ -24,7 +24,7 @@ interface GamesListProps {
 
 function GamesListSkeleton({ predictionMode = false }: { predictionMode?: boolean }) {
   return (
-    <div className={`${!predictionMode ? "xl:grid-cols-2" : ""} grid grid-cols-1 gap-6 justify-items-center`}>
+    <div className={`${!predictionMode ? "xl:grid-cols-2" : ""} grid grid-cols-1 gap-6 justify-items-center easy:grid-cols-1`}>
       {[...Array(6)].map((_, index) => (
         <GameCardSkeleton key={index} />
       ))}
@@ -75,7 +75,7 @@ export default function GamesList({
             <p className="text-muted-foreground">No games to show.</p>
           ) : (
             <div className="space-y-6">
-              <div className={`${!predictionMode ? "xl:grid-cols-2" : ""} grid grid-cols-1 gap-6 justify-items-center`}>
+              <div className={`${!predictionMode ? "xl:grid-cols-2" : ""} grid grid-cols-1 gap-6 justify-items-center easy:grid-cols-1`}>
                 {sortedGames.map(game => {
                   return predictionMode ? (
                     <div key={game.id} className="w-full">

@@ -59,7 +59,7 @@ export function TrendRangeControl({ rows, range, onChange }: { rows: ControlRow[
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <div className="grid grid-cols-2 gap-2 sm:max-w-xl sm:gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:max-w-xl sm:gap-4 easy:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-1">
           <Label htmlFor="trend-from">From</Label>
           <Select

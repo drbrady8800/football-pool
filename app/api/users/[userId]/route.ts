@@ -16,7 +16,7 @@ export const GET = withPublic(async (
   try {
     const { userId } = await params;
     if (!isUuid(userId)) {
-      return Response.json({ error: 'User not found' }, { status: 404 });
+      return Response.json({ error: "That player isn't in the pool. Go back to the leaderboard." }, { status: 404 });
     }
     const user = await db.query.users.findFirst({
       columns: publicUserColumns,
@@ -32,7 +32,7 @@ export const GET = withPublic(async (
     console.error('Error fetching user:', error);
     return Response.json(
       { 
-        error: 'Getting user failed',
+        error: "Couldn't load this player. Reload the page to try again.",
         details: errorMessage(error)
       },
       { status: 500 }

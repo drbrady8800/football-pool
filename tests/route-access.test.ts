@@ -14,6 +14,7 @@ const EXPECTED: Record<string, Record<string, Guard>> = {
   "games": { GET: "withPublic", POST: "withAdmin", PUT: "withAdmin" },
   "bracket": { GET: "withPublic" },
   "games/[gameId]": { GET: "withPublic" },
+  "me/easy-mode": { PUT: "withUser" },
   "onboarding": { POST: "withSession" },
   "scoreboard": { GET: "withPublic" },
   "picks": { GET: "withPublic", POST: "withAdmin" },

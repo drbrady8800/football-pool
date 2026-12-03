@@ -134,6 +134,7 @@
     'Segoe UI Symbol', 'Noto Color Emoji';
   --default-ring-color: var(--pen);
 
+  /* The restored original game cards (components/game-card/*) still use these palette classes. */
   --color-gray-50: #f9fafb;
   --color-gray-100: #f3f4f6;
   --color-gray-200: #e5e7eb;
@@ -224,6 +225,10 @@
     outline: 3px solid var(--pen);
     outline-offset: 2px;
   }
+}
+
+@utility text-hero {
+  font-size: clamp(2.75rem, 9vw, 5.5rem);
 }
 
 @utility tap-target {

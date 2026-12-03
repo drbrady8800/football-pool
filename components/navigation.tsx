@@ -26,12 +26,8 @@ import {
   SheetTrigger
 } from '@/components/ui/sheet';
 import SeasonLink from '@/components/season-link';
+import { EasyModeToggle } from '@/components/easy-mode/easy-mode-toggle';
 import { useViewer } from '@/components/auth/viewer-context';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger
-} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 type NavItemInfo = {
@@ -115,33 +111,29 @@ export function NavItem({ href, label, children }: NavItemProps) {
   const pathname = usePathname();
   const active = isActiveRoute(pathname, href);
 
+  // The label is always visible under the icon: nothing depends on hovering.
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <SeasonLink
-          href={href}
-          aria-current={active ? 'page' : undefined}
-          className={cn(
-            'flex size-11 items-center justify-center rounded-control text-muted-foreground transition-colors hover:text-foreground',
-            {
-              'border-l-4 border-goldenrod bg-ink text-primary-foreground hover:text-primary-foreground': active
-            }
-          )}
-        >
-          {children}
-          <span className="sr-only">{label}</span>
-        </SeasonLink>
-      </TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
-    </Tooltip>
+    <SeasonLink
+      href={href}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'tap-target flex w-full flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-center font-display text-xs leading-tight text-muted-foreground transition-colors hover:text-foreground',
+        {
+          'border-l-4 border-goldenrod bg-ink text-primary-foreground hover:text-primary-foreground': active
+        }
+      )}
+    >
+      {children}
+      {label}
+    </SeasonLink>
   );
 }
 
 export function DesktopNav() {
   const items = useNavItems();
   return (
-    <aside className="fixed inset-y-0 left-0 z-50 hidden w-14 flex-col border-r bg-background sm:flex">
-      <nav aria-label="Main" className="flex flex-col items-center gap-2 px-1.5 sm:py-5">
+    <aside className="fixed inset-y-0 left-0 z-50 hidden w-24 flex-col overflow-y-auto border-r bg-background sm:flex">
+      <nav aria-label="Main" className="flex flex-col items-stretch gap-2 px-1.5 sm:py-5">
         {items.map((item) => (
           <NavItem key={item.href} href={item.href} label={item.label}>
             {item.icon}
@@ -155,7 +147,7 @@ export function DesktopNav() {
 // Open state is tied to the page it was opened on, so any change of page (a link, the
 // browser Back button) closes it without an effect. Tapping the current page closes it
 // through SheetClose.
-export function MobileNav() {
+export function MobileNav({ signedOut = false }: { signedOut?: boolean }) {
   const pathname = usePathname();
   const items = useNavItems();
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -194,6 +186,7 @@ export function MobileNav() {
             );
           })}
         </nav>
+        {signedOut && <EasyModeToggle label="Bigger text and buttons" className="mt-4 w-full" />}
       </SheetContent>
     </Sheet>
   );

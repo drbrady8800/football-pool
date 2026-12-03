@@ -9,6 +9,7 @@ const ALLOWED: Record<string, string> = {
   "standings/all": "points of finished games only",
   "scoreboard": "per-game pick counts, no names, each withheld until that game kicks off (db/utils/scoreboard.ts, lib/scoreboard.ts; if-it-ended-now only for live games)",
   "onboarding": "links a Clerk account to a player; reads only each player's latest season with picks (pool-users)",
+  "me/easy-mode": "writes the caller's own text-size setting, returns no picks (pool-users imports the picks table for lastSeasons)",
   "admin/users": "admin list; reads only each player's latest season with picks (pool-users)",
   "admin/users/[userId]/unlink": "admin write, returns no picks",
   "users": "who has picked, not what",

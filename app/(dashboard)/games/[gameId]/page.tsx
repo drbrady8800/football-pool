@@ -43,10 +43,10 @@ export default function GameIdPage({
           <CardContent className="p-8">
             <div className="space-y-4">
               <GameCardSkeleton isHeader={true} />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 easy:grid-cols-1">
                 <div className="space-y-4">
                   <Skeleton className="h-8 w-1/2" />
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 easy:grid-cols-1">
                     {[...Array(18)].map((_, i) => (
                       <Skeleton key={`home-${i}`} className="h-6" />
                     ))}
@@ -54,7 +54,7 @@ export default function GameIdPage({
                 </div>
                 <div className="space-y-4">
                   <Skeleton className="h-8 w-1/2" />
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 easy:grid-cols-1">
                     {[...Array(18)].map((_, i) => (
                       <Skeleton key={`away-${i}`} className="h-6" />
                     ))}
@@ -118,16 +118,16 @@ export default function GameIdPage({
   // Helper function to get pick status class
   const getPickStatusClass = (pick: PickWithGameTeamUser) => {
     if (!isValidPick(pick)) {
-      return 'bg-red-50 hover:bg-red-100 text-red-700';
+      return 'bg-miss/10 hover:bg-miss/20 text-miss';
     }
     
     if (game.isComplete) {
       return game.winningTeamId === pick.winningTeamId 
-        ? 'bg-green-50 hover:bg-green-100 text-green-700'
-        : 'bg-red-50 hover:bg-red-100 text-red-700';
+        ? 'bg-turf/10 hover:bg-turf/20 text-turf'
+        : 'bg-miss/10 hover:bg-miss/20 text-miss';
     }
     
-    return 'bg-gray-50 hover:bg-gray-100 text-gray-600';
+    return 'bg-chalk hover:bg-drained text-muted-foreground';
   };
 
   if (shouldUseTwoTeamLayout && game.homeTeam && game.awayTeam) {
@@ -144,7 +144,7 @@ export default function GameIdPage({
             <HeaderSplit game={game} year={year} />
           </CardHeader>
           <CardContent className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 easy:grid-cols-1">
               {/* Home Team Column */}
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
@@ -155,11 +155,11 @@ export default function GameIdPage({
                     />
                     <h3 className="font-semibold text-lg">{game.homeTeam.name} Picks</h3>
                   </div>
-                  <div className="bg-gray-100 rounded-full px-2 py-0.5 text-xs text-gray-600">
+                  <div className="bg-drained text-drained-foreground rounded-pill px-2 py-0.5 text-xs">
                     {homeTeamPicks.length}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 easy:grid-cols-1">
                   {homeTeamPicks.map((pick) => (
                     <SeasonLink 
                       key={pick.id}
@@ -185,11 +185,11 @@ export default function GameIdPage({
                     />
                     <h3 className="font-semibold text-lg">{game.awayTeam.name} Picks</h3>
                   </div>
-                  <div className="bg-gray-100 rounded-full px-2 py-0.5 text-xs text-gray-600">
+                  <div className="bg-drained text-drained-foreground rounded-pill px-2 py-0.5 text-xs">
                     {awayTeamPicks.length}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 easy:grid-cols-1">
                   {awayTeamPicks.map((pick) => (
                     <SeasonLink 
                       key={pick.id}
@@ -220,7 +220,7 @@ export default function GameIdPage({
             <HeaderSplit game={game} year={year} />
         </CardHeader>
         <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 easy:grid-cols-1">
             {uniqueTeams.map(({ team, picks: teamPicks }) => (
               <div key={team.id} className="space-y-4">
                 <div className="flex items-center gap-3">
@@ -231,7 +231,7 @@ export default function GameIdPage({
                     />
                     <h3 className="font-semibold text-lg truncate">{team.name} Picks</h3>
                   </div>
-                  <div className="bg-gray-100 rounded-full px-2 py-0.5 text-xs text-gray-600">
+                  <div className="bg-drained text-drained-foreground rounded-pill px-2 py-0.5 text-xs">
                     {teamPicks.length}
                   </div>
                 </div>

@@ -17,6 +17,7 @@ import {
 import CardHeaderWithLink from "@/components/card-header-link";
 import { GamesStrip } from "@/components/games-strip";
 import Leaderboard from "@/components/leaderboard";
+import { MoreDetails } from "@/components/states/more-details";
 import PointsTrend from "@/components/points-trend";
 import { useYear } from "@/lib/contexts/year-context";
 import { useGames } from "@/lib/api/hooks/use-games";
@@ -83,7 +84,9 @@ export default function HomePage() {
       <Card>
         <CardHeaderWithLink title="Points Trend" href="/trends" />
         <CardContent>
-          <PointsTrend miniature={true} />
+          <MoreDetails label="More: points trend">
+            <PointsTrend miniature={true} />
+          </MoreDetails>
         </CardContent>
       </Card>
     </>
