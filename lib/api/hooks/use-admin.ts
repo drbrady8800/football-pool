@@ -4,14 +4,15 @@ import { toast } from '@/hooks/use-toast';
 
 export function useAdminMutation<T extends { message: string }>(
   season: number,
-  mutationFn: () => Promise<T>
+  mutationFn: () => Promise<T>,
+  successTitle = "Success"
 ): UseMutationResult<T, Error, void> {
   const queryClient = useQueryClient();
   return useMutation<T, Error, void>({
     mutationFn,
     onSuccess: (result) => {
       toast({
-        title: "Success",
+        title: successTitle,
         description: result.message,
         variant: "success"
       });
