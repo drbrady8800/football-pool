@@ -949,6 +949,43 @@ Today the year lives only in `?year=` (`lib/contexts/year-context.tsx`); any lin
 
 ---
 
+### Task 12: No winner until the game is final (spec 3.2; moved here from the Phase 3 plan, 2026-12-02)
+
+**Files:**
+- Modify: `lib/game-sync.ts` (the API-game winner in `planGameSync` only), `db/utils/score-season-picks.ts`
+
+- Test: `tests/game-sync.test.ts`
+
+**Interfaces:**
+- Consumes: Task 4 `planGameSync`, its test helpers (`run`, `apply`, `fresh`, `slot`, `api`).
+- Produces: no winner unless CFBD says `completed` and the points are two different numbers. As built in Task 4 (`57f7aec`), `winnerFromScore(game: Pick<ApiGame, "homePoints" | "awayPoints">, homeId: string | null, awayId: string | null): string | null` only compares points and is also used for complete DB games, so keep its signature and change only the API-game call in `planGameSync` to `api.completed && scored ? winnerFromScore(…) : null`. `scoreSeasonPicks(tx, season, { onlyUnscored })` keeps its signature; it scores only games with `is_complete AND winning_team_id IS NOT NULL`, and when `onlyUnscored` is false it also sets `points_earned = NULL` on picks of the season's games that are not complete or have no winner (only where not already null).
+
+- [ ] **Step 1: Write the failing tests** (append to `tests/game-sync.test.ts`)
+
+```ts
+test("a game in progress has no winner, even with a lead; its scores are kept", () => {
+  const db = apply(fresh, run(fresh, [api("Oklahoma", "Alabama", { homePoints: 3, awayPoints: 9 })]));
+  assert.deepEqual([slot(db, 1).winningTeamId, slot(db, 1).homeTeamScore, slot(db, 1).awayTeamScore], [null, 3, 9]);
+});
+test("an early winner left by the old rule is cleared while the game is unfinished", () => {
+  const early = fresh.map((g) => g.cfpSlot === 1 ? { ...g, winningTeamId: "Alabama", homeTeamScore: 3, awayTeamScore: 9 } : g);
+  const p = run(early, [api("Oklahoma", "Alabama", { homePoints: 10, awayPoints: 9 })]);
+  assert.equal(p.updates.find((u) => u.id === slot(early, 1).id)?.set.winningTeamId, null);
+});
+test("a tie at full time is no winner until CFBD says completed with different scores", () => {
+  const db = apply(fresh, run(fresh, [api("Oklahoma", "Alabama", { homePoints: 21, awayPoints: 21 })]));
+  assert.equal(slot(db, 1).winningTeamId, null);
+});
+```
+
+- [ ] **Step 2: Run.** `npm test` → the first two FAIL (winner is "Alabama"/"Oklahoma").
+- [ ] **Step 3: Implement** the `winnerFromScore` rule above and the `scoreSeasonPicks` SQL change (two `UPDATE … FROM games` statements in the same transaction it already runs in).
+- [ ] **Step 4: Run.** `npm test && npm run typecheck` → pass; every Phase 2 game-sync test still passes.
+- [ ] **Step 5: Verify on the own DB** (`pg_dump` first, the shared local DB; restore afterwards). In psql: pick one incomplete 2025 game, set one of its picks' `points_earned` to its `point_value`. Run `.baseline/score.ts` (calls `db.transaction((tx) => scoreSeasonPicks(tx, 2025, { onlyUnscored: false }))`) → that pick's `points_earned` is NULL; `SELECT game_id, sum(points_earned) … GROUP BY 1` for complete games is identical before and after. The winner-clearing path is covered by the unit tests here and exercised end to end by Phase 3. Restore the dump.
+- [ ] **Step 6: Commit** — `git add -A && git commit -m "fix: no winner or points until a game is final"`
+
+---
+
 ## Found while planning, left for later phases
 
 - Anything that writes results or picks (3.2's sync, Phase 6's pick form) calls `revalidateTag(seasonTag(season), { expire: 0 })`; Phase 6 also writes `source: 'site'` → 3.2, 6
