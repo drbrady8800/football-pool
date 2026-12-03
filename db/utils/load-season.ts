@@ -1,10 +1,13 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import db from "@/db/db";
 import games from "@/db/schema/games";
 import picks from "@/db/schema/picks";
 import scorePredictions from "@/db/schema/scorePredictions";
+import teams from "@/db/schema/teams";
 import users from "@/db/schema/users";
+import { getSeasonConfig } from "@/config/seasons";
+import { toTeamBracket } from "@/lib/reach";
 import { type SeasonScoringData } from "@/lib/scoring";
 
 export async function loadSeasonScoringData(season: number): Promise<SeasonScoringData> {
@@ -42,5 +45,24 @@ export async function loadSeasonScoringData(season: number): Promise<SeasonScori
       .where(eq(scorePredictions.season, season))
   ]);
 
-  return { users: userRows, games: gameRows, picks: pickRows, scorePredictions: scorePredictionRows };
+  return {
+    users: userRows,
+    games: gameRows,
+    picks: pickRows,
+    scorePredictions: scorePredictionRows,
+    bracket: await loadBracket(season)
+  };
+}
+
+// The season's bracket with team ids; null when there is none or a team name is not in `teams`.
+async function loadBracket(season: number): Promise<SeasonScoringData["bracket"]> {
+  const bracket = getSeasonConfig(season)?.bracket;
+  if (!bracket) return null;
+  const names = [...new Set(bracket.flatMap((s) => s.entrants.flatMap((e) => ("team" in e ? [e.team] : []))))];
+  const rows = await db.select({ id: teams.id, name: teams.name }).from(teams).where(inArray(teams.name, names));
+  const result = toTeamBracket(bracket, Object.fromEntries(rows.map((r) => [r.name, r.id])));
+  if (result.missing.length > 0) {
+    console.warn(`Season ${season} bracket: no team named ${result.missing.join(", ")}; using the elimination rule.`);
+  }
+  return result.bracket;
 }
