@@ -108,6 +108,7 @@ Guarded routes answer 401 `signed_out`, 403 `no_player` or `not_admin`, and 503 
 | `npm run build` | Build for production. |
 | `npm test` | Run the tests in `tests/*.test.ts` with Node's test runner. |
 | `npm run typecheck` | Type-check with `tsc --noEmit`. |
+| `npm run db:check-brackets` | Read-only check that every stored playoff pick fits the player's own bracket and names the right loser. Prints `OK` per season or the problems. |
 | `npm run db:generate` | Generate a migration from schema changes (`drizzle-kit generate`). |
 | `npm run db:migrate` | Apply pending migrations in one transaction (`db/migrate.ts`, drizzle-orm's migrator). Unlike `drizzle-kit migrate` it prints the database error on failure, such as a migration's "migration stopped: …" check, and exits 1. |
 
@@ -122,6 +123,14 @@ On deploy, Vercel runs the build and then `db:migrate` (`vercel.json`); a failed
 5. Results and the later CFP rounds fill in on their own while the season is open (see Live scores). Update Games forces a refresh.
 
 A season with no config, or no bracket yet, still loads its pages. Syncing and uploading say what to add.
+
+## Picks
+
+Everyone's picks are hidden until the first game of the season kicks off (a bowl or a playoff game, whichever is first), then shown to all, admins included. The server enforces this in every route that returns picks, and the pages show a countdown to the lock. Scenario standings (`POST /api/standings`) open at the same time. A pick made at that instant counts as locked.
+
+## Bracket
+
+`/bracket` shows the playoff with real results and, if you choose a player, their picks laid over it: right and wrong marks, a team they picked that never reached the game, and where the pick no longer fits. Before the lock you can see only your own picks. Phones show one round at a time with round buttons; wide screens show the whole tree.
 
 ## Live scores
 

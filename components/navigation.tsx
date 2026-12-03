@@ -11,7 +11,8 @@ import {
   PieChart,
   Menu,
   Shield,
-  ListOrdered
+  ListOrdered,
+  Network
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -53,6 +54,11 @@ export const navItems: Array<NavItemInfo> = [
     icon: <Trophy className="h-5 w-5" />,
     label: 'Games',
     href: '/games'
+  },
+  {
+    icon: <Network className="h-5 w-5" />,
+    label: 'Bracket',
+    href: '/bracket'
   },
   {
     icon: <LineChart className="h-5 w-5" />,
