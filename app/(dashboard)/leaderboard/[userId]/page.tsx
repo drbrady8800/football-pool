@@ -23,7 +23,7 @@ function LoadingState() {
         <Skeleton className="h-6 w-32" />
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 gap-2 sm:gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">
           {[...Array(6)].map((_, index) => (
             <GameCardSkeleton key={index} />
           ))}
@@ -120,18 +120,18 @@ export default function PersonPage({
         <SeasonHistory userId={userId} year={year} />
         <CardContent>
           {sections.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2 sm:gap-4">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">
               {sections.map(({ label, picks }) => (
                 <React.Fragment key={label}>
-                  <h2 className="col-span-2 mt-2 font-display text-2xl font-bold first:mt-0">
+                  <h2 className="col-span-1 xl:col-span-2 w-full mt-2 font-display text-2xl font-bold first:mt-0">
                     {label} ({picks.length})
                   </h2>
                   {picks.map((pick) => (
                     <PlayerGameCard
                       game={pick.game}
                       selectedWinningTeam={pick.winningTeam}
+                      selectedLosingTeam={pick.losingTeam}
                       eliminatedTeams={eliminatedTeams}
-                      pointsEarned={pick.pointsEarned === null ? null : Number(pick.pointsEarned)}
                       key={pick.id}
                     />
                   ))}

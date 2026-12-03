@@ -1,5 +1,5 @@
 "use client"
-import React, { Fragment } from 'react';
+import React from 'react';
 import { GameWithTeams } from '@/db/types';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import CardHeaderWithLink from '@/components/card-header-link';
@@ -19,11 +19,9 @@ interface GamesListProps {
   onScorePrediction?: (gameId: string, scores: { homeScore: number; awayScore: number }) => void;
 }
 
-const GRID = "grid grid-cols-2 gap-2 sm:gap-4";
-
-function GamesListSkeleton() {
+function GamesListSkeleton({ predictionMode = false }: { predictionMode?: boolean }) {
   return (
-    <div className={GRID}>
+    <div className={`${!predictionMode ? "xl:grid-cols-2" : ""} grid grid-cols-1 gap-6 justify-items-center`}>
       {[...Array(6)].map((_, index) => (
         <GameCardSkeleton key={index} />
       ))}
@@ -67,34 +65,37 @@ export default function GamesList({
         )}
         <CardContent>
           {isLoading || !isInitialized ? (
-            <GamesListSkeleton />
+            <GamesListSkeleton predictionMode={predictionMode}/>
           ) : sortedGames.length === 0 ? (
             <p className="text-muted-foreground">No games to show.</p>
           ) : (
-            <div className={GRID}>
-              {sortedGames.map(game =>
-                predictionMode ? (
-                  <Fragment key={game.id}>
-                    <PickableGameCard
-                      game={game}
-                      selectedTeamId={predictions[game.id] || undefined}
-                      onTeamSelect={(teamId) => handlePredictionSelect(game.id, teamId)}
-                    />
-                    {game.id === lastGame?.id && onScorePrediction && (
-                      <div className="col-span-2">
+            <div className="space-y-6">
+              <div className={`${!predictionMode ? "xl:grid-cols-2" : ""} grid grid-cols-1 gap-6 justify-items-center`}>
+                {sortedGames.map(game => {
+                  return predictionMode ? (
+                    <div key={game.id} className="w-full">
+                      <PickableGameCard
+                        game={game}
+                        selectedTeamId={predictions[game.id] || undefined}
+                        onTeamSelect={(teamId) => handlePredictionSelect(game.id, teamId)}
+                      />
+                      {game.id === lastGame?.id && onScorePrediction && (
                         <ScorePredictionForm
                           game={game}
                           onScorePrediction={onScorePrediction}
                           selectedTeamId={predictions[game.id]}
                           onTeamSelect={(teamId) => handlePredictionSelect(game.id, teamId)}
                         />
-                      </div>
-                    )}
-                  </Fragment>
-                ) : (
-                  <InfoGameCard game={game} key={game.id} />
-                )
-              )}
+                      )}
+                    </div>
+                  ) : (
+                    <InfoGameCard 
+                      game={game} 
+                      key={game.id}
+                    />
+                  )
+                })}
+              </div>
             </div>
           )}
         </CardContent>
