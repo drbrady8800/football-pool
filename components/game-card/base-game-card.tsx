@@ -248,7 +248,7 @@ export function BaseGameCard({
       </div>
 
       {onClick && (
-        <div className="absolute right-4 -translate-y-1/2 top-1/2 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-4 z-50">
+        <div className="absolute right-4 -translate-y-1/2 top-1/2 transition-all duration-300 opacity-100 -translate-x-2 group-hover:translate-x-4 z-50">
           <ArrowRight className="w-10 h-10 text-gray-600" />
         </div>
       )}
