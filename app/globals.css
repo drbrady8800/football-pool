@@ -239,6 +239,11 @@
   line-height: 1.25;
 }
 
+/* Avatar: white with a 1.5px ballpoint ring (the initial wears the same ink). */
+@utility avatar-ring {
+  border: 1.5px solid var(--pen);
+}
+
 @utility tap-target {
   min-height: var(--tap);
   min-width: var(--tap);
@@ -290,6 +295,10 @@ input[type='search']::-ms-clear {
   stroke-width: 3;
   paint-order: stroke;
   stroke-linejoin: round;
+}
+.sticker-sm {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 .sticker-lg {
   width: 3.5rem;

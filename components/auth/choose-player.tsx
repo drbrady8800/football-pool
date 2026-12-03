@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import { EasyModeOffer } from "@/components/easy-mode/easy-mode-offer";
-import { PenCircle } from "@/components/auth/pen-circle";
 import { Button } from "@/components/ui/button";
 import { apiFetch, ApiError } from "@/lib/api/client";
 import type { ClaimablePlayer, ClaimRequest } from "@/lib/access";
@@ -153,7 +152,7 @@ export function ChoosePlayer({ players, returnTo = "/", easyOn = false }: Choose
                     className={radioClass}
                   />
                   <span className="flex-1">
-                    {choice === player.id ? <PenCircle>{player.name}</PenCircle> : player.name}
+                    <span className={choice === player.id ? "font-bold text-pen" : undefined}>{player.name}</span>
                   </span>
                   {player.lastSeason !== null && (
                     <span className="text-sm text-muted-foreground">Last played {player.lastSeason}</span>
@@ -175,7 +174,7 @@ export function ChoosePlayer({ players, returnTo = "/", easyOn = false }: Choose
                   className={radioClass}
                 />
                 <span className="flex-1">
-                  {isNew ? <PenCircle>I&apos;m new</PenCircle> : "I'm new"}
+                  <span className={isNew ? "font-bold text-pen" : undefined}>I&apos;m new</span>
                 </span>
               </label>
             </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Sticker } from "@/components/ui/sticker";
 import React from 'react';
 
 import { PageShell, PageHeading, SectionHeading } from "@/components/page";
@@ -112,14 +113,10 @@ export default function PersonPage({
           <span className="flex items-center gap-3">
             <span className="min-w-0 truncate">{name ? `${name}'s picks` : 'Picks'}</span>
             {isInFirstPlace && (
-              <span className="text-2xl" role="img" aria-label="Crown">
-                👑
-              </span>
+              <Sticker variant="crown" label="First place" />
             )}
             {isInLastPlace && (
-              <span className="text-2xl" role="img" aria-label="Last Place">
-                🚽
-              </span>
+              <Sticker variant="bowl" label="Last place" />
             )}
           </span>
         }

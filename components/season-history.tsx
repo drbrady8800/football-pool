@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { PenCircle } from "@/components/auth/pen-circle";
+import { Sticker } from "@/components/ui/sticker";
 import { useViewer } from "@/components/auth/viewer-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUserHistory } from "@/lib/api/hooks/use-users";
@@ -30,14 +30,9 @@ function Row({ s, userId, current, circled }: { s: Season; userId: string; curre
           ) : (
             <>
               {parts.prefix}
-              {circled ? (
-                <PenCircle delayMs={0} durationMs={0}>
-                  {parts.ordinal}
-                </PenCircle>
-              ) : (
-                parts.ordinal
-              )}
+              {circled ? <strong>{parts.ordinal}</strong> : parts.ordinal}
               {parts.suffix}
+              {circled && <Sticker variant="crown" size="sm" label="Won" className="ml-2 align-middle" />}
             </>
           )}
         </span>
