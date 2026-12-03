@@ -1,9 +1,13 @@
 import {
   pgTable,
   integer,
+  text,
   timestamp,
-  uuid
+  uuid,
+  check,
+  uniqueIndex
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import games from "@/db/schema/games";
 import teams from "@/db/schema/teams";
 import users from "@/db/schema/users";
@@ -17,6 +21,10 @@ const picks = pgTable('picks', {
   pointsEarned: integer('points_earned'),
   submittedAt: timestamp('submitted_at').notNull().defaultNow(),
   season: integer('season').notNull(),
-});
+  source: text('source', { enum: ['csv', 'site'] }).notNull().default('csv')
+}, (table) => [
+  uniqueIndex('picks_user_game_uidx').on(table.userId, table.gameId),
+  check('picks_source_valid', sql`${table.source} in ('csv', 'site')`)
+]);
 
 export default picks;

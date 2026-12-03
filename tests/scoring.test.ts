@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as s from "@/lib/scoring";
+import { hasSpread } from "@/lib/utils";
+import type { Standing } from "@/lib/types";
 
 const game = (id: string, o: Partial<s.ScoringGame> = {}): s.ScoringGame => ({
   id, name: "Some Bowl", gameDate: `2025-12-${id.padStart(2, "0")}T18:00:00Z`, isComplete: true,
   homeTeamId: `h${id}`, awayTeamId: `a${id}`, winningTeamId: `h${id}`,
-  homeTeamScore: 20, awayTeamScore: 10, ...o
+  homeTeamScore: 20, awayTeamScore: 10, cfpSlot: null, pointValue: 1, ...o
 });
 const pick = (userId: string, gameId: string, winningTeamId: string, pointsEarned: number | null = null) =>
   ({ userId, gameId, winningTeamId, pointsEarned });
@@ -13,16 +15,12 @@ const users = [{ id: "u1", name: "Zed" }, { id: "u2", name: "Amy" }];
 const CHAMP = "College Football Playoff National Championship";
 const by = (r: ReturnType<typeof s.computeStandings>, id: string) => r.find((x) => x.userId === id)!;
 
-test("point values", () => {
-  assert.deepEqual([CHAMP, "CFP Semifinal", "CFP Quarterfinal", "Gator Bowl", null].map(s.getGamePointValue), [4, 3, 2, 1, 1]);
-});
-
 test("eliminated: only losers of completed CFP games; null names, teams and winners are safe", () => {
   const n = "College Football Playoff First Round";
   assert.deepEqual(s.getEliminatedTeamIds([
-    game("1", { name: n }), game("2"), game("3", { name: null }),
-    game("4", { name: n, isComplete: false }), game("5", { name: n, winningTeamId: null }),
-    game("6", { name: n, awayTeamId: null })
+    game("1", { name: n, cfpSlot: 1 }), game("2"), game("3", { name: null }),
+    game("4", { name: n, cfpSlot: 1, isComplete: false }), game("5", { name: n, cfpSlot: 1, winningTeamId: null }),
+    game("6", { name: n, cfpSlot: 1, awayTeamId: null })
   ]), ["a1"]);
 });
 
@@ -35,12 +33,12 @@ test("tiebreak tiers: closest 4 (shared), within 5 → 3, within 10 → 2, else 
 });
 
 test("championship total is null until complete", () => {
-  assert.equal(s.getChampionshipTotal([game("1", { name: CHAMP, isComplete: false })]), null);
-  assert.equal(s.getChampionshipTotal([game("1", { name: CHAMP })]), 30);
+  assert.equal(s.getChampionshipTotal([game("1", { name: CHAMP, cfpSlot: 11, pointValue: 4, isComplete: false })]), null);
+  assert.equal(s.getChampionshipTotal([game("1", { name: CHAMP, cfpSlot: 11, pointValue: 4 })]), 30);
 });
 
 test("max points: pending live picks, plus 4 until all 11 CFP games are decided", () => {
-  const pendingPicks = [{ winningTeamId: "x", gameName: CHAMP }, { winningTeamId: "dead", gameName: "CFP Semifinal" }];
+  const pendingPicks = [{ winningTeamId: "x", pointValue: 4 }, { winningTeamId: "dead", pointValue: 3 }];
   assert.equal(s.getMaxPoints({ currentPoints: 10, pendingPicks, eliminatedTeamIds: ["dead"] }), 18);
   assert.equal(s.getMaxPoints({ currentPoints: 10, pendingPicks: [], eliminatedTeamIds: Array.from({ length: 11 }, (_, i) => `t${i}`) }), 10);
 });
@@ -58,7 +56,7 @@ test("standings: stored points, pending max, other-season picks ignored, pickles
 
 test("an exact tiebreaker guess wins the tie; a full tie orders by name", () => {
   const data = {
-    users, games: [game("1", { name: CHAMP }), game("2")],
+    users, games: [game("1", { name: CHAMP, cfpSlot: 11, pointValue: 4 }), game("2")],
     picks: [pick("u1", "1", "h1", 4), pick("u2", "1", "h1", 4), pick("u2", "2", "a2", 0)],
     scorePredictions: [{ userId: "u1", score: 30 }]
   };
@@ -82,7 +80,7 @@ test("numGames counts the first N completed games; later completed games become 
 
 test("hypothetical: adds pending winners, ignores completed games, applies totalScore, omits maxPoints", () => {
   const r = by(s.computeStandings({
-    users, games: [game("1"), game("2", { name: CHAMP, isComplete: false, winningTeamId: null })],
+    users, games: [game("1"), game("2", { name: CHAMP, cfpSlot: 11, pointValue: 4, isComplete: false, winningTeamId: null })],
     picks: [pick("u1", "1", "h1", 1), pick("u1", "2", "h2")],
     scorePredictions: [{ userId: "u1", score: 44 }]
   }, { hypothetical: { winners: { "1": "h1", "2": "h2" }, totalScore: 50 } }), "u1");
@@ -91,7 +89,7 @@ test("hypothetical: adds pending winners, ignores completed games, applies total
 
 test("extra: hypothetical totalScore of 0 is honoured, not replaced by the real total", () => {
   const r = by(s.computeStandings({
-    users, games: [game("1", { name: CHAMP }), game("2", { isComplete: false, winningTeamId: null })],
+    users, games: [game("1", { name: CHAMP, cfpSlot: 11, pointValue: 4 }), game("2", { isComplete: false, winningTeamId: null })],
     picks: [pick("u1", "1", "h1", 4)], scorePredictions: [{ userId: "u1", score: 30 }]
   }, { hypothetical: { winners: {}, totalScore: 0 } }), "u1");
   assert.deepEqual([r.predictionPoints, r.predictionDifference], [4, 30]);
@@ -131,7 +129,7 @@ test("numGames that is not a positive number means no limit", () => {
 
 test("hypothetical without totalScore falls back to the real championship total once complete", () => {
   const data = {
-    users, games: [game("1", { name: CHAMP })], picks: [pick("u1", "1", "h1", 4)],
+    users, games: [game("1", { name: CHAMP, cfpSlot: 11, pointValue: 4 })], picks: [pick("u1", "1", "h1", 4)],
     scorePredictions: [tp("u1", 30)]
   };
   const r = by(s.computeStandings(data, { hypothetical: { winners: {} } }), "u1");
@@ -140,7 +138,7 @@ test("hypothetical without totalScore falls back to the real championship total 
 
 test("hypothetical without totalScore awards nothing while the championship is incomplete", () => {
   const r = by(s.computeStandings({
-    users, games: [game("1"), game("2", { name: CHAMP, isComplete: false, winningTeamId: null })],
+    users, games: [game("1"), game("2", { name: CHAMP, cfpSlot: 11, pointValue: 4, isComplete: false, winningTeamId: null })],
     picks: [pick("u1", "1", "h1", 1)], scorePredictions: [tp("u1", 30)]
   }, { hypothetical: { winners: {} } }), "u1");
   assert.deepEqual([r.points, r.predictionPoints, r.predictionDifference], [1, 0, 100]);
@@ -212,7 +210,7 @@ test("eliminations come from all games, not just counted ones", () => {
     users,
     games: [
       game("1"),
-      game("2", { name: "College Football Playoff First Round", homeTeamId: "x", awayTeamId: "w", winningTeamId: "w" }),
+      game("2", { name: "College Football Playoff First Round", cfpSlot: 1, homeTeamId: "x", awayTeamId: "w", winningTeamId: "w" }),
       game("3", { isComplete: false, winningTeamId: null })
     ],
     picks: [pick("u1", "1", "h1", 1), pick("u1", "3", "x")], scorePredictions: []
@@ -222,25 +220,25 @@ test("eliminations come from all games, not just counted ones", () => {
 
 test("eliminated: the home team loses when the away team wins; a null home team is safe", () => {
   const n = "College Football Playoff First Round";
-  assert.deepEqual(s.getEliminatedTeamIds([game("1", { name: n, homeTeamId: "h", awayTeamId: "a", winningTeamId: "a" })]), ["h"]);
-  assert.deepEqual(s.getEliminatedTeamIds([game("1", { name: n, homeTeamId: null, awayTeamId: "a", winningTeamId: "w" })]), ["a"]);
+  assert.deepEqual(s.getEliminatedTeamIds([game("1", { name: n, cfpSlot: 1, homeTeamId: "h", awayTeamId: "a", winningTeamId: "a" })]), ["h"]);
+  assert.deepEqual(s.getEliminatedTeamIds([game("1", { name: n, cfpSlot: 1, homeTeamId: null, awayTeamId: "a", winningTeamId: "w" })]), ["a"]);
 });
 
 test("the 11-game threshold uses the raw entry count; duplicates are kept", () => {
   const ids = ["t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t0"];
   assert.equal(s.getMaxPoints({ currentPoints: 0, pendingPicks: [], eliminatedTeamIds: ids }), 0);
   const n = "College Football Playoff First Round";
-  const twice = [game("1", { name: n, homeTeamId: "t", awayTeamId: "w1", winningTeamId: "w1" }), game("2", { name: n, homeTeamId: "t", awayTeamId: "w2", winningTeamId: "w2" })];
+  const twice = [game("1", { name: n, cfpSlot: 1, homeTeamId: "t", awayTeamId: "w1", winningTeamId: "w1" }), game("2", { name: n, cfpSlot: 1, homeTeamId: "t", awayTeamId: "w2", winningTeamId: "w2" })];
   assert.deepEqual(s.getEliminatedTeamIds(twice), ["t", "t"]);
 });
 
-test("a user with picks only on pending games is not listed, with or without a hypothetical", () => {
+test("a user with picks only on pending games is listed at 0, with or without a hypothetical", () => {
   const data = {
     users, games: [game("1"), game("2", { isComplete: false, winningTeamId: null })],
     picks: [pick("u1", "1", "h1", 1), pick("u2", "2", "h2")], scorePredictions: []
   };
-  assert.deepEqual(s.computeStandings(data).map((x) => x.userId), ["u1"]);
-  assert.deepEqual(s.computeStandings(data, { hypothetical: { winners: { "2": "h2" } } }).map((x) => x.userId), ["u1"]);
+  assert.deepEqual(s.computeStandings(data).map((x) => [x.userId, x.points]), [["u1", 1], ["u2", 0]]);
+  assert.deepEqual(s.computeStandings(data, { hypothetical: { winners: { "2": "h2" } } }).map((x) => x.userId), ["u2", "u1"]);
 });
 
 test("hypothetical totalPicks ignores unknown games and games without a pick; a differing pick adds a pick but no points", () => {
@@ -254,7 +252,7 @@ test("hypothetical totalPicks ignores unknown games and games without a pick; a 
 
 test("tiebreak is season-wide under numGames: championship outside the counted set, closest guess from pickless users", () => {
   const r = by(s.computeStandings({
-    users, games: [game("1"), game("10", { name: CHAMP })],
+    users, games: [game("1"), game("10", { name: CHAMP, cfpSlot: 11, pointValue: 4 })],
     picks: [pick("u1", "1", "h1", 1)], scorePredictions: [tp("u1", 20), tp("u2", 30)]
   }, { numGames: 1 }), "u1");
   assert.deepEqual([r.points, r.predictionPoints, r.predictionDifference], [3, 2, 10]);
@@ -262,7 +260,7 @@ test("tiebreak is season-wide under numGames: championship outside the counted s
 
 test("maxPoints includes the tiebreak points already earned", () => {
   const r = by(s.computeStandings({
-    users, games: [game("1", { name: CHAMP }), game("2", { isComplete: false, winningTeamId: null })],
+    users, games: [game("1", { name: CHAMP, cfpSlot: 11, pointValue: 4 }), game("2", { isComplete: false, winningTeamId: null })],
     picks: [pick("u1", "1", "h1", 4), pick("u1", "2", "h2")], scorePredictions: [tp("u1", 30)]
   }), "u1");
   assert.deepEqual([r.points, r.maxPoints], [8, 13]);
@@ -275,4 +273,46 @@ test("pointsEarned: numeric strings sum as numbers; null counts 0", () => {
     scorePredictions: []
   }), "u1");
   assert.equal(r.points, 3);
+});
+
+test("names never decide scoring: slot and point value do", () => {
+  assert.equal(s.getChampionshipTotal([game("1", { name: CHAMP })]), null);
+  assert.deepEqual(s.getEliminatedTeamIds([game("1", { name: "College Football Playoff First Round" })]), []);
+  const r = s.computeStandings({
+    users, games: [game("1"), game("2", { isComplete: false, winningTeamId: null, name: "Odd Bowl", pointValue: 5 })],
+    picks: [pick("u1", "1", "h1", 1), pick("u1", "2", "h2")], scorePredictions: []
+  }, { hypothetical: { winners: { "2": "h2" } } });
+  assert.equal(by(r, "u1").points, 6);
+});
+
+test("before any game completes, everyone with a pick is listed at 0 with a max", () => {
+  const r = s.computeStandings({
+    users: [...users, { id: "u3", name: "None" }],
+    games: [game("1", { isComplete: false, winningTeamId: null, pointValue: 2 })],
+    picks: [pick("u1", "1", "h1"), pick("u2", "1", "a1")], scorePredictions: []
+  });
+  assert.deepEqual(r.map((x) => [x.name, x.points, x.totalPicks, x.maxPoints]), [["Amy", 0, 0, 6], ["Zed", 0, 0, 6]]);
+});
+
+test("hasSpread: false when empty or all points equal, true otherwise", () => {
+  const st = (points: number) => ({ points }) as Standing;
+  assert.equal(hasSpread([]), false);
+  assert.equal(hasSpread([st(3), st(3)]), false);
+  assert.equal(hasSpread([st(3), st(4)]), true);
+});
+
+test("rank: players with equal points share it and the next rank is skipped, like the leaderboard", () => {
+  const r = s.rankByPoints([["a", 9], ["b", 7], ["c", 7], ["d", 5]].map(([userId, points]) => ({ userId, points }) as { userId: string; points: number }));
+  assert.deepEqual(r, { a: { rank: 1, tied: false }, b: { rank: 2, tied: true }, c: { rank: 2, tied: true }, d: { rank: 4, tied: false } });
+  assert.deepEqual(s.rankByPoints([]), {});
+});
+test("ordinals", () => {
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 111].map(s.formatOrdinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "111th"]);
+});
+test("finish parts: winner, tied winner, non-winner, tied non-winner", () => {
+  const text = (r: number, t: boolean, n: number) => Object.values(s.finishParts(r, t, n)).join("");
+  assert.deepEqual(s.finishParts(1, false, 5), { prefix: "", ordinal: "1st", suffix: " of 5" });
+  assert.deepEqual(s.finishParts(1, true, 5), { prefix: "Tied ", ordinal: "1st", suffix: " of 5" });
+  assert.equal(text(3, false, 34), "3rd of 34");
+  assert.equal(text(3, true, 34), "Tied 3rd of 34");
 });

@@ -5,13 +5,15 @@ import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SeasonHistory } from '@/components/season-history';
 import { PlayerGameCard, GameCardSkeleton } from '@/components/game-card';
 
 import { useYear } from '@/lib/contexts/year-context';
 import { usePicks } from '@/lib/api/hooks/use-picks';
 import { useEliminatedTeams } from '@/lib/api/hooks/use-games';
 import { useStandings } from '@/lib/api/hooks/use-standings';
-import { isLastPlace, isFirstPlace } from '@/lib/utils'; 
+import { useUserById } from '@/lib/api/hooks/use-users';
+import { isLastPlace, isFirstPlace, hasSpread } from '@/lib/utils'; 
 
 function LoadingState() {
   return (
@@ -43,6 +45,7 @@ export default function PersonPage({
   const { year } = useYear();
   const picksQuery = usePicks({ userId, year });
   const standingsQuery = useStandings(year);
+  const { data: player } = useUserById(userId);
   const { data: eliminatedTeams = [] } = useEliminatedTeams(year);
   const { data: picksData = [], isLoading: picksLoading } = picksQuery;
   const { data: standingsData = [], isLoading: standingsLoading } = standingsQuery;
@@ -59,8 +62,8 @@ export default function PersonPage({
   const isLoading = picksLoading || standingsLoading;
 
   const userInfo = standings.find(standing => standing.userId === userId);
-  const isInFirstPlace = userInfo ? isFirstPlace(userInfo, standings) : false;
-  const isInLastPlace = userInfo ? isLastPlace(userInfo, standings) : false;
+  const isInFirstPlace = userInfo && hasSpread(standings) ? isFirstPlace(userInfo, standings) : false;
+  const isInLastPlace = userInfo && hasSpread(standings) ? isLastPlace(userInfo, standings) : false;
 
   const failedQuery = picksQuery.isError ? picksQuery : standingsQuery.isError ? standingsQuery : null;
 
@@ -92,7 +95,7 @@ export default function PersonPage({
           {/* Title row */}
           <div className="flex flex-row items-center justify-between">
             <div className="flex flex-row items-center gap-4">
-              <CardTitle>{userInfo?.name}'s Picks</CardTitle>
+              <CardTitle>{userInfo?.name ?? player?.name}'s Picks</CardTitle>
               {isInFirstPlace && (
                 <span className="text-2xl" role="img" aria-label="Crown">
                   👑
@@ -129,6 +132,7 @@ export default function PersonPage({
           )}
         </div>
       </CardHeader>
+        <SeasonHistory userId={userId} year={year} />
         <CardContent>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">
             {picks && picks.length > 0 ? (
@@ -144,7 +148,7 @@ export default function PersonPage({
                 );
               })
             ) : (
-              <p className="text-muted-foreground">No picks found</p>
+              <p className="text-muted-foreground">No picks for {year} yet.</p>
             )}
           </div>
         </CardContent>

@@ -1,10 +1,14 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { eq, and } from "drizzle-orm";
 
 import db from "@/db/db";
 import picks from "@/db/schema/picks";
+import { NoSeasonConfigError } from "@/config/seasons";
 import { publicUserColumns } from "@/db/types";
+import { seasonTag } from "@/db/utils/season-standings";
 import { ingestPicks } from "@/db/utils/ingest-picks";
+import { PicksImportError } from "@/lib/picks-import";
 import { errorMessage } from "@/lib/server/error-message";
 import { withAdmin, withPublic } from "@/lib/server/viewer";
 import { getBowlYear, isUuid } from "@/lib/utils";
@@ -105,14 +109,21 @@ export const POST = withAdmin(async (request: Request) => {
 
     // Convert the file to text
     const text = await file.text();
-    const message = await ingestPicks({ year: year, csvContent: text });
+    const report = await ingestPicks({ year: year, csvContent: text });
+    revalidateTag(seasonTag(year), { expire: 0 });
     
     return Response.json(
-      { message },
+      { message: report.message, report },
       { status: 200 }
     );
     
   } catch (error) {
+    if (error instanceof PicksImportError || error instanceof NoSeasonConfigError) {
+      return Response.json(
+        { error: 'Picks not imported', details: error.message },
+        { status: 400 }
+      );
+    }
     return Response.json(
       { 
         error: 'Pick ingestion failed',

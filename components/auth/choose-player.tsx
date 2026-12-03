@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { apiFetch, ApiError } from "@/lib/api/client";
 import type { ClaimablePlayer, ClaimRequest } from "@/lib/access";
 import { cn } from "@/lib/utils";
+import { useYearHref } from "@/lib/contexts/year-context";
 
 const NEW = "new";
 const ENTER_NAME = "Enter your name";
@@ -44,6 +45,7 @@ type ChoosePlayerProps = {
 
 export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
   const router = useRouter();
+  const yearHref = useYearHref();
   const ids = useId();
   const nameInput = useRef<HTMLInputElement>(null);
   const hasList = players.length > 0;
@@ -69,7 +71,7 @@ export function ChoosePlayer({ players, returnTo = "/" }: ChoosePlayerProps) {
       }),
     onSuccess: () => {
       // A full load: the header, the banner and every cached query start over as a player.
-      window.location.replace(returnTo);
+      window.location.replace(yearHref(returnTo));
     },
     onError: (error, request) => {
       const name = "playerId" in request ? players.find((p) => p.id === request.playerId)?.name ?? "that player" : "";

@@ -34,7 +34,7 @@ export interface GameApiResponse {
   homeTeam: string;
   homeConference: string;
   homeClassification: string;
-  homePoints: number;
+  homePoints: number | null;
   homeLineScores: number[];
   homePostgameWinProbability: number;
   homePregameElo: number;
@@ -42,14 +42,14 @@ export interface GameApiResponse {
   awayId: number;
   awayTeam: string;
   awayConference: string;
-  awayPoints: number;
+  awayPoints: number | null;
   awayLineScores: number[];
   awayPostgameWinProbability: number;
   awayPregameElo: number;
   awayPostgameElo: number;
   excitementIndex: number;
   highlights: string;
-  notes: string;
+  notes: string | null;
 }
 
 export interface TeamApiResponse {

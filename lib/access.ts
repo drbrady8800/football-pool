@@ -1,3 +1,5 @@
+import { normalizePlayerName, playerNameKey } from "@/lib/players";
+
 export type PoolUser = { id: string; name: string; email: string | null; isAdmin: boolean; clerkUserId: string | null };
 export type PlayerRow = { id: string; name: string; clerkUserId: string | null; lastSeason: number | null };
 export type ClaimablePlayer = { id: string; name: string; lastSeason: number | null };
@@ -13,28 +15,29 @@ export type AccessDecision =
   | { ok: true; user: PoolUser }
   | { ok: false; status: 401 | 403; code: "signed_out" | "no_player" | "not_admin"; error: string };
 
-const key = (name: string) => name.trim().toLowerCase();
+// Emails only: player names use normalizePlayerName and playerNameKey.
+const emailKey = (email: string) => email.trim().toLowerCase();
 
 export function verifiedPrimaryEmail(account: ClerkEmails): string | null {
   const primary = account.emails.find((e) => e.id === account.primaryId);
   if (!primary || !primary.verified) return null;
-  return key(primary.address);
+  return emailKey(primary.address);
 }
 
 export function isAdminEmail(email: string | null, adminEmails: string | undefined): boolean {
   if (!email || !adminEmails) return false;
-  const wanted = key(email);
+  const wanted = emailKey(email);
   if (!wanted) return false;
-  return adminEmails.split(",").map(key).some((e) => e !== "" && e === wanted);
+  return adminEmails.split(",").map(emailKey).some((e) => e !== "" && e === wanted);
 }
 
 export function claimablePlayers(players: PlayerRow[]): ClaimablePlayer[] {
   return players
     .filter((p) => p.clerkUserId === null)
-    .map((p) => ({ id: p.id, name: p.name.trim(), lastSeason: p.lastSeason }))
+    .map((p) => ({ id: p.id, name: normalizePlayerName(p.name), lastSeason: p.lastSeason }))
     .sort((x, y) => {
-      const a = key(x.name);
-      const b = key(y.name);
+      const a = playerNameKey(x.name);
+      const b = playerNameKey(y.name);
       return a < b ? -1 : a > b ? 1 : 0;
     });
 }
@@ -64,9 +67,9 @@ export function decideClaim(args: {
     if (target.clerkUserId !== null) return { kind: "reject", code: "taken" };
     return { kind: "claim", playerId: target.id, email, isAdmin };
   }
-  const name = request.name.trim();
+  const name = normalizePlayerName(request.name);
   if (name === "") return { kind: "reject", code: "name_empty" };
-  if (players.some((p) => key(p.name) === key(name))) return { kind: "reject", code: "name_taken" };
+  if (players.some((p) => playerNameKey(p.name) === playerNameKey(name))) return { kind: "reject", code: "name_taken" };
   return { kind: "create", name, email, isAdmin };
 }
 

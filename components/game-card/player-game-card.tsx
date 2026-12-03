@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { type GameWithTeams, type Team } from '@/db/types';
 import { BaseGameCard, type GameStatus } from './base-game-card';
 import { getDisplayGame } from './display-game';
+import { useYearHref } from "@/lib/contexts/year-context";
 
 interface PlayerGameCardProps {
   game: GameWithTeams;
@@ -19,6 +20,7 @@ export function PlayerGameCard({
   eliminatedTeams,
 }: PlayerGameCardProps) {
   const router = useRouter();
+  const yearHref = useYearHref();
   
   let status: GameStatus = 'none';
   let forceIncorrectPick = false;
@@ -43,7 +45,7 @@ export function PlayerGameCard({
       status={status}
       selectedTeamId={selectedWinningTeam.id}
       className="max-w-2xl isolate transition-all duration-300 hover:shadow-lg cursor-pointer group"
-      onClick={() => router.push(`/games/${game.id}`)}
+      onClick={() => router.push(yearHref(`/games/${game.id}`))}
     />
   );
 }

@@ -1,0 +1,51 @@
+import { eq } from "drizzle-orm";
+
+import db from "@/db/db";
+import games from "@/db/schema/games";
+import picks from "@/db/schema/picks";
+import users from "@/db/schema/users";
+import { getSeasonStandings } from "@/db/utils/season-standings";
+import { rankByPoints } from "@/lib/scoring";
+import type { SeasonHistory } from "@/lib/types";
+import { errorMessage } from "@/lib/server/error-message";
+import { withPublic } from "@/lib/server/viewer";
+import { isUuid } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+export const GET = withPublic(async (request: Request, { params }: { params: Promise<{ userId: string }> }) => {
+  try {
+    const { userId } = await params;
+    if (!isUuid(userId)) return Response.json({ error: "That isn't a valid player id." }, { status: 400 });
+    const user = await db.query.users.findFirst({ columns: { id: true }, where: eq(users.id, userId) });
+    if (!user) return Response.json({ error: "Player not found" }, { status: 404 });
+
+    const rows = await db
+      .selectDistinct({ season: games.season })
+      .from(picks)
+      .innerJoin(games, eq(picks.gameId, games.id))
+      .where(eq(picks.userId, userId));
+    const seasons = rows.map((r) => r.season).sort((a, b) => b - a);
+
+    const history: SeasonHistory[] = [];
+    for (const season of seasons) {
+      const { started, standings } = await getSeasonStandings(season);
+      const mine = standings.find((s) => s.userId === userId);
+      if (!mine) continue;
+      const rank = started ? rankByPoints(standings)[userId] : null;
+      history.push({
+        season,
+        points: mine.points,
+        rank: rank ? rank.rank : null,
+        tied: rank ? rank.tied : false,
+        players: standings.length,
+        maxPoints: mine.maxPoints,
+        predictionPoints: mine.predictionPoints
+      });
+    }
+    return Response.json({ history });
+  } catch (error) {
+    console.error("Error fetching player history:", error);
+    return Response.json({ error: "Getting history failed", details: errorMessage(error) }, { status: 500 });
+  }
+});

@@ -12,7 +12,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useYear } from '@/lib/contexts/year-context';
+import { useYear, useYearHref } from '@/lib/contexts/year-context';
 import { useGameById } from '@/lib/api/hooks/use-games';
 import { useUserById } from '@/lib/api/hooks/use-users';
 
@@ -41,6 +41,7 @@ function UserBreadcrumb({ userId }: { userId: string }) {
 
 export default function DashboardBreadcrumbs() {
   const pathname = usePathname();
+  const yearHref = useYearHref();
   const splitPathname = pathname.split("/");
   const linkRoutes = splitPathname.slice(1, -1);
   const finalRoute = splitPathname.slice(-1);
@@ -60,7 +61,7 @@ export default function DashboardBreadcrumbs() {
       <BreadcrumbList>
         <BreadcrumbItem key="home">
           <BreadcrumbLink asChild>
-            <Link href="/">Home</Link>
+            <Link href={yearHref("/")}>Home</Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
         {linkRoutes.map((route, index) => {
@@ -71,7 +72,7 @@ export default function DashboardBreadcrumbs() {
               <BreadcrumbSeparator key={`${routePath}-separator`} />
               <BreadcrumbItem key={routePath}>
                 <BreadcrumbLink asChild>
-                  <Link href={routePath}>
+                  <Link href={yearHref(routePath)}>
                     {isGameRoute(routePath) ? (
                       <GameBreadcrumb gameId={route} />
                     ) : isUserRoute(routePath) ? (

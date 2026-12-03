@@ -19,6 +19,7 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { useYearHref } from '@/lib/contexts/year-context';
 
 type NavItemInfo = {
   icon: React.ReactNode;
@@ -66,12 +67,13 @@ export function NavItem({
   children
 }: NavItemProps) {
   const pathname = usePathname();
+  const yearHref = useYearHref();
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Link
-          href={href}
+          href={yearHref(href)}
           className={cn(
             'flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8',
             {
@@ -103,6 +105,7 @@ export function DesktopNav() {
 }
 
 export function MobileNav() {
+  const yearHref = useYearHref();
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -116,7 +119,7 @@ export function MobileNav() {
           {navItems.map((item, index) => (
             <Link
               key={index}
-              href={item.href}
+              href={yearHref(item.href)}
               className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
             >
               {item.icon}

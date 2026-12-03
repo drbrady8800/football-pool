@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { ArrowRight, Check, X } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
+import { PointsMarker } from '@/components/points-marker';
 import { type GameWithTeams, type Team } from '@/db/types';
 
 // Common types
@@ -233,11 +234,10 @@ export function BaseGameCard({
         </div>
 
         {/* Game Name Row */}
-        {name && (
-          <div className="w-full md:col-span-8 md:col-start-3 mt-2">
-            <h2 className="text-sm text-center text-gray-800">{name}</h2>
-          </div>
-        )}
+        <div className="w-full md:col-span-8 md:col-start-3 mt-2 flex items-center justify-center gap-2">
+          {name && <h2 className="min-w-0 text-sm text-center text-gray-800">{name}</h2>}
+          <PointsMarker value={game.pointValue} />
+        </div>
       </div>
 
       {onClick && (

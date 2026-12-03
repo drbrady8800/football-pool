@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "db:run": "./scripts/docker-db.sh",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "tsx db/migrate.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.11",

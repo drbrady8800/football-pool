@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card"
 import PointsTrend from "@/components/points-trend"
 import MultiSelect from "@/components/multi-select"
+import { useYear } from "@/lib/contexts/year-context"
 import { useUsers } from "@/lib/api/hooks/use-users"
 
 interface Player {
@@ -17,7 +18,8 @@ interface Player {
 };
 
 export default function StatsPage() {
-  const { data: users = [] } = useUsers()
+  const { year } = useYear()
+  const { data: users = [] } = useUsers(year)
   const [selectedPlayers, setSelectedPlayers] = React.useState<string[]>([])
   
   const players = React.useMemo(() => {
@@ -29,7 +31,12 @@ export default function StatsPage() {
   
   const allPlayerIds = React.useMemo(() => users.map(user => user.id), [users])
   // With none chosen (initially, or after clearing all), show every player
-  const effectivePlayers = selectedPlayers.length ? selectedPlayers : allPlayerIds
+  // Players missing from this year's list count as not selected
+  const shownPlayers = React.useMemo(
+    () => selectedPlayers.filter(id => allPlayerIds.includes(id)),
+    [selectedPlayers, allPlayerIds]
+  )
+  const effectivePlayers = shownPlayers.length ? shownPlayers : allPlayerIds
 
   return (
     <Card>

@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 import { getBowlYear } from '@/lib/utils';
 import { useYear } from '@/lib/contexts/year-context';
+import { FIRST_YEAR } from '@/lib/year';
 import {
   Select,
   SelectContent,
@@ -15,7 +16,7 @@ function YearSelectorInner() {
   const { year, setYear } = useYear();
   const currentYear = getBowlYear();
 
-  const startYear = 2024;
+  const startYear = FIRST_YEAR;
   const endYear = currentYear;
   const years = Array.from({ length: endYear - startYear + 1 }, (_, i) => startYear + i).reverse();
 

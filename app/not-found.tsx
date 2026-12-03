@@ -2,8 +2,10 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Ghost, Home, AlertCircle } from "lucide-react";
+import { useYearHref } from "@/lib/contexts/year-context";
 
 export default function NotFoundPage() {
+  const yearHref = useYearHref();
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-linear-to-b/srgb from-background to-muted p-4">
       <Card className="w-full max-w-md shadow-lg">
@@ -23,7 +25,7 @@ export default function NotFoundPage() {
             </div>
 
             <Button
-              onClick={() => window.location.href = '/'}
+              onClick={() => window.location.href = yearHref('/')}
               className="gap-2"
             >
               <Home className="w-4 h-4" />

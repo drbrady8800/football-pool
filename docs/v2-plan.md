@@ -15,6 +15,7 @@ Next.js 14 App Router (all pages client components under `app/(dashboard)/`), Ty
 ## Suggested order (dependencies)
 1. Phase 0 Foundations → 2. Phase 1 Auth → 3. Phase 2 Data model → 4. Phase 3 Season & live data → 5. Phase 4 Picks UX/mobile → 6. Phase 5 Bracket → 7. Phase 6 Pick on site → 8. Phase 7 Analytics.
 Phases 4 and 7 items are mostly independent of each other and can be parallelized once Phase 2 lands.
+Phase 9 (owner, 2026-12-02): 9.5 (mock season) right after Phase 2, before Phases 5 and 6; 9.1 tokens before or with the UI plan so later phases build on them; 9.3 and 9.4 land with Phases 5.3 and 6; 9.2's always-on rules apply to every phase from now on; the setting itself comes after 9.1.
 
 ---
 
@@ -79,6 +80,7 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 ### 3.1 Select year — *list: "Select year - games only shown per year"* — **S/M**
 - **Today:** mostly works: `?year=` via `lib/contexts/year-context.tsx:21-31`, default `getBowlYear()` (`lib/utils.ts:12-19`), selector `components/year-selector.tsx` in `layout.tsx:26`. Gaps: users not per-season (2.4); `standings` POST uses body `yearParam` without `parseInt` (:217); seasons need `teamsByYear` code edits; regular-game pick lookup ignores season (2.3).
 - **Strategy:** fix those gaps; make year a prominent, persistent control (keep in URL; consider remembering last choice); all query keys include season.
+- **Owner, 2026-12-02: the selected year sticks.** A year picked in the top bar stays selected on every page the person reaches next: nav and in-page links, breadcrumbs, sign-in/sign-up and their return, Google sign-in, sign-out, `/welcome`, the admin gate and any other redirect. The URL's `?year=` stays the source of truth (shareable), and the last choice is remembered for the tab so a redirect that drops the query cannot reset it. Done in the Phase 2 plan, Task 11.
 
 ### 3.2 Auto-update scores on visit — *list: "Auto game update when someone logs on" + "Auto update on visit" (duplicates)* — **M**
 - **Today:** `updateGames` (`ingest-games.ts:154-216`) via `PUT /api/games` (`app/api/games/route.ts:80-110`), only from admin button. Unauthenticated. N+1 queries per game.
@@ -129,6 +131,7 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 
 ### 5.3 Fill bracket from previous picks — *list: "Fill in picks for all teams in championship", "Add championship based on previous picks", "Fill out bracket based on previous picks" (one feature)* — **M**
 - A user's championship pick = game-11 pick row; winner/loser derived from their 9/10 picks. `PlayerGameCard` (:305-311) shows picked matchup for TBD games by **mutating props** (fix in 0.4).
+- **Owner, 2026-12-02:** picking must be one tap per game; the picked team moves straight into the next round (see 9.4).
 - **Strategy:** a pure `resolveUserBracket(picks, structure)` that returns each slot's predicted matchup from the user's earlier picks; use it in the bracket view, game cards for TBD games, and the pick form (Phase 6). Placeholder games (2.1) required.
 
 ---
@@ -136,6 +139,7 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 ## Phase 6 — Pick on the website — *list: "Pick in the website"* — **L**
 - **Today:** `POST /api/picks` (`app/api/picks/route.ts:67-111`) is CSV-only. Reusable: `PickableGameCard` (`game-card.tsx:257`), used in `games-list.tsx:75-85` and `score-prediction-form.tsx`.
 - **Strategy:** authenticated JSON `PUT /api/picks/me` upserting one user's picks (relies on 2.3 unique index); lock each game at kickoff (server-enforced); bracket validation reusing `processCFPPicks` logic; client auto-fills later CFP rounds from earlier picks (5.3); championship score (tiebreaker) input; autosave with clear "saved/locked" state, progress ("27/41 picked"), deadline countdown. CSV upload stays on `/admin` but switches to upsert.
+- **Owner, 2026-12-02:** after sign-in, a player with no picks for an open season goes straight to the picks page (9.3); the form follows 9.2 and 9.4.
 - **Open questions:** pick deadline — per game at kickoff, or all picks locked before the first bowl? Can players see others' picks before lock?
 
 ---
@@ -180,6 +184,37 @@ Phases 4 and 7 items are mostly independent of each other and can be parallelize
 - Send each player a receipt of their picks (and tiebreaker) once picks lock, and when they save changes before lock. Depends on Phase 6 (picks on the site) and Phase 1 (verified email).
 - **Free options checked 2026-11-29:** Resend free tier (3,000/month, 100/day, 3 domains) but it only sends to others from a domain the owner verifies; `resend.dev` sends only to the account owner. Brevo free ~300/day (confirm on its pricing page; sender rules for addresses without an owned domain unverified). Gmail SMTP with an app password on an account with 2-Step Verification (~500/day, unverified) works without a domain, from that Gmail address. A domain is the same one Clerk production needs, so buying it settles both; until then pick Gmail SMTP or leave receipts off.
 - Send from one server module behind an `EMAIL_PROVIDER` env var so the choice can change; a failed send never blocks saving a pick; no secret reaches the client. Plan after Phase 6 lands.
+
+---
+
+## Phase 9 — UX consistency and easy for everyone — *owner request 2026-12-02* — **L**
+Much of the pool is the owner's family, many of them older. The site should look like one thing everywhere and be obvious to use the first time, on a phone, without help.
+
+### 9.1 One look everywhere — **M**
+- **Owner:** "use the same colors and styles throughout the app."
+- **Strategy:** one set of design tokens in `app/globals.css` (colors, type scale, spacing, radius, shadows) and shared shadcn components; every page and state (loading, empty, error, locked, signed-out) uses them; remove one-off hex values, ad-hoc font sizes and duplicate card/button variants (builds on the UI plan's "one card everywhere"). Clerk's `lib/clerk-appearance.ts` reads the same tokens. A short `docs/design.md` lists the tokens and when to use each.
+- **Check:** a grep finds no colors or font sizes outside the tokens; every page screenshotted at 375 and 1280px side by side looks like one app.
+
+### 9.2 "Bigger text and buttons" setting — **M**
+- **Owner, 2026-12-02:** an easy-to-use mode as a toggle, saved in the user's settings in the database, **off by default**.
+- **Always on, for everyone (no toggle):** WCAG AA contrast; plain words on every button and label ("Save my picks", not an icon alone); no hover-only or gesture-only actions; "Saved" after every change; plain-language errors that say what to do next; the pick deadline as a countdown (owner, 2026-12-02: no date and time needed); works at 200% browser zoom.
+- **The setting adds:** body text 20px (never below 18px), tap targets at least 56px with more space between them, AAA contrast for text, one column on every screen, and secondary detail (charts, extra stats) folded behind a "More" button. Built on the 9.1 tokens (a `data-easy` attribute on `<html>` scales them), so no page needs its own version.
+- **Stored:** a `users.easy_mode boolean NOT NULL DEFAULT false` column on the player's row, read by the dashboard layout so the first paint is already right (no flash). Switched in one place: a "Bigger text and buttons" item in the account menu, plus a one-time offer on `/welcome` after choosing a player. Signed-out visitors (results are public) can switch it too; theirs lives in a cookie and is copied to the account on first sign-in.
+- The name shown is "Bigger text and buttons"; nothing in the UI calls it an age setting.
+- **Check:** with the setting on, sign-up → choose player → make picks → see standings on a phone needs no explanation for someone new to the site; `web-design-guidelines` audit passes in both modes.
+
+### 9.3 Straight to your picks after sign-in — **S** (*needs Phase 6*)
+- **Owner:** "on sign in if you pick your person and have not picked picks for the year you should be taken straight to the picks."
+- After sign-in or after choosing a player, if picks for the current season are open and the player has made none, go to the picks page for that season (with the year kept, 3.1). This wins over the usual return-to-where-you-were; once they have any pick, or picks are locked, sign-in returns them where they were. Once per sign-in, never a loop.
+
+### 9.4 One-tap bracket picking — **M** (*with 5.3 and Phase 6*)
+- **Owner:** "When picking it should be very simple to pick the bracket, your selected team should go onto the next round."
+- Tapping a team picks it and immediately places it in the next round's game; the championship fills from the semifinal picks. Changing an earlier pick updates the later games it fed; any later pick that no longer fits is cleared with a plain message ("Your Quarterfinal pick Texas was removed because you changed your First Round pick"), never silently. Uses `resolveMatchups` from Phase 2.
+- Bowls and the bracket on one simple, scrollable page on a phone, with progress ("27 of 41 picked") and the tiebreaker score last.
+
+### 9.5 Mock season for local testing — **S** (*do first: before Phases 5 and 6*)
+- **Owner:** "for testing on my local we should make some mock games and tournament until we have the real thing."
+- `npm run db:seed-mock` fills the **local** database with a made-up season: a bowl list, a full 12-team bracket with placeholder later rounds, games in every state (upcoming, in progress, final), a few test players with no, partial and full picks. `npm run db:reset-mock` removes it. The script refuses to run unless `POSTGRES_URL` points at localhost, and nothing about it ships to production. It uses a mock season config next to the real ones, so the 2026 config can be filled in after Dec 6 without touching it.
 
 ---
 

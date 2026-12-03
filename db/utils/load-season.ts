@@ -20,7 +20,9 @@ export async function loadSeasonScoringData(season: number): Promise<SeasonScori
         awayTeamId: games.awayTeamId,
         winningTeamId: games.winningTeamId,
         homeTeamScore: games.homeTeamScore,
-        awayTeamScore: games.awayTeamScore
+        awayTeamScore: games.awayTeamScore,
+        cfpSlot: games.cfpSlot,
+        pointValue: games.pointValue
       })
       .from(games)
       .where(eq(games.season, season)),

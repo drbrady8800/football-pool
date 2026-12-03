@@ -26,7 +26,9 @@ Each player also guesses the total score of the championship game (both teams ad
 
 Players with equal points are ranked by the smaller difference between their guess and the real total. If that is also equal, they are ranked by name.
 
-The rules live in `lib/scoring.ts`.
+A game's winner and points count only once the game is final. A game in progress has no winner.
+
+The point values live in `games.point_value`. They are set when a game is created or given its CFP slot, and later syncs do not change them. The tiebreak rules live in `lib/scoring.ts`.
 
 ## Local setup
 
@@ -104,28 +106,42 @@ Guarded routes answer 401 `signed_out`, 403 `no_player` or `not_admin`, and 503 
 | `npm test` | Run the tests in `tests/*.test.ts` with Node's test runner. |
 | `npm run typecheck` | Type-check with `tsc --noEmit`. |
 | `npm run db:generate` | Generate a migration from schema changes (`drizzle-kit generate`). |
-| `npm run db:migrate` | Apply migrations (`drizzle-kit migrate`). |
+| `npm run db:migrate` | Apply pending migrations in one transaction (`db/migrate.ts`, drizzle-orm's migrator). Unlike `drizzle-kit migrate` it prints the database error on failure, such as a migration's "migration stopped: …" check, and exits 1. |
 
-On deploy, Vercel runs the build and then `db:migrate` (`vercel.json`).
+On deploy, Vercel runs the build and then `db:migrate` (`vercel.json`); a failed migration fails the deploy and its reason is in the build log.
 
 ## New season
 
-Until this is automated, do it by hand:
+1. Edit `config/seasons/<year>.ts` (teams and bracket; the 2026 file says how to fill it in) and register it in `config/seasons/index.ts`.
+2. `npm test` checks the config.
+3. Deploy.
+4. In `/admin`, run Update Teams, then Ingest Games. Ingest Games creates the bowls and the 11 CFP placeholder games. Run it again as bowls are announced.
+5. Update Games fills in results and the later CFP rounds as games finish.
 
-1. In `db/consts.ts`, add the year to `teamsByYear`, `firstRoundByeTeamsByYear` and `cfpStructureByYear`.
-2. Deploy.
-3. In `/admin`, run Ingest Teams, then Ingest Games.
+A season with no config, or no bracket yet, still loads its pages. Syncing and uploading say what to add.
 
 ## Admin workflow
 
 Open `/admin` and pick the season. Then:
 
-1. Ingest Teams.
+1. Update Teams.
 2. Ingest Games.
 3. Choose the picks CSV and click Ingest Picks.
-4. After games finish, click Update Games to pull in results.
+4. After games finish, click Update Games to pull in results and score the picks.
 
-Warnings:
+Picks CSV:
 
-- Uploading a picks CSV **replaces** all picks and score predictions for that season.
-- After a CSV upload, click Update Games to score. Scores are not updated until you do.
+- Columns: `Name`, one column per bowl game named `A vs B` (team names as in the teams table), `CFP Game 1` to `CFP Game 11` (the slot numbers in the season config; all 11 or none), and `Score` (the championship total).
+- Uploading adds and changes picks. It never removes any. A blank cell keeps what is stored, and so does a player or game missing from the file.
+- A pick or score entered on the site is never replaced. The report lists any that differ from the file under "Check these".
+- A name that appears twice uses its last row. A bad row skips that player only.
+- Uploading also scores the picks.
+
+Players:
+
+- Names ignore case and outer spaces, so `Curtis` and `Curtis ` are one player.
+- Someone who signed up as new but already has picks under another player is fixed in `/admin`, Players, Merge into... on the new player. The dialog shows what moves: picks and the championship score go to the player you keep. A pick on a game where the kept player already has one is not used; the kept player's pick stays. The sign-in moves too, but two players with different accounts cannot be merged (unlink one first). The merged player is removed, and this cannot be undone there. The `player_merges` table keeps a record of every row a merge dropped.
+
+## Year
+
+The year chosen in the top bar sticks across pages. It is kept in the browser tab's session storage and carried in links as `?year=`. A year in the link wins. A year outside 2024 to the current year is ignored.

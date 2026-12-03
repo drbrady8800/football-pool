@@ -1,8 +1,11 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { getBowlYear } from '@/lib/utils';
+import { parseYear, resolveYear, withYear, YEAR_STORAGE_KEY } from '@/lib/year';
+
+export { YEAR_STORAGE_KEY };
 
 interface YearContextType {
   year: number;
@@ -11,39 +14,50 @@ interface YearContextType {
 
 const YearContext = createContext<YearContextType | undefined>(undefined);
 
+// sessionStorage can throw (blocked storage); the URL alone still works then.
+function readStored(): string | null {
+  try {
+    return window.sessionStorage.getItem(YEAR_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+function writeStored(year: number) {
+  try {
+    window.sessionStorage.setItem(YEAR_STORAGE_KEY, String(year));
+  } catch {
+    // ignore
+  }
+}
+
 export function YearProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentYear = getBowlYear();
-  
-  // Get year from URL params or default to current year
-  const urlYear = searchParams.get('year');
-  const initialYear = urlYear ? parseInt(urlYear, 10) : currentYear;
-  
-  const [year, setYearState] = useState<number>(initialYear);
+  const urlRaw = searchParams.get('year');
+  const query = searchParams.toString();
 
-  // Sync URL when year changes
-  const setYear = (newYear: number) => {
-    setYearState(newYear);
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('year', newYear.toString());
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
-  };
+  // First render (server and client) uses only the URL; storage is read in the effect below.
+  const [year, setYearState] = useState<number>(parseYear(urlRaw, currentYear) ?? currentYear);
 
-  // Sync state when URL changes (e.g., browser back/forward)
+  // The URL year wins and is remembered; without a valid one, the remembered year is put
+  // back into the URL (replace, so Back does not return to the bare address).
   useEffect(() => {
-    const urlYear = searchParams.get('year');
-    if (urlYear) {
-      const parsedYear = parseInt(urlYear, 10);
-      if (!isNaN(parsedYear) && parsedYear !== year) {
-        setYearState(parsedYear);
-      }
-    } else if (year !== currentYear) {
-      // If no year in URL and state doesn't match current year, sync to current year
-      setYearState(currentYear);
+    const resolved = resolveYear(urlRaw, readStored(), currentYear);
+    setYearState(resolved.year);
+    if (parseYear(urlRaw, currentYear) !== null) writeStored(resolved.year);
+    if (resolved.fixUrl) {
+      const here = `${pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+      router.replace(withYear(here, resolved.year), { scroll: false });
     }
-  }, [searchParams, currentYear, year]);
+  }, [urlRaw, query, pathname, currentYear, router]);
+
+  const setYear = (newYear: number) => {
+    writeStored(newYear);
+    setYearState(newYear);
+    router.push(withYear(`${pathname}${query ? `?${query}` : ''}`, newYear), { scroll: false });
+  };
 
   return (
     <YearContext.Provider value={{ year, setYear }}>
@@ -60,3 +74,8 @@ export function useYear() {
   return context;
 }
 
+// Adds the selected year to an internal href; anything else is returned unchanged.
+export function useYearHref(): (href: string) => string {
+  const { year } = useYear();
+  return useCallback((href: string) => withYear(href, year), [year]);
+}

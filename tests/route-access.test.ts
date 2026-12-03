@@ -9,6 +9,7 @@ type Guard = "withPublic" | "withSession" | "withUser" | "withAdmin";
 const EXPECTED: Record<string, Record<string, Guard>> = {
   "admin/users": { GET: "withAdmin" },
   "admin/users/[userId]/unlink": { POST: "withAdmin" },
+  "admin/users/[userId]/merge": { GET: "withAdmin", POST: "withAdmin" },
   "games": { GET: "withPublic", POST: "withAdmin", PUT: "withAdmin" },
   "games/[gameId]": { GET: "withPublic" },
   "onboarding": { POST: "withSession" },
@@ -17,7 +18,8 @@ const EXPECTED: Record<string, Record<string, Guard>> = {
   "standings/all": { GET: "withPublic" },
   "teams": { POST: "withAdmin", PUT: "withAdmin" },
   "users": { GET: "withPublic" },
-  "users/[userId]": { GET: "withPublic" }
+  "users/[userId]": { GET: "withPublic" },
+  "users/[userId]/history": { GET: "withPublic" }
 };
 const routes = globSync("app/api/**/route.{ts,tsx,js,jsx}").map((file) => ({
   name: file.replaceAll("\\", "/").replace(/^app\/api\/|\/route\.\w+$/g, ""),

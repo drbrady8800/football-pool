@@ -16,22 +16,36 @@ import { ingestTeams, updateTeams } from '@/lib/api/teams';
 import { ingestGames, updateGames } from '@/lib/api/games';
 import { ingestPicks } from '@/lib/api/picks';
 import { PlayersSection } from '@/components/admin/players-section';
+import { ImportError, ImportReport } from '@/components/import-report';
+import { type GameSyncReport, type PicksImportReport } from '@/lib/admin-report';
 import { useAdminMutation } from '@/lib/api/hooks/use-admin';
 
-interface LoadingButtonProps {
+interface LoadingButtonProps<T extends { message: string }> {
   season: number;
-  action: () => Promise<string>;
+  action: () => Promise<T>;
   text: string;
   loadingText?: string;
+  successTitle?: string;
   disabled?: boolean;
+  onStart?: () => void;
+  onResult?: (result: T) => void;
+  onFailure?: (message: string) => void;
 }
 
-const LoadingButton = ({ season, action, text, loadingText, disabled = false }: LoadingButtonProps) => {
-  const { mutate, isPending } = useAdminMutation(season, action);
+const LoadingButton = <T extends { message: string }>({
+  season, action, text, loadingText, successTitle, disabled = false, onStart, onResult, onFailure
+}: LoadingButtonProps<T>) => {
+  const { mutate, isPending } = useAdminMutation(season, action, successTitle);
 
   return (
     <Button 
-      onClick={() => mutate()} 
+      onClick={() => {
+        onStart?.();
+        mutate(undefined, {
+          onSuccess: (result) => onResult?.(result),
+          onError: (error) => onFailure?.(error.message)
+        });
+      }}
       disabled={isPending || disabled}
       className="w-full sm:w-auto m-0"
     >
@@ -45,9 +59,35 @@ export default function AdminPage() {
   const { year } = useYear();
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
 
+  const [gamesReport, setGamesReport] = React.useState<GameSyncReport | null>(null);
+  const [picksReport, setPicksReport] = React.useState<PicksImportReport | null>(null);
+  const [picksError, setPicksError] = React.useState<string | null>(null);
+  const gamesMessage = React.useRef<HTMLParagraphElement>(null);
+  const picksMessage = React.useRef<HTMLParagraphElement>(null);
+
+  // A report belongs to the year it was made for.
+  React.useEffect(() => {
+    setGamesReport(null);
+    setPicksReport(null);
+    setPicksError(null);
+  }, [year]);
+  React.useEffect(() => {
+    if (gamesReport) gamesMessage.current?.focus();
+  }, [gamesReport]);
+  React.useEffect(() => {
+    if (picksReport) picksMessage.current?.focus();
+  }, [picksReport]);
+
+  const clearGames = () => setGamesReport(null);
+  const clearPicks = () => {
+    setPicksReport(null);
+    setPicksError(null);
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setSelectedFile(e.target.files[0]);
+      clearPicks();
     }
   };
 
@@ -79,16 +119,21 @@ export default function AdminPage() {
           <LoadingButton 
             season={year}
             action={() => ingestGames(year)}
+            onStart={clearGames}
+            onResult={setGamesReport}
             text="Ingest Games"
             loadingText="Ingesting Games"
           />
           <LoadingButton 
             season={year}
             action={() => updateGames(year)}
+            onStart={clearGames}
+            onResult={setGamesReport}
             text="Update Games"
             loadingText="Updating Games"
           />
         </div>
+        {gamesReport && <ImportReport report={gamesReport} ref={gamesMessage} />}
         <h2 className="text-lg font-semibold">Picks</h2>
         <div className="flex grow gap-4 align-center">
           <Input 
@@ -104,11 +149,17 @@ export default function AdminPage() {
               }
               return ingestPicks(selectedFile, year);
             }}
-            text="Ingest Picks"
-            loadingText="Ingesting Picks"
+            text="Import picks"
+            loadingText="Importing picks"
+            successTitle="Picks imported"
             disabled={!selectedFile}
+            onStart={clearPicks}
+            onResult={setPicksReport}
+            onFailure={setPicksError}
           />
         </div>
+        {picksReport && <ImportReport report={picksReport} ref={picksMessage} />}
+        {picksError && <ImportError message={picksError} />}
       </CardContent>
     </Card>
   );
