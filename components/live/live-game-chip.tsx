@@ -70,11 +70,20 @@ export function LiveGameChip({ game, pickTeamId, fluid }: { game: ScoreboardGame
   const leadHome = hasScores && home.score! > away.score!;
   const leadAway = hasScores && away.score! > home.score!;
   const text = statusText(game);
-  const scoreText = hasScores ? `, ${away.name} ${away.score}, ${home.name} ${home.score}` : "";
+  const pts = `${game.pointValue} ${game.pointValue === 1 ? "point" : "points"}`;
+  const scoreText = hasScores ? `${away.name} ${away.score}, ${home.name} ${home.score}` : `${away.name} at ${home.name}`;
+  const pickTeam = pickTeamId === home.id ? home : pickTeamId === away.id ? away : null;
+  const label = [
+    `${shortGameName(game)}, ${pts}`,
+    scoreText,
+    text,
+    pickTeam ? `Your pick: ${pickTeam.name}` : "",
+    pickLine(game)
+  ].filter(Boolean).join(". ");
   return (
     <SeasonLink
       href={`/games/${game.id}`}
-      aria-label={`${shortGameName(game)}${scoreText}. ${text}`}
+      aria-label={label}
       className={cn(
         "flex flex-col gap-1.5 rounded-card border bg-card p-2 text-card-foreground focus-visible:ring-2 focus-visible:ring-ring",
         fluid ? "w-full" : "w-52 shrink-0 snap-start"
@@ -99,7 +108,7 @@ export function LiveGameChip({ game, pickTeamId, fluid }: { game: ScoreboardGame
 
 function pickLine(game: ScoreboardGame): string {
   const { picks, home, away } = game;
-  if (!picks) return "";
+  if (!picks || picks.total === 0 || picks.home + picks.away === 0) return "";
   const top = picks.home >= picks.away ? home : away;
   const n = Math.max(picks.home, picks.away);
   return `${n} of ${picks.total} picked ${top.abbreviation.trim() || top.name}`;
