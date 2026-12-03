@@ -6,33 +6,33 @@ export type ColorToken =
   | "chart1" | "chart2" | "chart3" | "chart4" | "chart5" | "chartMuted";
 
 export const colors: Record<ColorToken, string> = {
-  ink: "#020817",
-  inkMuted: "#475569",
+  ink: "#111827",
+  inkMuted: "#4B5563",
   paper: "#FFFFFF",
-  chalk: "#F1F5F9",
-  pen: "#1F3FA0",
+  chalk: "#F3F4F6",
+  pen: "#1E3FAE",
   penInk: "#FFFFFF",
   goldenrod: "#F4C542",
   turf: "#15803D",
   miss: "#B91C1C",
-  drained: "#E2E8F0",
-  drainedInk: "#334155",
-  line: "#E2E8F0",
-  lineStrong: "#64748B",
-  chart1: "#257DE0",
-  chart2: "#F47230",
-  chart3: "#00B894",
-  chart4: "#F2A600",
-  chart5: "#EE7FAC",
-  chartMuted: "#CBD5E1"
+  drained: "#E5E7EB",
+  drainedInk: "#374151",
+  line: "#E5E7EB",
+  lineStrong: "#6B7280",
+  chart1: "#2F5BD3",
+  chart2: "#D9622B",
+  chart3: "#0E8A8A",
+  chart4: "#A87700",
+  chart5: "#B0428F",
+  chartMuted: "#D1D5DB"
 };
 
 // Only where "bigger text and buttons" differs from normal.
 export const easyColors: Partial<Record<ColorToken, string>> = {
-  inkMuted: "#334155",
+  inkMuted: "#374151",
   turf: "#14532D",
   miss: "#991B1B",
-  lineStrong: "#475569"
+  lineStrong: "#4B5563"
 };
 
 export const cssVar: Record<ColorToken, string> = {

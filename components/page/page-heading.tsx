@@ -18,7 +18,7 @@ export function PageHeading({
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-3", className)}>
       <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="font-display text-3xl font-bold tracking-tight">{title}</h1>
+        <h1 className="font-display text-3xl font-bold">{title}</h1>
         {description && <p className="max-w-prose text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">{actions}</div>}
@@ -35,7 +35,7 @@ export function SectionHeading({
   const Tag = level === 2 ? "h2" : "h3";
   return (
     <Tag
-      className={cn("font-display font-bold", level === 2 ? "text-2xl" : "text-xl", className)}
+      className={cn("font-display font-semibold", level === 2 ? "text-2xl" : "text-xl", className)}
       {...props}
     />
   );

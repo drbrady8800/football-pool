@@ -1,6 +1,6 @@
 import { contrastRatio } from "@/lib/contrast";
 
-const INK = "#020817";
+const INK = "#111827";
 const WHITE = "#FFFFFF";
 
 // Whichever of ink or white reads better on the team color.

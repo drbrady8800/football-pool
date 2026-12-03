@@ -117,9 +117,9 @@ export function NavItem({ href, label, children }: NavItemProps) {
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'tap-target flex w-full flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-center font-sans text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-foreground',
+        'tap-target flex w-full flex-col items-center justify-center gap-1 rounded-control border-b-4 border-transparent px-1 py-1.5 text-center font-sans text-nav font-semibold leading-tight text-muted-foreground transition-colors hover:text-foreground',
         {
-          'bg-muted font-semibold text-foreground': active
+          'border-pen bg-pen/10 text-pen': active
         }
       )}
     >
@@ -175,8 +175,8 @@ export function MobileNav({ signedOut = false }: { signedOut?: boolean }) {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-12 items-center gap-4 rounded-control px-3 font-display text-xl text-foreground',
-                    active ? 'bg-muted font-semibold text-foreground' : 'hover:bg-accent'
+                    'flex h-12 items-center gap-4 rounded-control border-b-4 border-transparent px-3 text-nav font-semibold text-foreground easy:text-xl',
+                    active ? 'border-pen bg-pen/10 text-pen' : 'hover:bg-accent'
                   )}
                 >
                   {item.icon}

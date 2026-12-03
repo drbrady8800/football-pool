@@ -1,3 +1,4 @@
-import { Sofia_Sans_Extra_Condensed } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 
-export const sofia = Sofia_Sans_Extra_Condensed({ weight: ["700", "800"], subsets: ["latin"], variable: "--font-sofia" });
+// One family for everything. The wdth axis gives titles their narrower setting; weight 400-700 is variable.
+export const instrument = Instrument_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-instrument", display: "swap" });
