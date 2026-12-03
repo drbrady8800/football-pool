@@ -53,3 +53,9 @@ test("extra seasons are valid only when listed", () => {
   assert.deepEqual(resolveYear("2099", null, 2026, [2099]), { year: 2099, fixUrl: false });
   assert.deepEqual(resolveYear(null, "2099", 2026, [2099]), { year: 2099, fixUrl: true });
 });
+
+test("realYear bounds the real range when the current season is an extra", () => {
+  assert.equal(parseYear("2050", 2099, [2099], 2026), null);
+  assert.equal(parseYear("2099", 2099, [2099], 2026), 2099);
+  assert.equal(parseYear("2026", 2099, [2099], 2026), 2026);
+});

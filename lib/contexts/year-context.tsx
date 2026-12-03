@@ -35,9 +35,12 @@ function writeStored(year: number) {
 export function YearProvider({
   currentYear,
   extraSeasons,
+  realYear = currentYear,
   children
 }: {
   currentYear: number;
+  // The real bowl year (getBowlYear()); currentYear may be an extra season locally.
+  realYear?: number;
   extraSeasons: readonly number[];
   children: React.ReactNode;
 }) {
@@ -48,23 +51,23 @@ export function YearProvider({
   const query = searchParams.toString();
 
   // First render (server and client) uses only the URL; storage is read in the effect below.
-  const [year, setYearState] = useState<number>(parseYear(urlRaw, currentYear, extraSeasons) ?? currentYear);
+  const [year, setYearState] = useState<number>(parseYear(urlRaw, currentYear, extraSeasons, realYear) ?? currentYear);
 
   // The URL year wins and is remembered; without a valid one, the remembered year is put
   // back into the URL (replace, so Back does not return to the bare address).
   useEffect(() => {
-    const resolved = resolveYear(urlRaw, readStored(), currentYear, extraSeasons);
+    const resolved = resolveYear(urlRaw, readStored(), currentYear, extraSeasons, realYear);
     setYearState(resolved.year);
-    if (parseYear(urlRaw, currentYear, extraSeasons) !== null) writeStored(resolved.year);
+    if (parseYear(urlRaw, currentYear, extraSeasons, realYear) !== null) writeStored(resolved.year);
     if (resolved.fixUrl) {
       const here = `${pathname}${query ? `?${query}` : ''}${window.location.hash}`;
       router.replace(withYear(here, resolved.year), { scroll: false });
     }
-  }, [urlRaw, query, pathname, currentYear, extraSeasons, router]);
+  }, [urlRaw, query, pathname, currentYear, extraSeasons, realYear, router]);
 
   const seasons = [
-    ...Array.from({ length: Math.max(currentYear - FIRST_YEAR + 1, 0) }, (_, i) => currentYear - i),
-    ...extraSeasons
+    ...Array.from({ length: Math.max(realYear - FIRST_YEAR + 1, 0) }, (_, i) => realYear - i),
+    ...extraSeasons.filter((y) => y > realYear || y < FIRST_YEAR)
   ];
 
   const setYear = (newYear: number) => {
