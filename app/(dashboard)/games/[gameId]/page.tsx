@@ -8,10 +8,19 @@ import { useYear } from '@/lib/contexts/year-context';
 import { useGameById } from '@/lib/api/hooks/use-games';
 import { usePicks } from '@/lib/api/hooks/use-picks';
 import { GameCardSkeleton, InfoGameCard } from '@/components/game-card';
+import { PickSplit, usePickSummaries } from '@/components/pick-split';
+import { cardSplit } from '@/lib/pick-summary';
+import { type GameWithTeams } from '@/db/types';
 import { PicksHidden } from '@/components/picks-hidden';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type PickWithGameTeamUser } from '@/db/types';
+
+function HeaderSplit({ game, year }: { game: GameWithTeams; year: number }) {
+  const summaries = usePickSummaries(year);
+  if (!game.homeTeam || !game.awayTeam) return null;
+  return <PickSplit split={cardSplit(summaries?.[game.id], game.homeTeam.id, game.awayTeam.id)} home={game.homeTeam} away={game.awayTeam} />;
+}
 
 export default function GameIdPage({
   params,
@@ -33,7 +42,7 @@ export default function GameIdPage({
         <Card>
           <CardContent className="p-8">
             <div className="space-y-4">
-              <GameCardSkeleton />
+              <GameCardSkeleton isHeader={true} />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <Skeleton className="h-8 w-1/2" />
@@ -69,6 +78,7 @@ export default function GameIdPage({
         <Card>
           <CardHeader className="pb-0">
             <InfoGameCard game={game} isHeader={true} />
+            <HeaderSplit game={game} year={year} />
           </CardHeader>
           <CardContent className="pt-6 space-y-4">
             {picks.map(pick => (
@@ -131,6 +141,7 @@ export default function GameIdPage({
         <Card>
           <CardHeader className="pb-0">
             <InfoGameCard game={game} isHeader={true} />
+            <HeaderSplit game={game} year={year} />
           </CardHeader>
           <CardContent className="pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -206,6 +217,7 @@ export default function GameIdPage({
       <Card>
         <CardHeader className="pb-0">
           <InfoGameCard game={game} isHeader={true} />
+            <HeaderSplit game={game} year={year} />
         </CardHeader>
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

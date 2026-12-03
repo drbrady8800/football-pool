@@ -32,8 +32,6 @@
   --goldenrod: #F4C542;
   --turf: #15803D;
   --miss: #B91C1C;
-  --win-wash: #C8F1D7;
-  --loss-wash: #F8C6C5;
   --drained: #E2E8F0;
   --drained-ink: #334155;
   --line: #E2E8F0;
@@ -72,8 +70,6 @@
   --color-goldenrod: var(--goldenrod);
   --color-turf: var(--turf);
   --color-miss: var(--miss);
-  --color-win-wash: var(--win-wash);
-  --color-loss-wash: var(--loss-wash);
   --color-drained: var(--drained);
   --color-drained-foreground: var(--drained-ink);
   --color-scrim: var(--scrim);

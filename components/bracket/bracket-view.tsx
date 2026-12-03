@@ -13,16 +13,18 @@ import { PicksHidden } from "@/components/picks-hidden";
 import { EmptyState } from "@/components/states/empty-state";
 import type { PickWithGameTeamUser } from "@/db/types";
 import { useSeasonBracket } from "@/lib/api/hooks/use-bracket";
-import { useEliminatedTeams } from "@/lib/api/hooks/use-games";
+import { useSeasonScoring } from "@/lib/api/hooks/use-scoring";
 import { usePicks } from "@/lib/api/hooks/use-picks";
 import { useUsers } from "@/lib/api/hooks/use-users";
 import { useYear, useYearHref } from "@/lib/contexts/year-context";
 import { CHAMPIONSHIP_SLOT } from "@/lib/cfp";
+import { reachContext, type ScoringGame } from "@/lib/scoring";
+import { type ReachContext } from "@/lib/reach";
 import { playerBracket } from "@/lib/season-bracket";
 import type { SlotWinners } from "@/lib/user-bracket";
 
-export type BracketCardData = { picks: Map<string, PickWithGameTeamUser> | null; winners: SlotWinners | null; eliminated: string[] };
-const NONE: string[] = [];
+export type BracketCardData = { picks: Map<string, PickWithGameTeamUser> | null; winners: SlotWinners | null; reach: ReachContext };
+const NO_GAMES: ScoringGame[] = [];
 const RESULTS = "results";
 
 export function BracketView() {
@@ -34,7 +36,8 @@ export function BracketView() {
   const viewer = useViewer();
   const users = useUsers(year);
   const bracketQuery = useSeasonBracket(year);
-  const { data: eliminated = NONE } = useEliminatedTeams(year);
+  const scoring = useSeasonScoring(year);
+  const reach = useMemo(() => reachContext(scoring.data?.games ?? NO_GAMES, scoring.data?.bracket ?? null), [scoring.data]);
 
   const players = users.data ?? [];
   const asked = params.get("player");
@@ -48,8 +51,8 @@ export function BracketView() {
   const data = useMemo<BracketCardData>(() => ({
     picks: shownPicks ? new Map(shownPicks.map((p) => [p.gameId, p])) : null,
     winners: shownPicks && bracket ? playerBracket(bracket, shownPicks) : null,
-    eliminated
-  }), [shownPicks, bracket, eliminated]);
+    reach
+  }), [shownPicks, bracket, reach]);
 
   const choose = (id: string) => {
     const next = new URLSearchParams(params);

@@ -1,0 +1,105 @@
+"use client"
+import React from 'react';
+
+import { useYear } from '@/lib/contexts/year-context';
+import { useGames } from '@/lib/api/hooks/use-games';
+import { useSeasonScoring } from '@/lib/api/hooks/use-scoring';
+import { type GameWithTeams } from '@/db/types';
+import { picksWindow } from '@/lib/pick-lock';
+import { cardSplit, pickHighlights, summarizePicks } from '@/lib/pick-summary';
+import { InfoGameCard } from '@/components/game-card';
+import { PickSplit } from '@/components/pick-split';
+import { PicksHidden } from '@/components/picks-hidden';
+import SeasonLink from '@/components/season-link';
+import { EmptyState } from '@/components/states/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const GRID = 'grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center';
+
+function Section({ title, empty, children }: { title: string; empty: boolean; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="font-display text-2xl font-bold">{title}</h2>
+      {empty ? <p className="text-muted-foreground">Nothing here yet.</p> : <div className={GRID}>{children}</div>}
+    </section>
+  );
+}
+
+function Item({ game, children }: { game: GameWithTeams; children: React.ReactNode }) {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-2">
+      <InfoGameCard game={game} />
+      <p>{children}</p>
+    </div>
+  );
+}
+
+export default function AnalysisPage() {
+  const { year } = useYear();
+  const scoring = useSeasonScoring(year);
+  const gamesQuery = useGames(year);
+  const data = scoring.data;
+  const summaries = React.useMemo(() => (data ? summarizePicks(data) : {}), [data]);
+  const highlights = React.useMemo(() => (data ? pickHighlights(data, summaries) : null), [data, summaries]);
+
+  if (scoring.isError) return <p role="alert" className="text-miss">{scoring.error.message}</p>;
+  if (!data || !highlights || gamesQuery.isLoading) return <Skeleton className="h-64 w-full" />;
+  const window = picksWindow(year, data.games, new Date());
+  if (!data.locked && window.state === 'open') return <PicksHidden window={window} />;
+  if (data.games.length === 0) return <EmptyState title="No games yet for this season." />;
+
+  const gameOf = (id: string) => (gamesQuery.data ?? []).find((g) => g.id === id);
+  const teamName = (id: string) => data.teams.find((t) => t.id === id)?.name ?? 'a team';
+  const countFor = (gameId: string, teamId: string) => summaries[gameId]?.teams.find((t) => t.teamId === teamId)?.count ?? 0;
+  const nameLinks = (ids: string[]) =>
+    ids.map((id, i) => {
+      const name = data.users.find((u) => u.id === id)?.name ?? 'Someone';
+      const sep = i === 0 ? '' : i === ids.length - 1 ? ' and ' : ', ';
+      return <React.Fragment key={id}>{sep}<SeasonLink href={`/leaderboard/${id}`} className="font-semibold underline underline-offset-4">{name}</SeasonLink></React.Fragment>;
+    });
+
+  const all = [...(gamesQuery.data ?? [])].sort(
+    (a, b) => Number(a.isComplete) - Number(b.isComplete) || new Date(a.gameDate).getTime() - new Date(b.gameDate).getTime()
+  );
+
+  return (
+    <div className="flex flex-col gap-8">
+      <h1 className="font-display text-3xl font-bold">Picks analysis</h1>
+      <Section title="Almost everyone agrees" empty={highlights.locks.length === 0}>
+        {highlights.locks.map((l) => {
+          const game = gameOf(l.gameId);
+          return game && <Item key={l.gameId} game={game}>{countFor(l.gameId, l.teamId)} of {summaries[l.gameId].pickers} picked {teamName(l.teamId)}</Item>;
+        })}
+      </Section>
+      <Section title="Against the crowd" empty={highlights.againstTheCrowd.length === 0}>
+        {highlights.againstTheCrowd.map((c) => {
+          const game = gameOf(c.gameId);
+          return game && <Item key={`${c.gameId}-${c.teamId}`} game={game}>Only {nameLinks(c.userIds)} picked {teamName(c.teamId)}</Item>;
+        })}
+      </Section>
+      <Section title="Biggest upsets" empty={highlights.upsets.length === 0}>
+        {highlights.upsets.map((u) => {
+          const game = gameOf(u.gameId);
+          return game && (
+            <Item key={u.gameId} game={game}>
+              {u.count === 0 ? `Nobody picked ${teamName(u.teamId)}, and they won` : `Only ${u.count} of ${u.pickers} picked ${teamName(u.teamId)}, and they won`}
+            </Item>
+          );
+        })}
+      </Section>
+      <section data-secondary className="flex flex-col gap-3">
+        <h2 className="font-display text-2xl font-bold">Every game</h2>
+        <div className={GRID}>
+          {all.map((game) => (
+            <div key={game.id} className="flex w-full max-w-sm flex-col gap-2">
+              <InfoGameCard game={game} />
+              {game.homeTeam && game.awayTeam && (
+                <PickSplit split={cardSplit(summaries[game.id], game.homeTeam.id, game.awayTeam.id)} home={game.homeTeam} away={game.awayTeam} />
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

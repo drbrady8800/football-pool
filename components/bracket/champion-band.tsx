@@ -1,6 +1,6 @@
 import { Trophy } from "lucide-react";
 
-import { TeamLogo } from "@/components/game-card/team-logo";
+import { TeamLogo } from "@/components/live/team-logo";
 import type { Team } from "@/db/types";
 import { cn } from "@/lib/utils";
 

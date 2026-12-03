@@ -2,7 +2,7 @@
 
 One set of tokens, defined once in `app/globals.css` and mirrored in `lib/design-tokens.ts` (Clerk and the contrast tests read that copy). `tests/design-tokens.test.ts` fails if the two differ, if any text pair misses AA (AAA in easy mode), or if a component uses a raw color, a palette class, an arbitrary size or a stock shadow.
 
-Direction: a game-day scoreboard read on phones by people of every age. Flat cards, one bold accent (the pen blue), a condensed display face for numbers and titles. The memorable move is the game card: each team row washes in from the left in the team's color, a won pick washes green and a lost pick washes red.
+Direction: a game-day scoreboard read on phones by people of every age. Flat cards, one bold accent (the pen blue), a condensed display face for numbers and titles. The game cards are the original (pre-v2) cards, restored verbatim by owner decision (2026-12-03); they are outside this design system.
 
 ## Colors
 
@@ -17,8 +17,6 @@ Direction: a game-day scoreboard read on phones by people of every age. Flat car
 | `--goldenrod` | `#F4C542` | same | `bg-goldenrod` | stake chip, active-nav edge | text, borders |
 | `--turf` | `#15803D` | `#14532D` | `text-turf`, `bg-turf`, `success` | won, saved | buttons |
 | `--miss` | `#B91C1C` | `#991B1B` | `text-miss`, `bg-miss`, `destructive` | lost, errors, destructive buttons | |
-| `--win-wash` | `#C8F1D7` | same | `bg-win-wash`, gradient start | a correct pick row on a game card (the old `#22C55E` at 25%) | text color |
-| `--loss-wash` | `#F8C6C5` | same | `bg-loss-wash`, gradient start | a wrong pick row on a game card (the old `#E41B17` at 25%) | text color |
 | `--drained` / `--drained-ink` | `#E2E8F0` / `#334155` | same | `bg-drained`, `text-drained-foreground` | a pick that can no longer score; skeletons | |
 | `--line` | `#E2E8F0` | same | `border-border` (default) | card edges, dividers | input borders |
 | `--line-strong` | `#64748B` | `#475569` | `border-input` | input, select, outline-button borders (3:1) | text |
@@ -29,7 +27,8 @@ Team colors come from data (`teams.primary_color`) through inline `style`, never
 
 ### Game card
 
-Every team row is a white card with a team-color edge. A pick, a selection or a finished winner adds a gradient that starts at the left edge (solid for the first 30%, fading to clear by 85%): the team color at 25% while the pick is alive or selected, `--win-wash` when it won, `--loss-wash` when it lost. A pick that can no longer score is gray (`--drained`). Row text is always `ink` on the light wash, so it stays AA. Color is never the only signal: right gets a check and "Won", wrong gets an X and "Lost", out gets an X and "Out". Logos sit in round white badges.
+The game cards (`components/game-card/*`) are the original (pre-v2) cards, restored verbatim by owner decision on 2026-12-03. They keep their own raw colors and are listed in the token test's `KNOWN_OFFENDERS`. Do not restyle them to the tokens.
+
 
 ## Type
 

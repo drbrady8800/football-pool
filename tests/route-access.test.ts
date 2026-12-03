@@ -18,7 +18,7 @@ const EXPECTED: Record<string, Record<string, Guard>> = {
   "scoreboard": { GET: "withPublic" },
   "picks": { GET: "withPublic", POST: "withAdmin" },
   "scoring": { GET: "withPublic" },
-  "standings": { GET: "withPublic", POST: "withPublic" },
+  "standings": { GET: "withPublic" },
   "standings/all": { GET: "withPublic" },
   "teams": { POST: "withAdmin", PUT: "withAdmin" },
   "users": { GET: "withPublic" },

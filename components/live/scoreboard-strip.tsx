@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState } from "react";
+import { usePathname } from "next/navigation";
 import { formatDistanceToNowStrict } from "date-fns";
 
 import { cn } from "@/lib/utils";
@@ -19,11 +20,13 @@ export function ScoreboardStrip() {
   const playerId = viewer?.playerId ?? null;
   const { data, isError } = useScoreboard(currentYear);
   const picks = usePicks({ userId: playerId ?? undefined, year: currentYear, enabled: !!playerId && year === currentYear });
+  const pathname = usePathname();
   const gridId = useId();
   const [all, setAll] = useState(false);
   const [ifOpen, setIfOpen] = useState(false);
 
-  if (year !== currentYear) return null;
+  // Home shows live scores inside its games strip; this keeps querying so the visit still triggers sync.
+  if (year !== currentYear || pathname === "/") return null;
   // A failed first load still says so, and the hook keeps retrying.
   if (!data && isError) {
     return (
