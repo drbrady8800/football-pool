@@ -119,9 +119,19 @@ On deploy, Vercel runs the build and then `db:migrate` (`vercel.json`); a failed
 2. `npm test` checks the config.
 3. Deploy.
 4. In `/admin`, run Update Teams, then Ingest Games. Ingest Games creates the bowls and the 11 CFP placeholder games. Run it again as bowls are announced.
-5. Update Games fills in results and the later CFP rounds as games finish.
+5. Results and the later CFP rounds fill in on their own while the season is open (see Live scores). Update Games forces a refresh.
 
 A season with no config, or no bracket yet, still loads its pages. Syncing and uploading say what to add.
+
+## Live scores
+
+A strip under the header shows live and just-finished games (and games starting within the hour) with scores, how many people picked each side, and an If games ended now list of where everyone would rank. It shows only for the current season and polls while a game is live.
+
+- What triggers an update: a visit to any page of the open season. The strip asks `/api/scoreboard`, and that request runs the update when it is due: at most every `LIVE_SYNC_MINUTES` while a game is live, and every 12 hours otherwise. Only that route starts an update, so the strip must stay mounted in the dashboard layout.
+- Closed seasons (`closed: true` in the season config) are never touched.
+- Budget: auto-update stops at 80% of `CFBD_MONTHLY_CALLS`. The admin buttons still work.
+- `/admin` shows a status line under Update Games: the last run and calls used this month, the last failure, or that auto-update is off.
+- Kill switch: set `AUTO_SYNC=0` and redeploy.
 
 ## Admin workflow
 
@@ -130,7 +140,7 @@ Open `/admin` and pick the season. Then:
 1. Update Teams.
 2. Ingest Games.
 3. Choose the picks CSV and click Ingest Picks.
-4. After games finish, click Update Games to pull in results and score the picks.
+4. Scores update by themselves while the season is open. Click Update Games only to force a refresh, or to update a closed season.
 
 Picks CSV:
 
