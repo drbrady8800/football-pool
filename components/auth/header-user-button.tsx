@@ -42,7 +42,7 @@ function SignInLink({ from }: { from?: string }) {
   const yearHref = useYearHref();
   const href = signInHref(yearHref(from ?? "/"));
   return (
-    <Button asChild className="h-11 sm:h-10">
+    <Button asChild>
       <Link href={href}>Sign in</Link>
     </Button>
   );
