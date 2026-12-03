@@ -42,11 +42,16 @@ function WhatIf() {
   const [notes, setNotes] = React.useState<string[]>([]);
   const [showEveryone, setShowEveryone] = React.useState(false);
   const data = scoring.data;
+  const [resetKey, setResetKey] = React.useState(0);
 
   const scenario = React.useMemo<Scenario>(() => {
     if (!data) return { winners: {}, finalScore: null };
     return pruneScenario(data, decodeScenario(new URLSearchParams(params.toString()), data)).scenario;
   }, [data, params]);
+
+  // Latest scenario, so two updates in one tick (a score and the winner it implies) compose.
+  const latest = React.useRef(scenario);
+  latest.current = scenario;
 
   const cardGames = React.useMemo(() => new Map((gamesQuery.data ?? []).map((g) => [g.id, g])), [gamesQuery.data]);
   const teams = React.useMemo(() => {
@@ -74,19 +79,24 @@ function WhatIf() {
     if (!g) return 'a game';
     return g.cfpSlot !== null ? `the ${ROUND_NAMES[getRound(g.cfpSlot)]}` : g.name ?? 'a bowl game';
   };
-  const setScenario = (next: Scenario) => {
-    const { scenario: pruned, removed } = pruneScenario(data, next);
+  const setScenario = (change: (current: Scenario) => Scenario) => {
+    const { scenario: pruned, removed } = pruneScenario(data, change(latest.current));
+    latest.current = pruned;
     setNotes(removed.map((r) => `Removed ${teams.get(r.teamId)?.name ?? 'a team'} from ${gameLabel(r.gameId)}: it no longer plays there.`));
     router.replace(yearHref(`/predictions?${encodeScenario(pruned)}`), { scroll: false });
   };
   const choose = (gameId: string, teamId: string) => {
-    const winners = { ...scenario.winners };
-    if (winners[gameId] === teamId) delete winners[gameId];
-    else winners[gameId] = teamId;
-    setScenario({ ...scenario, winners });
+    setScenario((current) => {
+      const winners = { ...current.winners };
+      if (winners[gameId] === teamId) delete winners[gameId];
+      else winners[gameId] = teamId;
+      return { ...current, winners };
+    });
   };
   const clearAll = () => {
     setNotes([]);
+    latest.current = { winners: {}, finalScore: null };
+    setResetKey((k) => k + 1);
     router.replace(yearHref('/predictions'), { scroll: false });
   };
 
@@ -117,12 +127,13 @@ function WhatIf() {
         {!card.open && <p className="text-sm text-muted-foreground">Pick the earlier game first</p>}
         {isFinal && card.open && (
           <ScorePredictionForm
-            key={`${card.game.homeTeamId}-${card.game.awayTeamId}`}
+            key={`${card.game.homeTeamId}-${card.game.awayTeamId}-${resetKey}`}
+            initialScores={scenario.finalScore}
             game={card.game}
             selectedTeamId={scenario.winners[id] ?? ''}
             onTeamSelect={(teamId) => choose(id, teamId)}
             onScorePrediction={(_, s) =>
-              setScenario({ ...scenario, finalScore: Number.isFinite(s.homeScore) && Number.isFinite(s.awayScore) ? { home: s.homeScore, away: s.awayScore } : null })
+              setScenario((current) => ({ ...current, finalScore: Number.isFinite(s.homeScore) && Number.isFinite(s.awayScore) ? { home: s.homeScore, away: s.awayScore } : null }))
             }
           />
         )}
@@ -155,7 +166,7 @@ function WhatIf() {
           </CardContent>
         </Card>
         <div className="flex min-w-0 flex-1 flex-col gap-8 lg:order-1">
-          <p role="status" className="empty:hidden text-sm font-semibold">
+          <p role="status" aria-live="polite" className="text-sm font-semibold empty:sr-only">
             {notes.map((n) => <span key={n} className="block">{n}</span>)}
           </p>
           {bowls.length > 0 && (

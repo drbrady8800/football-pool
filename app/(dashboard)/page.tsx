@@ -43,7 +43,7 @@ export default function HomePage() {
       {!gamesLoading && allGames.length === 0 ? (
         <EmptyState title="No games yet for this season." />
       ) : (
-        <GamesStrip games={allGames} live={year === currentYear ? scoreboard?.games : undefined} />
+        <GamesStrip key={year} games={allGames} live={year === currentYear ? scoreboard?.games : undefined} />
       )}
       <Card>
         <CardHeaderWithLink title="Leaderboard" href="/leaderboard" />

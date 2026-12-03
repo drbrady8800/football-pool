@@ -136,7 +136,7 @@ export default function PersonPage({
               <SeasonLink href={`/compare?me=${viewerId}&vs=${userId}`}>Compare with me</SeasonLink>
             </Button>
           )}
-          {userInfo && !picksQuery.data?.hidden && (
+          {userInfo && scoringQuery.data?.locked && (
             <p className="text-sm text-muted-foreground">
               {guess === null
                 ? 'No tiebreaker guess'
