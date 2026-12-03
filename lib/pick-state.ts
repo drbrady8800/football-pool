@@ -5,7 +5,9 @@ export type PickState = "alive" | "dead" | "correct" | "incorrect" | "undecided"
 export type PickGame = Pick<ScoringGame, "id" | "gameDate" | "isComplete" | "winningTeamId" | "cfpSlot">;
 type Sortable = { game: PickGame; winningTeamId: string };
 
-export function getPickState(game: PickGame, pickedTeamId: string, ctx: ReachContext): PickState {
+export function getPickState(game: PickGame, pickedTeamId: string, reach: ReachContext | string[]): PickState {
+  // A bare list of eliminated team ids is still accepted (the card components pass one).
+  const ctx: ReachContext = Array.isArray(reach) ? { eliminatedTeamIds: reach, possible: null } : reach;
   if (!game.isComplete) {
     return game.cfpSlot !== null && !canWinSlot(ctx, pickedTeamId, game.cfpSlot) ? "dead" : "alive";
   }
