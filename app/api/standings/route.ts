@@ -3,17 +3,15 @@ import { NextRequest } from "next/server";
 import { loadSeasonScoringData } from "@/db/utils/load-season";
 import { computeStandings } from "@/lib/scoring";
 import { withPublic } from "@/lib/server/viewer";
-import { getBowlYear } from "@/lib/utils";
+import { parseSeasonParam } from "@/lib/server/season-param";
 
 export const dynamic = "force-dynamic";
 
-const invalidYear = () => Response.json({ error: "Invalid year parameter" }, { status: 400 });
-
 export const GET = withPublic(async (request: NextRequest) => {
   const { searchParams } = request.nextUrl;
-  const yearParam = searchParams.get("year");
-  const season = yearParam ? parseInt(yearParam, 10) : getBowlYear();
-  if (isNaN(season)) return invalidYear();
+  const parsed = parseSeasonParam(searchParams.get('year'));
+  if (!parsed.ok) return parsed.response;
+  const season = parsed.season;
 
   try {
     const data = await loadSeasonScoringData(season);
@@ -35,8 +33,9 @@ type PredictionsPayload = {
 export const POST = withPublic(async (request: NextRequest) => {
   try {
     const body = (await request.json()) as PredictionsPayload;
-    const season = body.year ? Number(body.year) : getBowlYear();
-    if (isNaN(season)) return invalidYear();
+    const parsed = parseSeasonParam(body.year == null ? null : String(body.year));
+    if (!parsed.ok) return parsed.response;
+    const season = parsed.season;
 
     const data = await loadSeasonScoringData(season);
     const standings = computeStandings(data, {

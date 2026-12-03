@@ -50,3 +50,10 @@ export function withYear(href: string, year: number): string {
   const query = kept.join("&");
   return `${path}?${query}${hash}`;
 }
+
+// Seasons to list, newest first: configured seasons from FIRST_YEAR to currentYear, plus currentYear.
+export function selectableSeasons(configSeasons: number[], currentYear: number): number[] {
+  const years = new Set(configSeasons.filter((s) => s >= FIRST_YEAR && s <= currentYear));
+  years.add(currentYear);
+  return [...years].sort((a, b) => b - a);
+}

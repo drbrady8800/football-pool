@@ -8,22 +8,16 @@ import { ingestGames, updateGames } from "@/db/utils/ingest-games";
 import { NoSeasonConfigError } from "@/config/seasons";
 import { errorMessage } from "@/lib/server/error-message";
 import { withAdmin, withPublic } from "@/lib/server/viewer";
-import { getBowlYear } from "@/lib/utils";
+import { parseSeasonParam } from "@/lib/server/season-param";
 
 export const dynamic = 'force-dynamic';
 
 export const GET = withPublic(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
-    const yearParam = searchParams.get('year');
-    const year = yearParam ? parseInt(yearParam, 10) : getBowlYear();
-    
-    if (isNaN(year)) {
-      return Response.json(
-        { error: 'Invalid year parameter' },
-        { status: 400 }
-      );
-    }
+    const parsed = parseSeasonParam(searchParams.get('year'));
+    if (!parsed.ok) return parsed.response;
+    const year = parsed.season;
     
     const gamesResult = await db.query.games.findMany({
       where: eq(games.season, year),
@@ -53,15 +47,9 @@ export const GET = withPublic(async (request: Request) => {
 export const POST = withAdmin(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
-    const yearParam = searchParams.get('year');
-    const year = yearParam ? parseInt(yearParam, 10) : getBowlYear();
-    
-    if (isNaN(year)) {
-      return Response.json(
-        { error: 'Invalid year parameter' },
-        { status: 400 }
-      );
-    }
+    const parsed = parseSeasonParam(searchParams.get('year'));
+    if (!parsed.ok) return parsed.response;
+    const year = parsed.season;
     
     const report = await ingestGames({ year: year });
     revalidateTag(seasonTag(year), { expire: 0 });
@@ -90,15 +78,9 @@ export const POST = withAdmin(async (request: Request) => {
 export const PUT = withAdmin(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
-    const yearParam = searchParams.get('year');
-    const year = yearParam ? parseInt(yearParam, 10) : getBowlYear();
-    
-    if (isNaN(year)) {
-      return Response.json(
-        { error: 'Invalid year parameter' },
-        { status: 400 }
-      );
-    }
+    const parsed = parseSeasonParam(searchParams.get('year'));
+    if (!parsed.ok) return parsed.response;
+    const year = parsed.season;
     
     const report = await updateGames({ year: year });
     revalidateTag(seasonTag(year), { expire: 0 });

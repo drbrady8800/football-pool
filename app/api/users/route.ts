@@ -6,7 +6,7 @@ import picks from "@/db/schema/picks";
 import { publicUserColumns } from "@/db/types";
 import { errorMessage } from "@/lib/server/error-message";
 import { withPublic } from "@/lib/server/viewer";
-import { getBowlYear } from "@/lib/utils";
+import { parseSeasonParam } from "@/lib/server/season-param";
 
 export const dynamic = 'force-dynamic';
 
@@ -14,15 +14,9 @@ export const dynamic = 'force-dynamic';
 export const GET = withPublic(async (request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
-    const yearParam = searchParams.get('year');
-    const year = yearParam ? parseInt(yearParam, 10) : getBowlYear();
-
-    if (isNaN(year)) {
-      return Response.json(
-        { error: 'Invalid year parameter' },
-        { status: 400 }
-      );
-    }
+    const parsed = parseSeasonParam(searchParams.get('year'));
+    if (!parsed.ok) return parsed.response;
+    const year = parsed.season;
 
     const users = await db.query.users.findMany({
       columns: publicUserColumns,

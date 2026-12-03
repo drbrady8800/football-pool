@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseYear, resolveYear, withYear, YEAR_STORAGE_KEY } from "@/lib/year";
+import { parseYear, resolveYear, selectableSeasons, withYear, YEAR_STORAGE_KEY } from "@/lib/year";
 
 test("parseYear accepts whole years from 2024 to the current year", () => {
   assert.equal(parseYear("2024", 2026), 2024);
@@ -58,4 +58,11 @@ test("realYear bounds the real range when the current season is an extra", () =>
   assert.equal(parseYear("2050", 2099, [2099], 2026), null);
   assert.equal(parseYear("2099", 2099, [2099], 2026), 2099);
   assert.equal(parseYear("2026", 2099, [2099], 2026), 2026);
+});
+
+test("selectableSeasons lists configured seasons newest first, always with the current year", () => {
+  assert.deepEqual(selectableSeasons([2024, 2025, 2026], 2026), [2026, 2025, 2024]);
+  assert.deepEqual(selectableSeasons([2024, 2025, 2027], 2026), [2026, 2025, 2024]);
+  assert.deepEqual(selectableSeasons([2025, 2025], 2025), [2025]);
+  assert.deepEqual(selectableSeasons([2019, 2025], 2025), [2025]);
 });

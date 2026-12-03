@@ -2,14 +2,15 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
-import { FIRST_YEAR, parseYear, resolveYear, withYear, YEAR_STORAGE_KEY } from '@/lib/year';
+import { seasonConfigs } from '@/config/seasons';
+import { parseYear, resolveYear, selectableSeasons, withYear, YEAR_STORAGE_KEY } from '@/lib/year';
 
 export { YEAR_STORAGE_KEY };
 
 interface YearContextType {
   year: number;
   currentYear: number;
-  // Current season down to 2024, then any extra seasons (the local Test season).
+  // Configured seasons newest first, then any extra seasons (the local Test season) last.
   seasons: number[];
   setYear: (year: number) => void;
 }
@@ -66,8 +67,8 @@ export function YearProvider({
   }, [urlRaw, query, pathname, currentYear, extraSeasons, realYear, router]);
 
   const seasons = [
-    ...Array.from({ length: Math.max(realYear - FIRST_YEAR + 1, 0) }, (_, i) => realYear - i),
-    ...extraSeasons.filter((y) => y > realYear || y < FIRST_YEAR)
+    ...selectableSeasons(seasonConfigs.map((c) => c.season), currentYear).filter((y) => !extraSeasons.includes(y)),
+    ...extraSeasons
   ];
 
   const setYear = (newYear: number) => {
