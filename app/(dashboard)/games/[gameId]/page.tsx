@@ -121,9 +121,11 @@ export default function GameIdPage({
     return 'bg-gray-50 hover:bg-gray-100 text-gray-600';
   };
 
-  if (shouldUseTwoTeamLayout) {
-    const homeTeamPicks = picks.filter(pick => pick.winningTeamId === game.homeTeam.id);
-    const awayTeamPicks = picks.filter(pick => pick.winningTeamId === game.awayTeam.id);
+  if (shouldUseTwoTeamLayout && game.homeTeam && game.awayTeam) {
+    const homeTeamId = game.homeTeam.id;
+    const awayTeamId = game.awayTeam.id;
+    const homeTeamPicks = picks.filter(pick => pick.winningTeamId === homeTeamId);
+    const awayTeamPicks = picks.filter(pick => pick.winningTeamId === awayTeamId);
 
     return (
       <div className="w-full max-w-4xl mx-auto px-4 space-y-8">

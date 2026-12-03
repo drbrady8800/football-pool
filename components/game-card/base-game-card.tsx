@@ -10,9 +10,13 @@ import { type GameWithTeams, type Team } from '@/db/types';
 // Common types
 export type GameStatus = 'correct' | 'incorrect' | 'pending' | 'none';
 
-export const genericTeam = {
+export const genericTeam: Team = {
   id: 'N/A',
   name: 'TBD',
+  abbreviation: 'TBD',
+  conference: '',
+  division: '',
+  location: null,
   mascot: 'TBD',
   logoUrl: '/placeholder-logo.svg',
   primaryColor: '#111111',
