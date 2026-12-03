@@ -1,10 +1,9 @@
 "use client";
 import React from "react";
-import { useRouter } from "next/navigation";
 
 import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
-import { useYearHref } from "@/lib/contexts/year-context";
+import SeasonLink from "@/components/season-link";
 
 interface CardHeaderWithLinkProps {
   title: string;
@@ -12,28 +11,16 @@ interface CardHeaderWithLinkProps {
   href: string;
 }
 
-export default function CardHeaderWithLink({ 
-  title,
-  description,
-  href,
-}: CardHeaderWithLinkProps) {
-  const router = useRouter();
-  const yearHref = useYearHref();
-
+export default function CardHeaderWithLink({ title, description, href }: CardHeaderWithLinkProps) {
   return (
-    <CardHeader
-      className="cursor-pointer group"
-      onClick={() => router.push(yearHref(href))}
-    >
-      <div className="flex items-center">
-        <div className="flex flex-col gap-1.5">
+    <CardHeader className="p-0">
+      <SeasonLink href={href} className="flex items-center justify-between gap-2 p-4 sm:p-6">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <CardTitle>{title}</CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
         </div>
-        <ArrowRight 
-          className={'w-6 h-6 transition-all duration-300 opacity-0 group-hover:opacity-100 group-hover:translate-x-4'} 
-        />
-      </div>
+        <ArrowRight aria-hidden className="size-6 shrink-0" />
+      </SeasonLink>
     </CardHeader>
   );
 }

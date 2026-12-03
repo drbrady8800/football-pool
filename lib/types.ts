@@ -1,4 +1,4 @@
-import type { ScoringPick, SeasonScoringData } from "@/lib/scoring";
+import type { ScoringPick, SeasonScoringData, TimelineRow } from "@/lib/scoring";
 
 export type Standing = {
   userId: string;
@@ -11,10 +11,7 @@ export type Standing = {
   predictedTotal?: number | null; // the player's championship total guess
 }
 
-export type StandingChartColumn = {
-  game: string;
-  [key: string]: string | number; // User IDs as keys with their points
-};
+export type StandingChartRow = TimelineRow & { game: string }; // game: "ABBR vs ABBR" or "Tie Breaker"
 
 export type Prediction = {
   userId: string;

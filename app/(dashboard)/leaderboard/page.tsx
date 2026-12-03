@@ -32,12 +32,12 @@ export default function LeaderboardPage() {
           <div>
             <CardTitle className="text-2xl leading-8 font-bold">Leaderboard</CardTitle>
           </div>
-          <div className="flex gap-2 flex-col md:flex-row">
+          <div className="flex gap-2 flex-col sm:flex-row">
             <Select
               value={sortBy}
               onValueChange={(value: 'total' | 'max') => setSortBy(value)}
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
@@ -55,7 +55,7 @@ export default function LeaderboardPage() {
                 setGameCount(parseInt(value))
               }}
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Select game count" />
               </SelectTrigger>
               <SelectContent>

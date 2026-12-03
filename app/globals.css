@@ -283,3 +283,7 @@ input[type='search']::-ms-clear {
     animation: none;
   }
 }
+
+html {
+  scroll-padding-top: 3.5rem;
+}
