@@ -67,7 +67,7 @@ function SignInLink({ from, label = "Sign in" }: { from?: string; label?: string
   const yearHref = useYearHref();
   const href = signInHref(yearHref(from ?? "/"));
   return (
-    <Button asChild>
+    <Button asChild className="h-11 px-4 py-0">
       <Link href={href}>{label}</Link>
     </Button>
   );
