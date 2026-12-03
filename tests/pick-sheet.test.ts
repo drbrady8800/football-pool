@@ -118,3 +118,11 @@ test("sheetCompleteness: all bowls, every playoff slot and the tiebreaker, or it
   // a bowl pick for a team that is not in the game does not count
   assert.equal(sheetCompleteness({ bracket, games, picks: picks.map((p) => (p.gameId === "b1" ? { ...p, winningTeamId: "t:Texas" } : p)), score: 0 }).missing.bowls.length, 1);
 });
+
+import { sheetProgressLabel, submitBlocker } from "@/lib/pick-sheet";
+test("progress and submit blocker wording", () => {
+  const c = sheetCompleteness({ bracket, games, picks: [], score: null });
+  assert.equal(sheetProgressLabel(c), "0 of 12 picks, tiebreaker missing");
+  assert.equal(submitBlocker(c, { saving: false, tiebreakerProblem: false }), "Still to do: 1 bowl game, 11 playoff games, the tiebreaker.");
+  assert.equal(submitBlocker(null, { saving: false, tiebreakerProblem: false }), "Loading your sheet.");
+});

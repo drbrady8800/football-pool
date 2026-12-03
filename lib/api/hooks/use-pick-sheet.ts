@@ -6,8 +6,8 @@ import { useCallback, useRef, useState } from "react";
 import type { GameWithTeams } from "@/db/types";
 import { ApiError } from "@/lib/api/client";
 import type { BracketResult } from "@/lib/api/bracket";
-import { getPickSheet, putPickSheet, type PickSheet } from "@/lib/api/pick-sheet";
-import { queryKeys } from "@/lib/api/query-keys";
+import { getPickSheet, putPickSheet, submitPickSheet, type PickSheet } from "@/lib/api/pick-sheet";
+import { invalidateSeason, queryKeys } from "@/lib/api/query-keys";
 import type { CfpSlot } from "@/lib/cfp";
 import { pickSaveMessage, replayPending, type ClearedGamePick, type PendingSave, type PickChoice } from "@/lib/pick-sheet";
 import { nextSlot } from "@/lib/user-bracket";
@@ -125,4 +125,23 @@ export function useSavePicks(season: number) {
   const saveScore = useCallback((score: number) => send({ score }), [send]);
   const dismissCleared = useCallback(() => setCleared([]), []);
   return { pick, saveScore, status, lastKind, error, errorId, cleared, lastAdvance, dismissCleared };
+}
+
+// Makes the saved draft final. A refusal that means the sheet changed under us (already
+// submitted, locked) reloads the sheet so the page shows what is true.
+export function useSubmitPicks(season: number) {
+  const client = useQueryClient();
+  return useMutation<{ sheet: PickSheet }, Error>({
+    mutationKey: ["pick-submit", season],
+    mutationFn: () => submitPickSheet(season),
+    onSuccess: (data) => {
+      client.setQueryData(queryKeys.picks.me(season), data.sheet);
+      void invalidateSeason(client, season);
+    },
+    onError: (e) => {
+      if (e instanceof ApiError && (e.code === "already_submitted" || e.code === "locked" || e.code === "not_open")) {
+        client.invalidateQueries({ queryKey: queryKeys.picks.me(season) });
+      }
+    }
+  });
 }

@@ -174,6 +174,26 @@ export function sheetCompleteness(input: {
   return { complete: bowls.length === 0 && slots.length === 0 && input.score !== null, picked, total, missing };
 }
 
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+// "12 of 31 picks, tiebreaker missing"
+export function sheetProgressLabel(c: SheetCompleteness): string {
+  return `${c.picked} of ${c.total} picks${c.missing.tiebreaker ? ", tiebreaker missing" : ""}`;
+}
+
+// Why Submit is off, in plain words; null when it can be pressed.
+export function submitBlocker(c: SheetCompleteness | null, state: { saving: boolean; tiebreakerProblem: boolean }): string | null {
+  if (c === null) return "Loading your sheet.";
+  if (state.tiebreakerProblem) return "Fix the tiebreaker first: a whole number from 0 to 200.";
+  const left: string[] = [];
+  if (c.missing.bowls.length > 0) left.push(count(c.missing.bowls.length, "bowl game", "bowl games"));
+  if (c.missing.slots.length > 0) left.push(count(c.missing.slots.length, "playoff game", "playoff games"));
+  if (c.missing.tiebreaker) left.push("the tiebreaker");
+  if (left.length > 0) return `Still to do: ${left.join(", ")}.`;
+  if (state.saving) return "Saving your latest change. One moment.";
+  return null;
+}
+
 const MESSAGES: Record<PickSaveCode | "incomplete" | "network", string> = {
   incomplete: "Your sheet is not finished yet. Pick every game and enter the tiebreaker first.",
   already_submitted: "You already submitted your picks, so they can't be changed.",

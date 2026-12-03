@@ -135,7 +135,7 @@ export default function PersonPage({
           )}
           {viewerId === userId && picksQuery.data?.window.state === 'open' && (
             <SeasonLink href="/picks" className="min-h-11 w-fit content-center text-ink underline underline-offset-4">
-              Change my picks
+              My picks page
             </SeasonLink>
           )}
           {viewerId && viewerId !== userId && !picksQuery.data?.hidden && standings.some((s) => s.userId === viewerId) && (

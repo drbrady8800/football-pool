@@ -24,3 +24,11 @@ export function putPickSheet(
     errorMessage: "Not saved. Try again."
   });
 }
+
+export function submitPickSheet(year: number): Promise<{ sheet: PickSheet }> {
+  return apiFetch("/picks/me/submit", {
+    method: "POST",
+    query: { year },
+    errorMessage: "Couldn't submit your picks. Try again."
+  });
+}
