@@ -52,6 +52,9 @@ Names only. Never commit values. `.env.example` lists the same names.
 | `POSTGRES_URL` | Postgres connection string. Every environment uses the `pg` driver (`db/db.ts`), and `drizzle.config.ts` reads it for migrations. |
 | `CFBD_API_KEY` | College Football Data API key. Required. Read on the server only (`lib/server/cfbd.ts`). |
 | `CFBD_API_URL` | College Football Data API base URL. Optional. Defaults to `https://api.collegefootballdata.com`. |
+| `AUTO_SYNC` | Optional. `1` turns on sync-on-visit outside production, `0` turns it off everywhere. |
+| `LIVE_SYNC_MINUTES` | Optional, default 10, minimum 2. Minutes between syncs while a game is live. |
+| `CFBD_MONTHLY_CALLS` | Optional, default 1000: your CFBD plan's monthly calls. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key. The build fails without it. |
 | `CLERK_SECRET_KEY` | Clerk secret key. Server only. |
 | `ADMIN_EMAILS` | Comma-separated emails of pool admins (`lib/server/viewer.ts`). |

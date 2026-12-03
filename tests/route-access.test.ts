@@ -7,6 +7,7 @@ type Guard = "withPublic" | "withSession" | "withUser" | "withAdmin";
 // Every API method and who may call it (plan's Access table: results are
 // public, writes are admin). A new route must be added here on purpose.
 const EXPECTED: Record<string, Record<string, Guard>> = {
+  "admin/sync-status": { GET: "withAdmin" },
   "admin/users": { GET: "withAdmin" },
   "admin/users/[userId]/unlink": { POST: "withAdmin" },
   "admin/users/[userId]/merge": { GET: "withAdmin", POST: "withAdmin" },
