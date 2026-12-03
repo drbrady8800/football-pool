@@ -5,10 +5,10 @@ import { apiFetch } from "@/lib/api/client";
 export type { MergeSummary, MergeConfirm };
 
 // Always asked fresh: the numbers must be what a merge would do right now.
-export function useMergePreview(fromId: string | null, intoId: string | null, attempt: number) {
+export function useMergePreview(fromId: string | null, intoId: string | null, attempt: number, active = true) {
   return useQuery<MergeSummary>({
     queryKey: ["merge-preview", fromId, intoId, attempt],
-    enabled: fromId !== null && intoId !== null,
+    enabled: active && fromId !== null && intoId !== null,
     staleTime: 0,
     gcTime: 0,
     retry: false,
@@ -33,6 +33,10 @@ export function useMergePlayers() {
       });
       return data.summary;
     },
-    onSuccess: () => queryClient.invalidateQueries()
+    onSuccess: async () => {
+      // The merged-away player is gone: a preview refetch would only 404.
+      queryClient.removeQueries({ queryKey: ["merge-preview"] });
+      await queryClient.invalidateQueries();
+    }
   });
 }

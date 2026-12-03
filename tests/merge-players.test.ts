@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mergeErrorCode, summarizeMerge } from "@/db/utils/merge-players";
+import { mergeErrorCode, sameSummary, summarizeMerge } from "@/db/utils/merge-players";
 
 test("mergeErrorCode reads the RAISE text through Drizzle's cause chain", () => {
   const wrap = (m: string) => new Error("Failed query", { cause: new Error(m) });
@@ -37,4 +37,22 @@ test("summarizeMerge for an unlinked source", () => {
   assert.equal(s.accountMoves, false);
   assert.equal(s.email, null);
   assert.deepEqual(s.seasons, []);
+});
+
+test("sameSummary: identical passes; any difference in email, season order or score fails", () => {
+  const base = {
+    accountMoves: true,
+    email: "a@b.c",
+    picksMoved: 3,
+    picksDropped: 1,
+    seasons: [
+      { season: 2026, moved: 2, dropped: 0, score: "moved" as const },
+      { season: 2025, moved: 1, dropped: 1, score: null }
+    ]
+  };
+  assert.equal(sameSummary(base, structuredClone(base)), true);
+  assert.equal(sameSummary(base, { ...base, email: "x@b.c" }), false);
+  assert.equal(sameSummary(base, { ...base, seasons: [...base.seasons].reverse() }), false);
+  assert.equal(sameSummary(base, { ...base, seasons: [{ ...base.seasons[0], score: "dropped" }, base.seasons[1]] }), false);
+  assert.equal(sameSummary(base, { ...base, picksDropped: 2 }), false);
 });

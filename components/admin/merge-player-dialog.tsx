@@ -61,8 +61,8 @@ export function MergePlayerDialog({ from, players, onClose, onMerged, returnFocu
   const [fromName, setFromName] = useState("");
   const [intoName, setIntoName] = useState("");
 
-  const preview = useMergePreview(from?.id ?? null, intoId, attempt);
   const merge = useMergePlayers();
+  const preview = useMergePreview(from?.id ?? null, intoId, attempt, !merge.isPending && !merge.isSuccess);
 
   useEffect(() => {
     if (from) {
@@ -83,8 +83,12 @@ export function MergePlayerDialog({ from, players, onClose, onMerged, returnFocu
 
   // The summary is on screen: move focus to Cancel.
   useEffect(() => {
-    if (ready && !changed) cancel.current?.focus();
-  }, [ready, changed]);
+    if (ready) cancel.current?.focus();
+  }, [ready]);
+  // A refused merge disabled the focused button: put focus back on Cancel.
+  useEffect(() => {
+    if (failure) cancel.current?.focus();
+  }, [failure]);
   useEffect(() => {
     if (bothLinked) cancel.current?.focus();
   }, [bothLinked]);
@@ -138,7 +142,7 @@ export function MergePlayerDialog({ from, players, onClose, onMerged, returnFocu
   };
 
   const rowClass =
-    "flex min-h-11 cursor-pointer items-center gap-4 rounded-md px-3 hover:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring";
+    "flex min-h-11 cursor-pointer items-center gap-4 rounded-md px-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
 
   return (
     <Dialog open={from !== null} onOpenChange={(open) => !open && close()}>
@@ -167,24 +171,15 @@ export function MergePlayerDialog({ from, players, onClose, onMerged, returnFocu
               onChange={(e) => setFilter(e.target.value)}
               className="h-11 w-full rounded-md border border-[#64748B] bg-background px-3 text-base placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             />
-            <fieldset className="mt-3">
-              <legend className="sr-only">Players</legend>
+            <div role="group" aria-label="Players" className="mt-3">
               <div className="divide-y">
                 {shown.map((player) => (
-                  <label key={player.id} className={rowClass}>
-                    <input
-                      type="radio"
-                      name={`${ids}-into`}
-                      value={player.id}
-                      checked={false}
-                      onChange={() => choose(player)}
-                      className="h-4 w-4 shrink-0 focus-visible:outline-none"
-                    />
+                  <button key={player.id} type="button" className={`${rowClass} w-full text-left`} onClick={() => choose(player)}>
                     <span className="flex-1">{player.name.trim()}</span>
                     {player.lastSeason !== null && (
                       <span className="text-sm text-muted-foreground">Last played {player.lastSeason}</span>
                     )}
-                  </label>
+                  </button>
                 ))}
                 {shown.length === 0 && (
                   <p className="flex min-h-11 items-center px-3 text-sm text-muted-foreground">
@@ -192,7 +187,7 @@ export function MergePlayerDialog({ from, players, onClose, onMerged, returnFocu
                   </p>
                 )}
               </div>
-            </fieldset>
+            </div>
           </div>
         ) : (
           <div className="flex flex-col gap-2 text-sm">

@@ -110,9 +110,13 @@ const canonical = (s: MergeConfirm) =>
     s.seasons.map((x) => [x.season, x.moved, x.dropped, x.score])
   ]);
 
+export function sameSummary(a: MergeConfirm, b: MergeConfirm): boolean {
+  return canonical(a) === canonical(b);
+}
+
 // One transaction; if the summary differs from the one shown, it rolls back.
 export function mergePlayers(fromId: string, intoId: string, confirm: MergeConfirm): Promise<MergeSummary> {
   return run(fromId, intoId, (summary) => {
-    if (canonical(summary) !== canonical(confirm)) throw new MergeError("changed");
+    if (!sameSummary(summary, confirm)) throw new MergeError("changed");
   });
 }
