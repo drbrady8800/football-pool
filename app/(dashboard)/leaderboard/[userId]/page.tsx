@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SeasonHistory } from '@/components/season-history';
 import { PicksHidden } from '@/components/picks-hidden';
+import SeasonLink from '@/components/season-link';
+import { useViewer } from '@/components/auth/viewer-context';
 import { PlayerGameCard, GameCardSkeleton } from '@/components/game-card';
 
 import { useYear } from '@/lib/contexts/year-context';
@@ -46,7 +48,7 @@ export default function PersonPage({
 }) {
   const { userId } = React.use(params);
   const { year } = useYear();
-  // Phase 6: when this is the viewer's own page and picks are open, add a `Change my picks` link here.
+  const viewer = useViewer();
   const picksQuery = usePicks({ userId, year });
   const standingsQuery = useStandings(year);
   const { data: player } = useUserById(userId);
@@ -121,6 +123,11 @@ export default function PersonPage({
                 <span className="text-sm text-muted-foreground">Up to {userInfo.maxPoints - userInfo.points} more</span>
               )}
             </p>
+          )}
+          {viewer?.playerId === userId && picksQuery.data?.window.state === 'open' && (
+            <SeasonLink href="/picks" className="min-h-11 w-fit content-center text-ink underline underline-offset-4">
+              Change my picks
+            </SeasonLink>
           )}
         </CardHeader>
         <SeasonHistory userId={userId} year={year} />

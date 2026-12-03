@@ -24,7 +24,7 @@ export function HeaderUserButton({ playerId }: { playerId: string | null }) {
             <UserButton.Link
               label="Your picks"
               labelIcon={<ListChecks className="h-4 w-4" />}
-              href={yearHref(`/leaderboard/${playerId}`)}
+              href={yearHref("/picks")}
             />
             <UserButton.Link
               label="My history"
@@ -38,27 +38,27 @@ export function HeaderUserButton({ playerId }: { playerId: string | null }) {
   );
 }
 
-function SignInLink({ from }: { from?: string }) {
+function SignInLink({ from, label = "Sign in" }: { from?: string; label?: string }) {
   const yearHref = useYearHref();
   const href = signInHref(yearHref(from ?? "/"));
   return (
     <Button asChild>
-      <Link href={href}>Sign in</Link>
+      <Link href={href}>{label}</Link>
     </Button>
   );
 }
 
-function SignInLinkHere() {
+function SignInLinkHere({ label }: { label?: string }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
-  return <SignInLink from={`${pathname}${search ? `?${search}` : ""}`} />;
+  return <SignInLink from={`${pathname}${search ? `?${search}` : ""}`} label={label} />;
 }
 
 // A plain link, so it works before the page hydrates; it comes back here after signing in.
-export function HeaderSignInButton() {
+export function HeaderSignInButton({ label }: { label?: string } = {}) {
   return (
-    <Suspense fallback={<SignInLink />}>
-      <SignInLinkHere />
+    <Suspense fallback={<SignInLink label={label} />}>
+      <SignInLinkHere label={label} />
     </Suspense>
   );
 }
