@@ -12,7 +12,7 @@ type Props = {
   onPick: (gameId: string, teamId: string) => void;
 };
 
-export const GRID = "grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center";
+export const GRID = "grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1";
 
 // The pick-card for one game: tapping a team saves it; after the lock it shows the pick instead.
 export function PickCard({

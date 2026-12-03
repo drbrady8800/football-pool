@@ -63,3 +63,18 @@ test("no colors, font sizes or shadows outside the tokens", () => {
 test("the known-offender list only shrinks", () => {
   for (const f of KNOWN_OFFENDERS) assert.notDeepEqual(offends(f), [], `${f} is clean: remove it from KNOWN_OFFENDERS`);
 });
+
+// The welcome offer is two side-by-side previews on purpose: each is drawn at the size it stands for.
+const SIDE_BY_SIDE = ["components/easy-mode/easy-mode-offer.tsx"];
+test("every multi-column grid goes to one column in easy mode", () => {
+  for (const f of globSync("{app,components}/**/*.tsx"))
+    if (!f.includes("game-card/") && !SIDE_BY_SIDE.includes(f))
+      for (const lit of readFileSync(f, "utf8").match(/(["'`])(?:(?!\1).)*\bgrid-cols-[2-9]\b(?:(?!\1).)*\1/g) ?? [])
+        assert.match(lit, /\beasy:grid-cols-1\b|\beasy:hidden\b/, `${f}: ${lit}`);
+});
+test("no icon-only button size", () => {
+  assert.doesNotMatch(readFileSync("components/ui/button.tsx", "utf8"), /\bicon:/);
+});
+test("nothing is marked data-secondary any more", () => {
+  for (const f of files) assert.doesNotMatch(readFileSync(f, "utf8"), /data-secondary/, f);
+});

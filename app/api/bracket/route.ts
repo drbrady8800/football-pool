@@ -17,6 +17,6 @@ export const GET = withPublic(async (request: NextRequest) => {
     return Response.json({ bracket, reason, window });
   } catch (error) {
     console.error("Error loading the bracket:", error);
-    return Response.json({ error: "Couldn't load the bracket", details: errorMessage(error) }, { status: 500 });
+    return Response.json({ error: "Couldn't load the bracket. Reload the page to try again.", details: errorMessage(error) }, { status: 500 });
   }
 });

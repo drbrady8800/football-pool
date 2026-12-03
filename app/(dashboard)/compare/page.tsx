@@ -71,7 +71,7 @@ function Compare() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="font-display text-3xl font-bold">Compare</h1>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 easy:grid-cols-1">
         {!viewerId || !known.has(viewerId) || meParam ? (
           <div className="flex flex-col gap-2">
             <Label htmlFor="compare-as">Compare as</Label>
@@ -99,7 +99,7 @@ function Compare() {
         <p className="text-muted-foreground">Choose a player to compare with.</p>
       ) : (
         <>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2 easy:grid-cols-1">
             {vs.map((id) => {
               const plan = passPlan(data, meChosen, id);
               if (!plan) return null;

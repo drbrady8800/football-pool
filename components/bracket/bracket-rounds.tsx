@@ -29,7 +29,7 @@ export function BracketRounds({ bracket, data }: { bracket: SeasonBracket; data:
         onValueChange={(v) => v && go(Number(v))}
         variant="outline"
         aria-label="Round"
-        className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-4"
+        className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-4 easy:grid-cols-1"
       >
         {headings.map((h, i) => (
           <ToggleGroupItem key={h} value={String(i)} size="lg" className="min-h-11">{h}</ToggleGroupItem>

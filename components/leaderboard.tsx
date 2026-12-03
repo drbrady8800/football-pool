@@ -1,6 +1,8 @@
 "use client"
 import SeasonLink from "@/components/season-link"
-import React from "react"
+import React, { useState } from "react"
+import { useEasyMode } from "@/components/easy-mode/easy-mode-provider"
+import { Button } from "@/components/ui/button"
 
 import { ArrowDown, ArrowUp, Ban, Trophy } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -72,6 +74,10 @@ export default function Leaderboard({
   visibleIds
 }: LeaderboardProps) {
   const { year } = useYear()
+  const { easy } = useEasyMode()
+  // Bigger text and buttons: tiebreaker and max points start folded, behind one button under the list.
+  const [more, setMore] = useState(false)
+  const fold = easy && !more ? "hidden" : ""
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year, gameCount)
 
   const scoring = useSeasonScoring(year)
@@ -141,7 +147,7 @@ export default function Leaderboard({
                     <p className="truncate font-semibold">{standing.name}</p>
                     {projection?.[standing.userId] && <Projection {...projection[standing.userId]} />}
                     {!condensed && standing.predictedTotal != null && (
-                      <p className="truncate text-sm text-muted-foreground">
+                      <p className={`truncate text-sm text-muted-foreground ${fold}`}>
                         Tiebreaker {standing.predictedTotal}
                         {finalTotal !== null && `, off by ${Math.abs(standing.predictedTotal - finalTotal)}`}
                       </p>
@@ -175,7 +181,7 @@ export default function Leaderboard({
                   {standing.maxPoints && !allGameCompleted && (
                     <Badge 
                       variant="outline"
-                      className="text-sm"
+                      className={`text-sm ${fold}`}
                     >
                       Max: {standing.maxPoints} points
                     </Badge>
@@ -185,6 +191,11 @@ export default function Leaderboard({
             </SeasonLink>
           )
         })}
+      {easy && (
+        <Button type="button" variant="outline" aria-expanded={more} onClick={() => setMore(!more)}>
+          {more ? "Less" : "More: tiebreakers and max points"}
+        </Button>
+      )}
     </div>
   )
 }

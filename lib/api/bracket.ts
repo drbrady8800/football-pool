@@ -11,7 +11,7 @@ export type BracketResult = {
 export async function getBracket(year?: number): Promise<BracketResult> {
   return apiFetch<BracketResult>("/bracket", {
     query: { year: year || undefined },
-    errorMessage: "Failed to fetch the bracket",
+    errorMessage: "Couldn't load the bracket. Reload the page to try again.",
     fixedMessage: true
   });
 }

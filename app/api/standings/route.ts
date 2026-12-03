@@ -22,6 +22,6 @@ export const GET = withPublic(async (request: NextRequest) => {
     return Response.json({ standings: computeStandings(visible, { numGames }) });
   } catch (error) {
     console.error("Error calculating standings:", error);
-    return Response.json({ error: "Failed to calculate standings" }, { status: 500 });
+    return Response.json({ error: "Couldn't load the standings. Reload the page to try again." }, { status: 500 });
   }
 });

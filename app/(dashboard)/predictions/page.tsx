@@ -173,7 +173,7 @@ function WhatIf() {
           {bowls.length > 0 && (
             <section className="flex flex-col gap-3">
               <h2 className="font-display text-2xl font-bold">Bowls</h2>
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">{bowls.map((g) => renderGame(g.id, false))}</div>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">{bowls.map((g) => renderGame(g.id, false))}</div>
             </section>
           )}
           {rounds.length > 0 && (
@@ -182,7 +182,7 @@ function WhatIf() {
               {rounds.map(({ round, games }) => (
                 <div key={round} className="flex flex-col gap-3">
                   <h3 className="font-display text-xl font-bold">{ROUND_HEADINGS[round]}</h3>
-                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">{games.map((g) => renderGame(g.id, round === 'championship'))}</div>
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center easy:grid-cols-1">{games.map((g) => renderGame(g.id, round === 'championship'))}</div>
                 </div>
               ))}
             </section>

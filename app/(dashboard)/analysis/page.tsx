@@ -1,5 +1,6 @@
 "use client"
 import React from 'react';
+import { MoreDetails } from '@/components/states/more-details';
 
 import { useYear } from '@/lib/contexts/year-context';
 import { useGames } from '@/lib/api/hooks/use-games';
@@ -15,7 +16,7 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const GRID = 'grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center';
+const GRID = 'grid grid-cols-1 xl:grid-cols-2 easy:grid-cols-1 gap-6 justify-items-center';
 
 function Section({ title, empty, children }: { title: string; empty: boolean; children: React.ReactNode }) {
   return (
@@ -88,7 +89,8 @@ export default function AnalysisPage() {
           );
         })}
       </Section>
-      <section data-secondary className="flex flex-col gap-3">
+      <MoreDetails label="More: every game">
+      <section className="flex flex-col gap-3">
         <h2 className="font-display text-2xl font-bold">Every game</h2>
         <div className={GRID}>
           {all.map((game) => (
@@ -101,6 +103,7 @@ export default function AnalysisPage() {
           ))}
         </div>
       </section>
+      </MoreDetails>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { type Scoreboard } from '@/lib/scoreboard';
 export async function getScoreboard(season: number): Promise<Scoreboard> {
   const data = await apiFetch<{ scoreboard: Scoreboard }>('/scoreboard', {
     query: { year: season },
-    errorMessage: 'Live scores could not load',
+    errorMessage: "Couldn't load live scores. Reload the page to try again.",
     fixedMessage: true
   });
   return data.scoreboard;
@@ -25,7 +25,7 @@ export type SyncStatusView = {
 export async function getSyncStatus(season: number): Promise<SyncStatusView> {
   const data = await apiFetch<{ status: SyncStatusView }>('/admin/sync-status', {
     query: { year: season },
-    errorMessage: 'Auto-update status could not load',
+    errorMessage: "Couldn't load the auto-update status. Reload the page to try again.",
     fixedMessage: true
   });
   return data.status;

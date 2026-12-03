@@ -95,3 +95,9 @@ A new color or size goes in `app/globals.css` and `lib/design-tokens.ts` with a 
 ## Exceptions (owner decision, 2026-12-03)
 
 The original game cards (`components/game-card/*`) are restored as they were and are the only files allowed old colors, sizes and shadows (`KNOWN_OFFENDERS` in `tests/design-tokens.test.ts`). The Tailwind gray, red and green overrides in `app/globals.css` stay for them. Everything else uses the tokens.
+
+## Bigger text and buttons: layout rules
+
+- Every multi-column grid carries `easy:grid-cols-1` (tested; the welcome offer's two side-by-side previews and the original game cards are exempt).
+- Secondary detail (pick split bars, "most you can gain", "up to N more", season history, the home trend chart, the analysis page's "Every game", leaderboard tiebreakers and max points) is folded behind `MoreDetails` (a word button, `aria-expanded`). `/trends` keeps its chart open.
+- Always on: no icon-only buttons (the `icon` size is gone), the desktop rail shows each label under its icon, no tooltip is needed to find anything.

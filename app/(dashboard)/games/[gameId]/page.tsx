@@ -43,10 +43,10 @@ export default function GameIdPage({
           <CardContent className="p-8">
             <div className="space-y-4">
               <GameCardSkeleton isHeader={true} />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 easy:grid-cols-1">
                 <div className="space-y-4">
                   <Skeleton className="h-8 w-1/2" />
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 easy:grid-cols-1">
                     {[...Array(18)].map((_, i) => (
                       <Skeleton key={`home-${i}`} className="h-6" />
                     ))}
@@ -54,7 +54,7 @@ export default function GameIdPage({
                 </div>
                 <div className="space-y-4">
                   <Skeleton className="h-8 w-1/2" />
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 easy:grid-cols-1">
                     {[...Array(18)].map((_, i) => (
                       <Skeleton key={`away-${i}`} className="h-6" />
                     ))}
@@ -144,7 +144,7 @@ export default function GameIdPage({
             <HeaderSplit game={game} year={year} />
           </CardHeader>
           <CardContent className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 easy:grid-cols-1">
               {/* Home Team Column */}
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
@@ -159,7 +159,7 @@ export default function GameIdPage({
                     {homeTeamPicks.length}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 easy:grid-cols-1">
                   {homeTeamPicks.map((pick) => (
                     <SeasonLink 
                       key={pick.id}
@@ -189,7 +189,7 @@ export default function GameIdPage({
                     {awayTeamPicks.length}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 easy:grid-cols-1">
                   {awayTeamPicks.map((pick) => (
                     <SeasonLink 
                       key={pick.id}
@@ -220,7 +220,7 @@ export default function GameIdPage({
             <HeaderSplit game={game} year={year} />
         </CardHeader>
         <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 easy:grid-cols-1">
             {uniqueTeams.map(({ team, picks: teamPicks }) => (
               <div key={team.id} className="space-y-4">
                 <div className="flex items-center gap-3">

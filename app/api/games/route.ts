@@ -37,7 +37,7 @@ export const GET = withPublic(async (request: Request) => {
     console.error('Error fetching games:', error);
     return Response.json(
       { 
-        error: 'Getting games failed',
+        error: "Couldn't load the games. Reload the page to try again.",
         details: errorMessage(error)
       },
       { status: 500 }

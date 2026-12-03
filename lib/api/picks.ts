@@ -15,7 +15,7 @@ export async function getPicks(options: FetchPicksOptions): Promise<PicksResult>
   const { gameId, userId, year } = options;
   const data = await apiFetch<PicksResult>('/picks', {
     query: { gameId, userId, year },
-    errorMessage: 'Failed to fetch picks',
+    errorMessage: "Couldn't load the picks. Reload the page to try again.",
     fixedMessage: true
   });
   return data;
@@ -29,7 +29,7 @@ export async function ingestPicks(file: File, year?: number): Promise<PicksImpor
     method: 'POST',
     query: { year: year || undefined },
     body: formData,
-    errorMessage: 'Failed to ingest picks'
+    errorMessage: "Couldn't import the picks. Try again."
   });
   return data.report;
 }

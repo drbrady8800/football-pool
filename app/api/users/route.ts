@@ -38,7 +38,7 @@ export const GET = withPublic(async (request: Request) => {
     console.error('Error fetching users:', error);
     return Response.json(
       { 
-        error: 'Getting users failed',
+        error: "Couldn't load the players. Reload the page to try again.",
         details: errorMessage(error)
       },
       { status: 500 }

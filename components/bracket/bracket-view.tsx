@@ -83,7 +83,7 @@ export function BracketView() {
       {bracketQuery.isError ? (
         <p role="alert" className="text-miss">Couldn&apos;t load the bracket. Reload the page to try again.</p>
       ) : bracketQuery.isLoading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 easy:grid-cols-1">
           {[0, 1, 2, 3].map((i) => <GameCardSkeleton key={i} />)}
         </div>
       ) : !bracket ? (

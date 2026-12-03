@@ -22,7 +22,7 @@ export const GET = withUser(async (request: NextRequest, _context: unknown, user
     return Response.json({ sheet: await loadPickSheet(user.id, parsed.season) });
   } catch (error) {
     console.error("Error loading your picks:", error);
-    return Response.json({ error: "Couldn't load your picks" }, { status: 500 });
+    return Response.json({ error: "Couldn't load your picks. Reload the page to try again." }, { status: 500 });
   }
 });
 
@@ -48,6 +48,6 @@ export const PUT = withUser(async (request: NextRequest, _context: unknown, user
       return Response.json({ error: pickSaveMessage(error.code), code: error.code, ...(error.gameId ? { gameId: error.gameId } : {}) }, { status });
     }
     console.error("Error saving your picks:", error);
-    return Response.json({ error: "Couldn't save your picks" }, { status: 500 });
+    return Response.json({ error: "Couldn't save your picks. Try again." }, { status: 500 });
   }
 });
