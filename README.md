@@ -52,6 +52,9 @@ Names only. Never commit values. `.env.example` lists the same names.
 | `POSTGRES_URL` | Postgres connection string. Every environment uses the `pg` driver (`db/db.ts`), and `drizzle.config.ts` reads it for migrations. |
 | `CFBD_API_KEY` | College Football Data API key. Required. Read on the server only (`lib/server/cfbd.ts`). |
 | `CFBD_API_URL` | College Football Data API base URL. Optional. Defaults to `https://api.collegefootballdata.com`. |
+| `AUTO_SYNC` | Optional. `1` turns on sync-on-visit outside production, `0` turns it off everywhere. |
+| `LIVE_SYNC_MINUTES` | Optional, default 10, minimum 2. Minutes between syncs while a game is live. |
+| `CFBD_MONTHLY_CALLS` | Optional, default 1000: your CFBD plan's monthly calls. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key. The build fails without it. |
 | `CLERK_SECRET_KEY` | Clerk secret key. Server only. |
 | `ADMIN_EMAILS` | Comma-separated emails of pool admins (`lib/server/viewer.ts`). |
@@ -145,3 +148,15 @@ Players:
 ## Year
 
 The year chosen in the top bar sticks across pages. It is kept in the browser tab's session storage and carried in links as `?year=`. A year in the link wins. A year outside 2024 to the current year is ignored.
+
+## Test season (local only)
+
+`npm run db:seed-mock` fills your local database with a made-up season, "Test season" (`?year=2099`): a bowl list, a full 12-team bracket with placeholder later rounds, and games that are upcoming, in progress and final. `npm run db:reset-mock` removes it and nothing else.
+
+- Default: some games are final, one bowl and one playoff game are live, the rest are upcoming, and picks are locked. `npm run db:seed-mock -- --open` instead makes every game upcoming, so you can test picking.
+- Six players: Mock No Picks (no picks), Mock Some Picks (the bowls only), and Mock All Picks, Mock Favorite, Mock Underdog and Mock Coinflip (every game plus a score guess).
+- Choose a mock player on `/welcome`. Players, then Unlink frees you to choose another.
+- A re-seed resets the season's picks (including any made on the site) and moves kickoff times to "now", but keeps who has claimed which mock player.
+- `POOL_CURRENT_SEASON=2099` (or `2025`) in `.env.local` makes that season the current one for local testing. It is ignored unless `POSTGRES_URL` is local and the value is a valid season.
+- The Test season and `POOL_CURRENT_SEASON` work only under `npm run dev`; the local-database check refuses `NODE_ENV=production`, so `npm run build` and `npm start` do not show them.
+- The scripts refuse any `POSTGRES_URL` that is not on this computer, and the Test season shows in the year selector only when the app runs against a local database.

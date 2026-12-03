@@ -6,7 +6,7 @@ import games from "@/db/schema/games";
 import teams from "@/db/schema/teams";
 import { loadSeasonScoringData } from "@/db/utils/load-season";
 import { computeTimeline, TIEBREAK_ROW_ID } from "@/lib/scoring";
-import { getBowlYear } from "@/lib/utils";
+import { parseSeasonParam } from "@/lib/server/season-param";
 import { type StandingChartRow } from "@/lib/types";
 import { withPublic } from "@/lib/server/viewer";
 
@@ -14,15 +14,9 @@ export const dynamic = 'force-dynamic';
 
 export const GET = withPublic(async (request: Request) => {
   const { searchParams } = new URL(request.url);
-  const yearParam = searchParams.get('year');
-  const season = yearParam ? parseInt(yearParam, 10) : getBowlYear();
-  
-  if (isNaN(season)) {
-    return Response.json(
-      { error: 'Invalid year parameter' },
-      { status: 400 }
-    );
-  }
+  const parsed = parseSeasonParam(searchParams.get('year'));
+  if (!parsed.ok) return parsed.response;
+  const season = parsed.season;
 
   try {
     const homeTeam = alias(teams, 'homeTeam');
