@@ -1,167 +1,152 @@
 "use client"
 
 import React from "react"
+import { format } from "date-fns"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
-import { interpolateRainbow } from 'd3-scale-chromatic'
-import { Skeleton } from "@/components/ui/skeleton"
 
-import {
-  ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ChartContainer, ChartTooltip } from "@/components/ui/chart"
+import { cn } from "@/lib/utils"
 import { useYear } from "@/lib/contexts/year-context"
 import { useStandingsChart } from "@/lib/api/hooks/use-standings"
 import { useUsers } from "@/lib/api/hooks/use-users"
-
-function ChartSkeleton({ miniature }: { miniature?: boolean }) {
-  return (
-    <div className={`relative w-full ${miniature ? 'md:h-96' : 'h-[600px]'}`}>
-      <div className="absolute inset-0 flex items-end">
-        {/* Y-axis ticks */}
-        <div className="h-full pr-2 flex flex-col justify-between py-6">
-          {[...Array(6)].map((_, i) => (
-            <Skeleton key={`y-${i}`} className="h-4 w-8" />
-          ))}
-        </div>
-
-        <div className="flex-1 h-full pb-16">
-          {/* Chart area with animated lines */}
-          <div className="relative h-full">
-            {/* Grid lines */}
-            <div className="absolute inset-0 flex flex-col justify-between">
-              {[...Array(5)].map((_, i) => (
-                <div 
-                  key={`grid-${i}`} 
-                  className="w-full border-t border-gray-100"
-                />
-              ))}
-            </div>
-
-            {/* Animated line placeholders */}
-            <div className="absolute inset-0">
-              {[...Array(4)].map((_, i) => (
-                <div
-                  key={`line-${i}`}
-                  className="absolute inset-x-0 h-0.5 animate-pulse"
-                  style={{
-                    top: `${25 + (i * 15)}%`,
-                    background: `linear-gradient(90deg, 
-                      transparent 0%, 
-                      ${interpolateRainbow(i / 4)} 50%, 
-                      transparent 100%
-                    )`,
-                    opacity: 0.5
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* X-axis ticks */}
-          <div className="absolute bottom-0 w-full flex justify-between px-2">
-            {[...Array(6)].map((_, i) => (
-              <Skeleton 
-                key={`x-${i}`} 
-                className="h-4 w-12 -rotate-45 origin-top-left"
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
+import { sliceTimeline, topPlayers, type TrendRange } from "@/lib/trend-range"
+import { type StandingChartRow } from "@/lib/types"
 
 interface PointsTrendProps {
-  miniature?: boolean;
-  selectedPlayers?: string[];
+  miniature?: boolean
+  highlights?: (string | null)[] // slot array: a player keeps a slot, and so a color
+  range?: TrendRange
 }
 
-export default function PointsTrend({ miniature, selectedPlayers }: PointsTrendProps) {
+const ALL: TrendRange = { preset: "all" }
+const color = (slot: number) => `var(--chart-${slot + 1})`
+const height = (miniature?: boolean) => (miniature ? "h-56 sm:h-80" : "h-72 sm:h-[28rem]")
+
+function Swatch({ slot }: { slot: number }) {
+  return <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ backgroundColor: color(slot) }} />
+}
+
+function TrendTooltip({
+  active,
+  payload,
+  slots,
+  names
+}: {
+  active?: boolean
+  payload?: { payload: StandingChartRow }[]
+  slots: Map<string, number>
+  names: Map<string, string>
+}) {
+  const row = payload?.[0]?.payload
+  if (!active || !row) return null
+  const shown = [...slots.keys()].toSorted((a, b) => (row.points[b] ?? 0) - (row.points[a] ?? 0))
+  return (
+    <div className="flex max-w-64 flex-col gap-1 rounded-card border bg-card p-2 text-xs text-foreground">
+      <p className="font-bold">{row.game}</p>
+      <p className="text-muted-foreground">{format(new Date(row.gameDate), "EEE MMM d")}</p>
+      {shown.map((id) => (
+        <p key={id} className="flex items-center gap-2">
+          <Swatch slot={slots.get(id)!} />
+          <span className="min-w-0 flex-1 truncate">{names.get(id) ?? "Player"}</span>
+          <span className="font-bold tabular-nums">{row.points[id] ?? 0}</span>
+        </p>
+      ))}
+    </div>
+  )
+}
+
+export default function PointsTrend({ miniature, highlights, range = ALL }: PointsTrendProps) {
   const { year } = useYear()
-  const { data: standingChartData = [] } = useStandingsChart(year)
-  const { data: allUsers = [] } = useUsers(year)
+  const { data: rows = [], isLoading, isError, error } = useStandingsChart(year)
+  const { data: users = [] } = useUsers(year)
 
-  // Calculate maxPoints considering selectedPlayers if defined
-  const maxPoints = React.useMemo(() => 
-    standingChartData.length > 0
-      ? Math.max(...standingChartData.map(data => 
-          Math.max(...Object.entries(data)
-            .filter(([key]) => !selectedPlayers || selectedPlayers.includes(key))
-            .map(([_, value]) => Number(value) || 0))
-        )) 
-      : 0
-  , [standingChartData, selectedPlayers]);
+  const names = React.useMemo(() => new Map(users.map((u) => [u.id, u.name])), [users])
+  const visible = React.useMemo(() => sliceTimeline(rows, range), [rows, range])
+  const slots = React.useMemo(() => {
+    const chosen = highlights?.some((id) => id !== null) ? highlights : topPlayers(rows)
+    const map = new Map<string, number>()
+    chosen.forEach((id, slot) => id && map.set(id, slot))
+    return map
+  }, [highlights, rows])
 
-  // Colors only for the users being shown; undefined until users load
-  const chartConfig = React.useMemo<ChartConfig | undefined>(() => {
-    if (!allUsers.length) return undefined;
+  const allIds = React.useMemo(() => Object.keys(rows[0]?.points ?? {}), [rows])
+  const domain = React.useMemo<[number, number]>(() => {
+    const values = visible.flatMap((r) => Object.values(r.points))
+    if (!values.length) return [0, 1]
+    return [Math.max(0, Math.min(...values) - 1), Math.max(...values) + 1]
+  }, [visible])
+  const ticks = React.useMemo(() => {
+    const seen = new Set<string>()
+    return visible.filter((r) => {
+      const d = format(new Date(r.gameDate), "yyyy-MM-dd")
+      return !seen.has(d) && seen.add(d)
+    }).map((r) => r.gameId)
+  }, [visible])
+  const dayOf = React.useMemo(() => new Map(visible.map((r) => [r.gameId, format(new Date(r.gameDate), "MMM d")])), [visible])
 
-    // Filter users if selectedPlayers is defined
-    const relevantUsers = selectedPlayers 
-      ? allUsers.filter(user => selectedPlayers.includes(user.id))
-      : allUsers;
+  if (isError) return <p role="alert" className="text-miss">{error.message}</p>
+  if (isLoading) return <Skeleton className={cn("w-full", height(miniature))} />
+  if (!rows.length) return <p className="text-muted-foreground">The trend starts when the first game ends.</p>
 
-    return relevantUsers.reduce((prev, cur, index) => ({
-      ...prev,
-      [cur.id]: {
-        label: cur.name,
-        color: interpolateRainbow(index / relevantUsers.length)
-      }
-    }), {});
-  }, [allUsers, selectedPlayers]);
+  const last = visible.at(-1)
+  const legend = [...slots.entries()].toSorted(([a], [b]) => (last?.points[b] ?? 0) - (last?.points[a] ?? 0))
+  const grays = allIds.filter((id) => !slots.has(id))
+  const single = visible.length === 1
 
   return (
-    <>
-      {chartConfig && standingChartData ? (
-        <ChartContainer 
-          key={Object.keys(chartConfig).join()} // Force redraw when the shown players change
-          config={chartConfig} 
-          className={miniature ? 'md:h-96 w-full' : ''}
-        >
-          <LineChart
-            accessibilityLayer
-            data={standingChartData}
-            margin={{
-              left: 12,
-              right: 12,
-              bottom: 60,
-            }}
-          >
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="game"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              angle={-45}
-              textAnchor="end"
+    <div className="flex flex-col gap-3">
+      <ChartContainer config={{}} className={cn("aspect-auto w-full", height(miniature))}>
+        <LineChart accessibilityLayer data={visible} margin={{ left: 0, right: 12, bottom: 0 }}>
+          <CartesianGrid vertical={false} />
+          <XAxis
+            dataKey="gameId"
+            ticks={ticks}
+            tickFormatter={(id: string) => dayOf.get(id) ?? ""}
+            interval="preserveStartEnd"
+            minTickGap={24}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+          />
+          <YAxis tickLine={false} axisLine={false} type="number" allowDecimals={false} domain={domain} width={32} />
+          <ChartTooltip cursor={false} content={<TrendTooltip slots={slots} names={names} />} wrapperStyle={{ zIndex: 100 }} />
+          {grays.map((id) => (
+            <Line
+              key={id}
+              dataKey={(row: StandingChartRow) => row.points[id]}
+              name={names.get(id)}
+              type="linear"
+              stroke="var(--chart-muted)"
+              strokeWidth={1}
+              dot={single ? { r: 2 } : false}
+              activeDot={false}
+              isAnimationActive={false}
             />
-            <YAxis tickLine={false} axisLine={false} type="number" domain={[0, maxPoints + 1]} />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent />}
-              itemSorter={(item) => Number(item.value)}
-              wrapperStyle={{ zIndex: 100 }}
+          ))}
+          {[...slots.entries()].map(([id, slot]) => (
+            <Line
+              key={id}
+              dataKey={(row: StandingChartRow) => row.points[id]}
+              name={names.get(id)}
+              type="linear"
+              stroke={color(slot)}
+              strokeWidth={2.5}
+              dot={single ? { r: 4 } : false}
+              isAnimationActive={false}
             />
-            {Object.entries(chartConfig).map(([userId, { label, color }]) => (
-              <Line
-                key={userId}
-                dataKey={userId}
-                type="monotone"
-                stroke={color}
-                strokeWidth={2}
-                dot={false}
-              />
-            ))}
-          </LineChart>
-        </ChartContainer>
-      ) : (
-        <ChartSkeleton miniature={miniature} />
-      )}
-    </>
+          ))}
+        </LineChart>
+      </ChartContainer>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {legend.map(([id, slot]) => (
+          <li key={id} className="flex items-center gap-2">
+            <Swatch slot={slot} />
+            <span className="max-w-40 truncate">{names.get(id) ?? "Player"}</span>
+            <span className="font-bold tabular-nums">{last?.points[id] ?? 0}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

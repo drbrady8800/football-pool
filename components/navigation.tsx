@@ -1,5 +1,5 @@
 "use client";
-import Link from 'next/link';
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 import {
@@ -7,19 +7,29 @@ import {
   LineChart,
   Trophy,
   TrendingUpDown,
-  PanelLeft,
-  ListOrdered
+  Menu,
+  Shield,
+  ListOrdered,
+  Network
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger
+} from '@/components/ui/sheet';
+import SeasonLink from '@/components/season-link';
+import { useViewer } from '@/components/auth/viewer-context';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { useYearHref } from '@/lib/contexts/year-context';
 
 type NavItemInfo = {
   icon: React.ReactNode;
@@ -27,7 +37,7 @@ type NavItemInfo = {
   href: string;
 }
 
-const navItems: Array<NavItemInfo> = [
+export const navItems: Array<NavItemInfo> = [
   {
     icon: <Home className="h-5 w-5" />,
     label: 'Home',
@@ -44,6 +54,11 @@ const navItems: Array<NavItemInfo> = [
     href: '/games'
   },
   {
+    icon: <Network className="h-5 w-5" />,
+    label: 'Bracket',
+    href: '/bracket'
+  },
+  {
     icon: <LineChart className="h-5 w-5" />,
     label: 'Trends',
     href: '/trends'
@@ -55,35 +70,49 @@ const navItems: Array<NavItemInfo> = [
   // }
 ];
 
+const adminItem: NavItemInfo = {
+  icon: <Shield className="h-5 w-5" />,
+  label: 'Admin',
+  href: '/admin'
+};
+
+// "/" matches only "/"; any other href matches itself and the pages under it.
+export function isActiveRoute(pathname: string, href: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(href + '/');
+}
+
+function useNavItems(): Array<NavItemInfo> {
+  const viewer = useViewer();
+  return viewer?.isAdmin ? [...navItems, adminItem] : navItems;
+}
+
 interface NavItemProps {
   href: string;
   label: string;
   children: React.ReactNode;
 }
 
-export function NavItem({
-  href,
-  label,
-  children
-}: NavItemProps) {
+export function NavItem({ href, label, children }: NavItemProps) {
   const pathname = usePathname();
-  const yearHref = useYearHref();
+  const active = isActiveRoute(pathname, href);
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Link
-          href={yearHref(href)}
+        <SeasonLink
+          href={href}
+          aria-current={active ? 'page' : undefined}
           className={cn(
-            'flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8',
+            'flex size-11 items-center justify-center rounded-control text-muted-foreground transition-colors hover:text-foreground',
             {
-              'bg-accent text-black': pathname === href
+              'border-l-4 border-goldenrod bg-ink text-primary-foreground hover:text-primary-foreground': active
             }
           )}
         >
           {children}
           <span className="sr-only">{label}</span>
-        </Link>
+        </SeasonLink>
       </TooltipTrigger>
       <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>
@@ -91,11 +120,12 @@ export function NavItem({
 }
 
 export function DesktopNav() {
+  const items = useNavItems();
   return (
     <aside className="fixed inset-y-0 left-0 z-50 hidden w-14 flex-col border-r bg-background sm:flex">
-      <nav className="flex flex-col items-center gap-4 px-2 sm:py-5">
-        {navItems.map((item, index) => (
-          <NavItem key={index} href={item.href} label={item.label}>
+      <nav aria-label="Main" className="flex flex-col items-center gap-2 px-1.5 sm:py-5">
+        {items.map((item) => (
+          <NavItem key={item.href} href={item.href} label={item.label}>
             {item.icon}
           </NavItem>
         ))}
@@ -104,28 +134,47 @@ export function DesktopNav() {
   );
 }
 
+// Open state is tied to the page it was opened on, so any change of page (a link, the
+// browser Back button) closes it without an effect. Tapping the current page closes it
+// through SheetClose.
 export function MobileNav() {
-  const yearHref = useYearHref();
+  const pathname = usePathname();
+  const items = useNavItems();
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  // Forget a stale open state while rendering, so Back then Forward cannot reopen the menu
+  if (openAt !== null && openAt !== pathname) setOpenAt(null);
+
   return (
-    <Sheet>
+    <Sheet open={openAt === pathname} onOpenChange={(o) => setOpenAt(o ? pathname : null)}>
       <SheetTrigger asChild>
-        <Button size="icon" variant="outline" className="sm:hidden">
-          <PanelLeft className="h-5 w-5" />
-          <span className="sr-only">Toggle Menu</span>
+        <Button size="compact" variant="outline" className="shrink-0 gap-2 sm:hidden">
+          <Menu aria-hidden className="size-5" />
+          Menu
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="sm:max-w-xs">
-        <nav className="grid gap-6 text-lg font-medium">
-          {navItems.map((item, index) => (
-            <Link
-              key={index}
-              href={yearHref(item.href)}
-              className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-            >
-              {item.icon}
-              {item.label}
-            </Link>
-          ))}
+      <SheetContent side="left" aria-describedby={undefined} className="sm:max-w-xs">
+        <SheetHeader>
+          <SheetTitle>Big George&apos;s Football Pool</SheetTitle>
+        </SheetHeader>
+        <nav aria-label="Main" className="mt-4 grid gap-1">
+          {items.map((item) => {
+            const active = isActiveRoute(pathname, item.href);
+            return (
+              <SheetClose asChild key={item.href}>
+                <SeasonLink
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'flex h-12 items-center gap-4 rounded-control px-3 font-display text-xl text-foreground',
+                    active ? 'border-l-4 border-goldenrod bg-ink text-primary-foreground' : 'hover:bg-accent'
+                  )}
+                >
+                  {item.icon}
+                  {item.label}
+                </SeasonLink>
+              </SheetClose>
+            );
+          })}
         </nav>
       </SheetContent>
     </Sheet>

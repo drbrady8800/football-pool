@@ -1,10 +1,10 @@
 "use client"
 
 import React from 'react';
-import Link from 'next/link';
+import SeasonLink from '@/components/season-link';
 import { ArrowRight } from 'lucide-react';
 
-import { useYear, useYearHref } from '@/lib/contexts/year-context';
+import { useYear } from '@/lib/contexts/year-context';
 import { useGameById } from '@/lib/api/hooks/use-games';
 import { usePicks } from '@/lib/api/hooks/use-picks';
 import { GameCardSkeleton, InfoGameCard } from '@/components/game-card';
@@ -20,7 +20,6 @@ export default function GameIdPage({
 }) {
   const { gameId } = React.use(params)
   const { year } = useYear()
-  const yearHref = useYearHref()
   const { data: game, isLoading: gameLoading } = useGameById(gameId, year)
   const picksQuery = usePicks({ gameId, year })
   const picks = picksQuery.data?.picks ?? []
@@ -30,11 +29,11 @@ export default function GameIdPage({
 
   if (loading) {
     return (
-      <div className="w-full max-w-4xl mx-auto px-4">
+      <div className="w-full max-w-4xl mx-auto">
         <Card>
           <CardContent className="p-8">
             <div className="space-y-4">
-              <GameCardSkeleton isHeader={true} />
+              <GameCardSkeleton />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <Skeleton className="h-8 w-1/2" />
@@ -128,7 +127,7 @@ export default function GameIdPage({
     const awayTeamPicks = picks.filter(pick => pick.winningTeamId === awayTeamId);
 
     return (
-      <div className="w-full max-w-4xl mx-auto px-4 space-y-8">
+      <div className="w-full max-w-4xl mx-auto space-y-8">
         <Card>
           <CardHeader className="pb-0">
             <InfoGameCard game={game} isHeader={true} />
@@ -151,16 +150,16 @@ export default function GameIdPage({
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                   {homeTeamPicks.map((pick) => (
-                    <Link 
+                    <SeasonLink 
                       key={pick.id}
-                      href={yearHref(`/leaderboard/${pick.userId}`)}
-                      className={`group relative text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
+                      href={`/leaderboard/${pick.userId}`}
+                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
-                      <span className="flex items-center justify-between cursor-pointer">
-                        {pick.user.name}
-                        <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 transition-all group-hover:opacity-100 group-hover:translate-x-0" />
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-1 cursor-pointer">
+                        <span className="truncate">{pick.user.name}</span>
+                        <ArrowRight aria-hidden className="w-4 h-4 shrink-0" />
                       </span>
-                    </Link>
+                    </SeasonLink>
                   ))}
                 </div>
               </div>
@@ -181,16 +180,16 @@ export default function GameIdPage({
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                   {awayTeamPicks.map((pick) => (
-                    <Link 
+                    <SeasonLink 
                       key={pick.id}
-                      href={yearHref(`/leaderboard/${pick.userId}`)}
-                      className={`group relative text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
+                      href={`/leaderboard/${pick.userId}`}
+                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
-                      <span className="flex items-center justify-between">
-                        {pick.user.name}
-                        <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 transition-all group-hover:opacity-100 group-hover:translate-x-0" />
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-1">
+                        <span className="truncate">{pick.user.name}</span>
+                        <ArrowRight aria-hidden className="w-4 h-4 shrink-0" />
                       </span>
-                    </Link>
+                    </SeasonLink>
                   ))}
                 </div>
               </div>
@@ -203,7 +202,7 @@ export default function GameIdPage({
 
   // Multi-team layout for bracket scenarios or invalid picks
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 space-y-8">
+    <div className="w-full max-w-4xl mx-auto space-y-8">
       <Card>
         <CardHeader className="pb-0">
           <InfoGameCard game={game} isHeader={true} />
@@ -226,16 +225,16 @@ export default function GameIdPage({
                 </div>
                 <div className="grid grid-cols-1 gap-y-2">
                   {teamPicks.map((pick) => (
-                    <Link 
+                    <SeasonLink 
                       key={pick.id}
-                      href={yearHref(`/leaderboard/${pick.userId}`)}
-                      className={`group relative text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
+                      href={`/leaderboard/${pick.userId}`}
+                      className={`group relative flex min-h-10 min-w-0 items-center text-sm py-1 px-2 rounded-md transition-colors ${getPickStatusClass(pick)}`}
                     >
-                      <span className="flex items-center justify-between">
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-1">
                         <span className="truncate">{pick.user.name}</span>
-                        <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 transition-all group-hover:opacity-100 group-hover:translate-x-0 shrink-0" />
+                        <ArrowRight aria-hidden className="w-4 h-4 shrink-0" />
                       </span>
-                    </Link>
+                    </SeasonLink>
                   ))}
                 </div>
               </div>

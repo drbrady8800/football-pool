@@ -1,11 +1,11 @@
 "use client"
-import Link from "next/link"
+import SeasonLink from "@/components/season-link"
 import React from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useYear, useYearHref } from "@/lib/contexts/year-context"
+import { useYear } from "@/lib/contexts/year-context"
 import { useStandings } from "@/lib/api/hooks/use-standings"
 import { rankByPoints } from "@/lib/scoring"
 import { type Standing } from "@/lib/types"
@@ -54,7 +54,6 @@ export default function Leaderboard({
   sortBy = 'total'
 }: LeaderboardProps) {
   const { year } = useYear()
-  const yearHref = useYearHref()
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year, gameCount)
 
   const allGameCompleted = standings.every(standing => standing.maxPoints === standing.points);
@@ -66,7 +65,7 @@ export default function Leaderboard({
     return <LeaderboardSkeleton count={userCount ?? 5} />
   }
   if (displayStandings.length === 0) {
-    return <p className="text-muted-foreground">No picks for {year} yet.</p>
+    return <p className="text-muted-foreground">Standings start when the first game ends.</p>
   }
 
   // Sort by total points to determine overall rankings
@@ -100,14 +99,14 @@ export default function Leaderboard({
             : totalRanks[standing.userId].rank
 
           return (
-            <Link
-              href={yearHref(`/leaderboard/${standing.userId}`)}
+            <SeasonLink
+              href={`/leaderboard/${standing.userId}`}
               key={standing.userId}
               className="block"
             >
-              <div className="flex items-center justify-between p-4 border bg-card hover:bg-accent/50 transition-colors rounded-lg cursor-pointer">
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10">
+              <div className="flex items-center justify-between gap-2 p-3 sm:p-4 border bg-card hover:bg-accent/50 transition-colors rounded-lg cursor-pointer">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
                     <span className="text-sm font-bold">
                       {displayRank}
                     </span>
@@ -116,8 +115,8 @@ export default function Leaderboard({
                     <AvatarImage src={`https://avatar.vercel.sh/${standing.name}`} />
                     <AvatarFallback>{standing.name[0]}</AvatarFallback>
                   </Avatar>
-                  <div>
-                    <p className="font-semibold">{standing.name}</p>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{standing.name}</p>
                   </div>
                   {isInFirstPlace && !condensed && (
                     <span className="text-2xl" role="img" aria-label="Crown">
@@ -131,7 +130,7 @@ export default function Leaderboard({
                   )}
                 </div>
 
-                <div className="flex flex-col items-end gap-2">
+                <div className="flex shrink-0 flex-col items-end gap-2">
                   <Badge 
                     variant={
                       isInFirstPlace 
@@ -154,7 +153,7 @@ export default function Leaderboard({
                   )}
                 </div>
               </div>
-            </Link>
+            </SeasonLink>
           )
         })}
     </div>

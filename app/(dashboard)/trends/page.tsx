@@ -1,65 +1,57 @@
 "use client"
 
 import React from "react"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Label } from "@/components/ui/label"
 import PointsTrend from "@/components/points-trend"
 import MultiSelect from "@/components/multi-select"
+import { TrendRangeControl } from "@/components/trend-range-control"
 import { useYear } from "@/lib/contexts/year-context"
 import { useUsers } from "@/lib/api/hooks/use-users"
+import { useStandingsChart } from "@/lib/api/hooks/use-standings"
+import { assignSlots, HIGHLIGHT_SLOTS, topPlayers, type TrendRange } from "@/lib/trend-range"
 
-interface Player {
-  value: string
-  label: string
-};
+const NO_SLOTS: (string | null)[] = Array(HIGHLIGHT_SLOTS).fill(null)
 
-export default function StatsPage() {
-  const { year } = useYear()
+// Remounted per year, so the range and highlights reset when the season changes.
+function Trends({ year }: { year: number }) {
   const { data: users = [] } = useUsers(year)
-  const [selectedPlayers, setSelectedPlayers] = React.useState<string[]>([])
-  
-  const players = React.useMemo(() => {
-    return users.map(user => ({
-      value: user.id,
-      label: user.name
-    }))
-  }, [users])
-  
-  const allPlayerIds = React.useMemo(() => users.map(user => user.id), [users])
-  // With none chosen (initially, or after clearing all), show every player
-  // Players missing from this year's list count as not selected
-  const shownPlayers = React.useMemo(
-    () => selectedPlayers.filter(id => allPlayerIds.includes(id)),
-    [selectedPlayers, allPlayerIds]
-  )
-  const effectivePlayers = shownPlayers.length ? shownPlayers : allPlayerIds
+  const { data: rows = [] } = useStandingsChart(year)
+  const [slots, setSlots] = React.useState<(string | null)[]>(NO_SLOTS)
+  const [range, setRange] = React.useState<TrendRange>({ preset: "all" })
+
+  const players = React.useMemo(() => users.map((user) => ({ value: user.id, label: user.name })), [users])
+  const known = React.useMemo(() => new Set(users.map((u) => u.id)), [users])
+  const chosen = slots.map((id) => (id !== null && known.has(id) ? id : null))
+  // With none chosen (initially, or after clearing), the season's top five
+  const effective: (string | null)[] = chosen.some(Boolean) ? chosen : [...topPlayers(rows), ...NO_SLOTS].slice(0, HIGHLIGHT_SLOTS)
+  const selected = effective.filter((id): id is string => id !== null)
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 gap-24">
-        <CardTitle className="shrink-0">Standings Over Time</CardTitle>
-        <MultiSelect
-          className="max-w-[700px] hidden md:block"
-          placeholder="Select players..."
-          selected={effectivePlayers}
-          options={players}
-          onChange={setSelectedPlayers}
-        />
+      <CardHeader className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <CardTitle className="shrink-0">Standings over time</CardTitle>
+        <div className="flex w-full min-w-0 flex-col gap-1 md:max-w-xl">
+          <Label htmlFor="highlight-players">Highlight up to five players</Label>
+          <MultiSelect
+            id="highlight-players"
+            max={HIGHLIGHT_SLOTS}
+            placeholder="Select players..."
+            selected={selected}
+            options={players}
+            onChange={(ids) => setSlots(assignSlots(effective, ids))}
+          />
+        </div>
       </CardHeader>
-      <CardContent>
-        <PointsTrend selectedPlayers={effectivePlayers} />
-        <MultiSelect
-          className="max-w-[700px] pt-8 block md:hidden"
-          placeholder="Select players..."
-          selected={effectivePlayers}
-          options={players}
-          onChange={setSelectedPlayers}
-        />
+      <CardContent className="flex flex-col gap-6">
+        <TrendRangeControl rows={rows} range={range} onChange={setRange} />
+        <PointsTrend highlights={effective} range={range} />
       </CardContent>
     </Card>
   )
+}
+
+export default function StatsPage() {
+  const { year } = useYear()
+  return <Trends key={year} year={year} />
 }

@@ -1,6 +1,6 @@
-"use client"
-import { type GameWithTeams } from '@/db/types';
-import { BaseGameCard } from './base-game-card';
+"use client";
+import { type GameWithTeams } from "@/db/types";
+import { GameCard } from "./game-card";
 
 interface PickableGameCardProps {
   game: GameWithTeams;
@@ -8,17 +8,6 @@ interface PickableGameCardProps {
   onTeamSelect: (teamId: string) => void;
 }
 
-export function PickableGameCard({
-  game,
-  selectedTeamId,
-  onTeamSelect,
-}: PickableGameCardProps) {
-  return (
-    <BaseGameCard
-      game={game}
-      selectable={true}
-      selectedTeamId={selectedTeamId}
-      onTeamSelect={onTeamSelect}
-    />
-  );
+export function PickableGameCard({ game, selectedTeamId, onTeamSelect }: PickableGameCardProps) {
+  return <GameCard game={game} selection={{ teamId: selectedTeamId, onSelect: onTeamSelect }} />;
 }
