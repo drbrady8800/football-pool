@@ -30,7 +30,7 @@ function JoinLinkHere() {
 // Signed in but not yet a player: the pages stay readable; this points the way in.
 export function JoinBanner() {
   return (
-    <div className="rounded-md border border-l-4 border-l-pen bg-background px-4 py-3 text-sm">
+    <div className="rounded-control border border-l-4 border-l-pen bg-background px-4 py-3 text-sm">
       <Suspense fallback={<JoinLink />}>
         <JoinLinkHere />
       </Suspense>
