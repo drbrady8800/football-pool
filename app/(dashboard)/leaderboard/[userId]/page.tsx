@@ -44,6 +44,7 @@ export default function PersonPage({
 }) {
   const { userId } = React.use(params);
   const { year } = useYear();
+  // Phase 6: when this is the viewer's own page and picks are open, add a `Change my picks` link here.
   const picksQuery = usePicks({ userId, year });
   const standingsQuery = useStandings(year);
   const { data: player } = useUserById(userId);

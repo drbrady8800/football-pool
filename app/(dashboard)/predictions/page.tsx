@@ -4,7 +4,7 @@ import { useYear } from '@/lib/contexts/year-context';
 import { useGames } from '@/lib/api/hooks/use-games';
 import { useStandings, useHypotheticalStandings } from '@/lib/api/hooks/use-standings';
 import { LockCountdown } from '@/components/lock-countdown';
-import { usePicks } from '@/lib/api/hooks/use-picks';
+import { useSeasonBracket } from '@/lib/api/hooks/use-bracket';
 import { ApiError } from '@/lib/api/client';
 import GameList from '@/components/games-list';
 import Leaderboard from '@/components/leaderboard';
@@ -25,7 +25,7 @@ function PredictionsContent() {
   const { year } = useYear()
   const { data: games = [], isLoading: gamesLoading } = useGames(year)
   const { data: standings = [], isLoading: standingsLoading } = useStandings(year)
-  const picksWindow = usePicks({ year }).data?.window
+  const picksWindow = useSeasonBracket(year).data?.window
   const [predictions, setPredictions] = React.useState<Record<string, string>>({});
   const [scorePredictions, setScorePredictions] = React.useState<Record<string, { homeScore: number; awayScore: number }>>({});
 

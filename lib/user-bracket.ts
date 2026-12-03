@@ -55,6 +55,8 @@ export function applyBracketPick(
   slot: CfpSlot,
   team: string
 ): { ok: true; winners: SlotWinners; cleared: ClearedPick[] } | { ok: false; code: "not_ready" | "not_playing" } {
+  // Start from a consistent bracket, so a stale pick is never blamed on (or dropped by) this tap.
+  winners = pruneBracket(bracket, winners).winners;
   const [a, b] = resolveMatchups(bracket, winners)[slot] ?? [null, null];
   if (a === null || b === null) return { ok: false, code: "not_ready" };
   if (team !== a && team !== b) return { ok: false, code: "not_playing" };

@@ -6,7 +6,12 @@ import { Clock } from "lucide-react";
 
 import { formatCountdown, type PicksWindow } from "@/lib/pick-lock";
 
-// One line: "Picks lock in 3 days 4 hours". Re-renders each minute; at zero it refetches what the lock reveals.
+const KEYS = ["picks", "bracket", "standings", "scoring"];
+const MAX_RETRIES = 6;
+
+// One line: "Picks lock in 3 days 4 hours". Ticks each minute, each second in the last minute.
+// At zero it refetches what the lock reveals and, while the server still says "open" (client clock
+// ahead), retries with a growing pause, at most MAX_RETRIES times.
 export function LockCountdown({ window }: { window: PicksWindow }) {
   const client = useQueryClient();
   const [now, setNow] = useState<Date | null>(null);
@@ -14,15 +19,32 @@ export function LockCountdown({ window }: { window: PicksWindow }) {
 
   useEffect(() => {
     setNow(new Date());
-    if (state !== "open") return;
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
+    if (state !== "open" || locksAt === null) return;
+    const at = new Date(locksAt).getTime();
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const t = new Date();
+      setNow(t);
+      const left = at - t.getTime();
+      if (left <= 0) return;
+      timer = setTimeout(tick, left <= 60_000 ? 1000 : Math.min(60_000, left - 59_000));
+    };
+    tick();
+    return () => clearTimeout(timer);
   }, [state, locksAt]);
 
   const lockedByClock = state === "open" && now !== null && locksAt !== null && now.getTime() >= new Date(locksAt).getTime();
   useEffect(() => {
     if (!lockedByClock) return;
-    for (const key of ["picks", "bracket", "standings"]) client.invalidateQueries({ queryKey: [key, season] });
+    let attempt = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => {
+      for (const key of KEYS) client.invalidateQueries({ queryKey: [key, season] });
+      if (++attempt <= MAX_RETRIES) timer = setTimeout(refresh, 1000 * 2 ** attempt);
+    };
+    refresh();
+    // Once the window prop says "locked" this effect is cleaned up and the retries stop.
+    return () => clearTimeout(timer);
   }, [lockedByClock, client, season]);
 
   if (state === "none" || locksAt === null) return null;

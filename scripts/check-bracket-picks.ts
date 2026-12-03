@@ -31,6 +31,7 @@ async function main(): Promise<void> {
       fail(`${season}: ${e instanceof Error ? e.message : String(e)}`);
       continue;
     }
+    const before = problems;
     const byPlayer = new Map<string, typeof picks>();
     for (const p of picks) byPlayer.set(p.userId, [...(byPlayer.get(p.userId) ?? []), p]);
 
@@ -57,7 +58,7 @@ async function main(): Promise<void> {
         if (loser !== p.losingTeamId) fail(`${who}: slot ${slot} pick has the wrong losing team`);
       }
     }
-    console.log(`Season ${season}: ${byPlayer.size} players, ${picks.length} picks, ${problems ? "see problems above" : "OK"}`);
+    console.log(`Season ${season}: ${byPlayer.size} players, ${picks.length} picks, ${problems > before ? "see problems above" : "OK"}`);
   }
   process.exit(problems ? 1 : 0);
 }
