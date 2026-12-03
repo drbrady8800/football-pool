@@ -5,14 +5,6 @@ import type { SlotWinners } from "@/lib/user-bracket";
 
 export type Side = { team: Team; predicted: boolean } | { placeholder: string };
 
-// A side with no team yet, shown as a drained row with words.
-export function placeholderTeam(label: string): Team {
-  return {
-    id: `placeholder:${label}`, name: label, abbreviation: label, mascot: "", conference: "", division: "",
-    primaryColor: "currentColor", secondaryColor: "currentColor", logoUrl: "", location: null
-  };
-}
-
 // The two sides of a slot's card. Real teams win; an unknown side shows the shown player's predicted
 // team (their pick in the feeding game), else words saying who will be there.
 export function slotSides(bracket: SeasonBracket, view: BracketSlotView, winners: SlotWinners | null): [Side, Side] {

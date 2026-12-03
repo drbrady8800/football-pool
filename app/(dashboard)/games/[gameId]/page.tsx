@@ -33,7 +33,7 @@ export default function GameIdPage({
         <Card>
           <CardContent className="p-8">
             <div className="space-y-4">
-              <GameCardSkeleton />
+              <GameCardSkeleton isHeader={true} />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <Skeleton className="h-8 w-1/2" />

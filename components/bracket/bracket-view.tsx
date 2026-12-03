@@ -54,7 +54,7 @@ export function BracketView() {
   const choose = (id: string) => {
     const next = new URLSearchParams(params);
     next.set("player", id);
-    router.replace(yearHref(`${pathname}?${next.toString()}`.replace(/[?&]year=\d+/, "")));
+    router.replace(yearHref(`${pathname}?${next.toString()}`));
   };
 
   const name = players.find((p) => p.id === playerId)?.name;
