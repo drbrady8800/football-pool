@@ -1,6 +1,9 @@
 import { type PickWithGameTeamUser } from '@/db/types';
 import { type PicksImportReport } from '@/lib/admin-report';
+import { type PicksWindow } from '@/lib/pick-lock';
 import { apiFetch } from '@/lib/api/client';
+
+export type PicksResult = { picks: PickWithGameTeamUser[]; hidden: boolean; window: PicksWindow };
 
 interface FetchPicksOptions {
   gameId?: string;
@@ -8,14 +11,14 @@ interface FetchPicksOptions {
   year?: number;
 };
 
-export async function getPicks(options: FetchPicksOptions): Promise<PickWithGameTeamUser[]> {
+export async function getPicks(options: FetchPicksOptions): Promise<PicksResult> {
   const { gameId, userId, year } = options;
-  const data = await apiFetch<{ picks: PickWithGameTeamUser[] }>('/picks', {
+  const data = await apiFetch<PicksResult>('/picks', {
     query: { gameId, userId, year },
     errorMessage: 'Failed to fetch picks',
     fixedMessage: true
   });
-  return data.picks;
+  return data;
 }
 
 export async function ingestPicks(file: File, year?: number): Promise<PicksImportReport> {

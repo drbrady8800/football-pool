@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SeasonHistory } from '@/components/season-history';
+import { PicksHidden } from '@/components/picks-hidden';
 import { PlayerGameCard, GameCardSkeleton } from '@/components/game-card';
 
 import { useYear } from '@/lib/contexts/year-context';
@@ -47,7 +48,8 @@ export default function PersonPage({
   const standingsQuery = useStandings(year);
   const { data: player } = useUserById(userId);
   const { data: eliminatedTeams = [] } = useEliminatedTeams(year);
-  const { data: picksData = [], isLoading: picksLoading } = picksQuery;
+  const picksData = picksQuery.data?.picks ?? [];
+  const picksLoading = picksQuery.isLoading;
   const { data: standingsData = [], isLoading: standingsLoading } = standingsQuery;
 
   // Sort picks by game date
@@ -135,7 +137,9 @@ export default function PersonPage({
         <SeasonHistory userId={userId} year={year} />
         <CardContent>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 justify-items-center">
-            {picks && picks.length > 0 ? (
+            {picksQuery.data?.hidden ? (
+              <PicksHidden window={picksQuery.data.window} />
+            ) : picks && picks.length > 0 ? (
               picks.map(pick => {
                 return (
                   <PlayerGameCard

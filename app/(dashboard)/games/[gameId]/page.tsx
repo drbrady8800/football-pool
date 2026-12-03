@@ -8,6 +8,7 @@ import { useYear, useYearHref } from '@/lib/contexts/year-context';
 import { useGameById } from '@/lib/api/hooks/use-games';
 import { usePicks } from '@/lib/api/hooks/use-picks';
 import { GameCardSkeleton, InfoGameCard } from '@/components/game-card';
+import { PicksHidden } from '@/components/picks-hidden';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type PickWithGameTeamUser } from '@/db/types';
@@ -21,7 +22,9 @@ export default function GameIdPage({
   const { year } = useYear()
   const yearHref = useYearHref()
   const { data: game, isLoading: gameLoading } = useGameById(gameId, year)
-  const { data: picks = [], isLoading: picksLoading } = usePicks({ gameId, year })
+  const picksQuery = usePicks({ gameId, year })
+  const picks = picksQuery.data?.picks ?? []
+  const picksLoading = picksQuery.isLoading
   
   const loading = gameLoading || picksLoading;
 
@@ -59,6 +62,24 @@ export default function GameIdPage({
 
   if (!game) {
     return null;
+  }
+
+  if (picksQuery.data?.hidden) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-4 space-y-8">
+        <Card>
+          <CardHeader className="pb-0">
+            <InfoGameCard game={game} isHeader={true} />
+          </CardHeader>
+          <CardContent className="pt-6 space-y-4">
+            {picks.map(pick => (
+              <p key={pick.id}>Your pick: {pick.winningTeam.name}</p>
+            ))}
+            <PicksHidden window={picksQuery.data.window} />
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   // Get all unique teams from picks
