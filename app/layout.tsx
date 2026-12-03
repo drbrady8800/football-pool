@@ -9,6 +9,8 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { currentSeason, extraSeasons } from '@/lib/server/current-season';
 import { getBowlYear } from '@/lib/utils';
 import { clerkAppearance } from '@/lib/clerk-appearance';
+import { EasyModeProvider } from '@/components/easy-mode/easy-mode-provider';
+import { getEasyMode } from '@/lib/server/easy-mode';
 import { sofia } from '@/lib/fonts';
 
 export const metadata = {
@@ -17,21 +19,24 @@ export const metadata = {
     'A college football pickem pool for the Kunberger family.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: {
   children: React.ReactNode;
 }) {
+  const { easy, canSave } = await getEasyMode();
   return (
-    <html lang="en" className={sofia.variable}>
+    <html lang="en" data-easy={easy ? '' : undefined} className={sofia.variable}>
       <body className="flex min-h-screen w-full flex-col">
-        <ClerkProvider appearance={clerkAppearance(false)} afterSignOutUrl="/" signInUrl="/sign-in">
+        <ClerkProvider appearance={clerkAppearance(easy)} afterSignOutUrl="/" signInUrl="/sign-in">
           <QueryProvider>
-            <Suspense fallback={null}>
-              <YearProvider currentYear={currentSeason()} extraSeasons={extraSeasons()} realYear={getBowlYear()}>
-                {children}
-              </YearProvider>
-            </Suspense>
+            <EasyModeProvider initial={easy} canSave={canSave}>
+              <Suspense fallback={null}>
+                <YearProvider currentYear={currentSeason()} extraSeasons={extraSeasons()} realYear={getBowlYear()}>
+                  {children}
+                </YearProvider>
+              </Suspense>
+            </EasyModeProvider>
           </QueryProvider>
           <Toaster />
           <Analytics />
