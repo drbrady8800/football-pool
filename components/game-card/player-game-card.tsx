@@ -1,51 +1,22 @@
-"use client"
-import { useRouter } from 'next/navigation';
-
-import { type GameWithTeams, type Team } from '@/db/types';
-import { BaseGameCard, type GameStatus } from './base-game-card';
-import { getDisplayGame } from './display-game';
-import { useYearHref } from "@/lib/contexts/year-context";
+"use client";
+import { type GameWithTeams, type Team } from "@/db/types";
+import { getPickState } from "@/lib/pick-state";
+import { GameCard } from "./game-card";
 
 interface PlayerGameCardProps {
   game: GameWithTeams;
   selectedWinningTeam: Team;
   selectedLosingTeam: Team;
   eliminatedTeams: string[];
+  pointsEarned: number | null;
 }
 
-export function PlayerGameCard({
-  game,
-  selectedWinningTeam,
-  selectedLosingTeam,
-  eliminatedTeams,
-}: PlayerGameCardProps) {
-  const router = useRouter();
-  const yearHref = useYearHref();
-  
-  let status: GameStatus = 'none';
-  let forceIncorrectPick = false;
-
-  if (!game.isComplete) {
-    status = 'pending';
-  } else if (selectedWinningTeam.id === game.winningTeamId) {
-    status = 'correct';
-  } else {
-    status = 'incorrect';
-  }
-
-  if (eliminatedTeams.includes(selectedWinningTeam.id) && !game.isComplete) {
-    forceIncorrectPick = true;
-    status = 'incorrect';
-  }
-
+export function PlayerGameCard({ game, selectedWinningTeam, eliminatedTeams, pointsEarned }: PlayerGameCardProps) {
   return (
-    <BaseGameCard
-      game={getDisplayGame(game, selectedWinningTeam, selectedLosingTeam)}
-      forceIncorrectPick={forceIncorrectPick}
-      status={status}
-      selectedTeamId={selectedWinningTeam.id}
-      className="max-w-2xl isolate transition-all duration-300 hover:shadow-lg cursor-pointer group"
-      onClick={() => router.push(yearHref(`/games/${game.id}`))}
+    <GameCard
+      game={game}
+      href={`/games/${game.id}`}
+      pick={{ winner: selectedWinningTeam, state: getPickState(game, selectedWinningTeam.id, eliminatedTeams), pointsEarned }}
     />
   );
 }

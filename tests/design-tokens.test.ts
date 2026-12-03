@@ -51,19 +51,14 @@ const EXEMPT = ["components/ui/chart.tsx"]; // its selectors match Recharts' own
 const KNOWN_OFFENDERS: string[] = [
   "app/(dashboard)/error.tsx",
   "app/(dashboard)/games/[gameId]/page.tsx",
-  "app/(dashboard)/leaderboard/[userId]/page.tsx",
   "app/(dashboard)/predictions/page.tsx",
   "app/not-found.tsx",
   "components/admin/merge-player-dialog.tsx",
   "components/auth/auth-screen.tsx",
   "components/auth/choose-player.tsx",
-  "components/game-card/base-game-card.tsx",
-  "components/game-card/info-game-card.tsx",
-  "components/game-card/player-game-card.tsx",
   "components/import-report.tsx",
   "components/multi-select.tsx",
   "components/navigation.tsx",
-  "components/points-marker.tsx",
   "components/points-trend.tsx"
 ];
 const files = [...globSync("{app,components}/**/*.tsx"), "lib/clerk-appearance.ts"].filter((f) => !EXEMPT.includes(f));
