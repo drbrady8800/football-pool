@@ -60,7 +60,7 @@ export default function LeaderboardPage() {
               </SelectContent>
             </Select>
       </div>}
-      <div className="max-w-3xl"><Leaderboard gameCount={gameCount} sortBy={sortBy} /></div>
+      <Leaderboard gameCount={gameCount} sortBy={sortBy} />
     </PageShell>
   )
 }
