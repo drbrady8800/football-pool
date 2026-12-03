@@ -23,7 +23,7 @@ const ROUND_NAMES: Record<CfpRound, string> = {
 export type GameCardProps = {
   game: GameWithTeams;
   href?: string;
-  pick?: { winner: Team; state: PickState; pointsEarned: number | null };
+  pick?: { winner: Team; state: PickState; pointsEarned: number | null; opponentOut?: Team };
   selection?: { teamId?: string; onSelect: (teamId: string) => void };
 };
 
@@ -32,7 +32,12 @@ function Status({ game, pick, selectionMode }: { game: GameWithTeams; pick: Game
   const date = format(new Date(game.gameDate), "EEE MMM d, h:mm a");
   switch (pick?.state) {
     case "dead":
-      return <p className={cn(base, "font-bold text-miss")}><X aria-hidden className="size-4 shrink-0" />Out</p>;
+      return (
+        <p className={cn(base, "font-bold text-miss")}>
+          <X aria-hidden className="size-4 shrink-0" />
+          Out, {game.pointValue} {game.pointValue === 1 ? "pt" : "pts"} lost
+        </p>
+      );
     case "correct":
       return (
         <p className={cn(base, "font-bold text-turf")}>
@@ -110,10 +115,15 @@ export function GameCard({ game, href, pick, selection }: GameCardProps) {
         </p>
       )}
       <Status game={game} pick={pick} selectionMode={!!selection} />
+      {pick?.state === "alive" && pick.opponentOut && (
+        <p className="text-xs text-muted-foreground">
+          <span className="@2xs:hidden">{pick.opponentOut.abbreviation.trim() || pick.opponentOut.name}</span>
+          <span className="hidden @2xs:inline">{pick.opponentOut.name}</span> is out. Your pick can still win.
+        </p>
+      )}
     </>
   );
-  // Dead styling (drained row, grayscale logo, "Out") lives in TeamRow and Status;
-  // 4.5 adds its strikethrough under data-pick-state="dead".
+  // Dead styling (gray row, grayscale logo, crossed-out name, "Out, N pts lost") lives in TeamRow and Status.
   return href ? (
     <SeasonLink href={href} data-pick-state={pick?.state} className={cn(rootClass, "block")}>
       <span className="flex h-full flex-col gap-1.5">{body}</span>

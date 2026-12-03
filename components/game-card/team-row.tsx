@@ -43,8 +43,8 @@ export function TeamRow({ team, score, fill, isPick, lost, onSelect, selected, d
       <span className="min-w-0 flex-1 font-display text-xl leading-none">
         {isPick && <span className="sr-only">Pick: </span>}
         <span className="sr-only">{team.name}</span>
-        <span aria-hidden className="@2xs:hidden">{abbreviation}</span>
-        <span aria-hidden className="hidden truncate @2xs:block">{team.name}</span>
+        <span aria-hidden className={cn("@2xs:hidden", fill === "drained" && "line-through")}>{abbreviation}</span>
+        <span aria-hidden className={cn("hidden truncate @2xs:block", fill === "drained" && "line-through")}>{team.name}</span>
       </span>
       {selected && <Check aria-hidden className="size-5 shrink-0" />}
       {score !== null && <span className="shrink-0 text-right font-display text-xl tabular-nums">{score}</span>}

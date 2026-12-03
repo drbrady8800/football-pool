@@ -11,7 +11,8 @@ import { PlayerGameCard, GameCardSkeleton } from '@/components/game-card';
 import { useYear } from '@/lib/contexts/year-context';
 import { type PickWithGameTeamUser } from '@/db/types';
 import { usePicks } from '@/lib/api/hooks/use-picks';
-import { useEliminatedTeams } from '@/lib/api/hooks/use-games';
+import { useSeasonScoring } from '@/lib/api/hooks/use-scoring';
+import { reachContext } from '@/lib/scoring';
 import { useStandings } from '@/lib/api/hooks/use-standings';
 import { useUserById } from '@/lib/api/hooks/use-users';
 import { groupPicks } from '@/lib/pick-state';
@@ -37,8 +38,6 @@ function LoadingState() {
   );
 }
 
-const NONE: string[] = [];
-
 export default function PersonPage({
   params,
 }: {
@@ -50,22 +49,26 @@ export default function PersonPage({
   const picksQuery = usePicks({ userId, year });
   const standingsQuery = useStandings(year);
   const { data: player } = useUserById(userId);
-  const { data: eliminatedTeams = NONE, isLoading: eliminatedLoading } = useEliminatedTeams(year);
+  const scoringQuery = useSeasonScoring(year);
   const picksData = picksQuery.data?.picks ?? NO_PICKS;
   const picksLoading = picksQuery.isLoading;
   const { data: standingsData = [], isLoading: standingsLoading } = standingsQuery;
 
-  const groups = React.useMemo(() => groupPicks(picksData, eliminatedTeams), [picksData, eliminatedTeams]);
+  const reach = React.useMemo(
+    () => reachContext(scoringQuery.data?.games ?? [], scoringQuery.data?.bracket ?? null),
+    [scoringQuery.data]
+  );
+  const groups = React.useMemo(() => groupPicks(picksData, reach), [picksData, reach]);
 
   const standings = standingsData;
 
-  const isLoading = picksLoading || standingsLoading || eliminatedLoading;
+  const isLoading = picksLoading || standingsLoading || scoringQuery.isLoading;
 
   const userInfo = standings.find(standing => standing.userId === userId);
   const isInFirstPlace = userInfo && hasSpread(standings) ? isFirstPlace(userInfo, standings) : false;
   const isInLastPlace = userInfo && hasSpread(standings) ? isLastPlace(userInfo, standings) : false;
 
-  const failedQuery = picksQuery.isError ? picksQuery : standingsQuery.isError ? standingsQuery : null;
+  const failedQuery = picksQuery.isError ? picksQuery : standingsQuery.isError ? standingsQuery : scoringQuery.isError ? scoringQuery : null;
 
   if (failedQuery) {
     return (
@@ -138,7 +141,8 @@ export default function PersonPage({
                     <PlayerGameCard
                       game={pick.game}
                       selectedWinningTeam={pick.winningTeam}
-                      eliminatedTeams={eliminatedTeams}
+                      losingTeam={pick.losingTeam}
+                      reach={reach}
                       pointsEarned={pick.pointsEarned === null ? null : Number(pick.pointsEarned)}
                       key={pick.id}
                     />
