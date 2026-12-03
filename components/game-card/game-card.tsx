@@ -1,9 +1,10 @@
 "use client";
 import { format } from "date-fns";
-import { Check, Clock, X } from "lucide-react";
+import { Check, Clock, Radio, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getRound, type CfpRound } from "@/lib/cfp";
+import { displayStatus, formatLiveStatus } from "@/lib/live";
 import { type PickState } from "@/lib/pick-state";
 import { type GameWithTeams, type Team } from "@/db/types";
 import SeasonLink from "@/components/season-link";
@@ -26,7 +27,7 @@ export type GameCardProps = {
   selection?: { teamId?: string; onSelect: (teamId: string) => void };
 };
 
-function Status({ game, pick }: { game: GameWithTeams; pick: GameCardProps["pick"] }) {
+function Status({ game, pick, selectionMode }: { game: GameWithTeams; pick: GameCardProps["pick"]; selectionMode?: boolean }) {
   const base = "flex items-center gap-1 text-xs";
   const date = format(new Date(game.gameDate), "EEE MMM d, h:mm a");
   switch (pick?.state) {
@@ -43,6 +44,14 @@ function Status({ game, pick }: { game: GameWithTeams; pick: GameCardProps["pick
       return <p className={cn(base, "font-bold text-miss")}><X aria-hidden className="size-4 shrink-0" />Lost</p>;
     case "undecided":
       return <p className={cn(base, "text-muted-foreground")}><Clock aria-hidden className="size-4 shrink-0" />Final, winner not posted</p>;
+  }
+  if (!selectionMode && displayStatus(game, new Date()) === "live") {
+    return (
+      <p className={cn(base, "font-bold")}>
+        <Radio aria-hidden className="size-4 shrink-0" />
+        Live: {formatLiveStatus(game, new Date())}
+      </p>
+    );
   }
   if (!pick && game.isComplete) return <p className={cn(base, "text-muted-foreground")}>Final</p>;
   return <p className={cn(base, "text-muted-foreground")}>{date}</p>;
@@ -100,7 +109,7 @@ export function GameCard({ game, href, pick, selection }: GameCardProps) {
           <span aria-hidden>Picked {pick.winner.abbreviation.trim() || pick.winner.name}</span>
         </p>
       )}
-      <Status game={game} pick={pick} />
+      <Status game={game} pick={pick} selectionMode={!!selection} />
     </>
   );
   // Dead styling (drained row, grayscale logo, "Out") lives in TeamRow and Status;
