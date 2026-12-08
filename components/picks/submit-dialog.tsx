@@ -13,6 +13,7 @@ import {
   DialogTitle
 } from "@/components/ui/dialog";
 import { TeamLogo } from "@/components/live/team-logo";
+import { Sticker } from "@/components/ui/sticker";
 import type { GameWithTeams, Team } from "@/db/types";
 import type { BracketResult } from "@/lib/api/bracket";
 import { getRound } from "@/lib/cfp";
@@ -33,25 +34,71 @@ type Props = {
   score: number | null;
 };
 
-type Line = { key: string; winner: Team | null; loser: Team | null };
+type Line = { key: string; winner: Team | null; loser: Team | null; detail?: string };
+
+const day = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
 
 // One pick: the winner up front with its logo, the beaten team trailing small and quiet.
-function PickRow({ winner, loser }: Omit<Line, "key">) {
-  if (!winner) return <li className="py-2 italic text-muted-foreground">No pick</li>;
+// Rows share the list's two columns (subgrid), so every "over" lines up down the list.
+function PickRow({ winner, loser, detail }: Omit<Line, "key">) {
+  if (!winner) return <li className="col-span-2 py-2 italic text-muted-foreground">No pick</li>;
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-      <span className="flex min-w-0 flex-1 basis-40 items-center gap-2">
+    <li className="col-span-2 grid grid-cols-subgrid items-center gap-x-3 py-2">
+      <span className="flex min-w-0 items-center gap-2">
         <TeamLogo url={winner.logoUrl ?? null} abbreviation={winner.abbreviation ?? "TBD"} />
         <strong className="min-w-0 [overflow-wrap:anywhere]">{winner.name}</strong>
       </span>
       {loser && (
-        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
           over
-          <TeamLogo url={loser.logoUrl ?? null} abbreviation={loser.abbreviation ?? "TBD"} className="size-6 opacity-70 [&_img]:size-4" />
-          <span className="[overflow-wrap:anywhere]">{loser.name}</span>
+          <TeamLogo url={loser.logoUrl ?? null} abbreviation={loser.abbreviation ?? "TBD"} className="size-6 shrink-0 opacity-70 [&_img]:size-4" />
+          <span className="min-w-0">{loser.name}</span>
         </span>
       )}
+      {detail && <span className="col-span-2 -mt-1 pl-10 text-sm text-muted-foreground">{detail}</span>}
     </li>
+  );
+}
+
+// The scroll area is one two-column grid; sections and lists pass it down so columns match across rounds.
+const SECTION = "col-span-2 grid grid-cols-subgrid";
+const LIST = "col-span-2 grid grid-cols-subgrid divide-y";
+
+function Heading({ sticker, children }: { sticker: "star" | "bowl"; children: string }) {
+  return (
+    <h3 className="col-span-2 flex items-center gap-2 font-display text-lg">
+      <Sticker variant={sticker} size="sm" />
+      {children}
+    </h3>
+  );
+}
+
+// The one loud moment: the champion's logo as a die-cut sticker with a trophy stuck on its corner.
+function ChampionBanner({ team, over, score }: { team: Team | undefined; over: Team | undefined; score: number | null }) {
+  return (
+    <div className="col-span-2 flex flex-col rounded-card border border-goldenrod bg-goldenrod/15">
+      {team && (
+        <div className="flex items-center gap-4 p-4">
+          <span className="relative shrink-0">
+            <TeamLogo
+              url={team.logoUrl ?? null}
+              abbreviation={team.abbreviation ?? "TBD"}
+              className="size-16 -rotate-6 border-4 border-paper shadow-[0_2px_0_rgb(17_24_39/0.25)] [&_img]:size-11"
+            />
+            <Sticker variant="trophy" className="absolute -right-3 -top-3" />
+          </span>
+          <div className="flex min-w-0 flex-col">
+            <span className="text-sm text-muted-foreground">Your champion</span>
+            <strong className="font-display text-2xl leading-tight [overflow-wrap:anywhere]">{team.name}</strong>
+            {over && <span className="text-sm text-muted-foreground">over {over.name} in the title game</span>}
+          </div>
+        </div>
+      )}
+      <div className="flex items-baseline justify-between gap-3 border-t border-goldenrod/60 rounded-b-card bg-paper/60 px-4 py-2">
+        <span className="text-sm">Tiebreaker: title game points</span>
+        <strong className="font-display text-2xl tabular-nums">{score ?? "-"}</strong>
+      </div>
+    </div>
   );
 }
 
@@ -62,7 +109,7 @@ export function SubmitDialog({ open, onOpenChange, onConfirm, submitting, error,
     const id = winnerOf.get(g.id);
     const winner = [g.homeTeam, g.awayTeam].find((t) => t?.id === id) ?? null;
     const loser = winner ? ([g.homeTeam, g.awayTeam].find((t) => t && t.id !== id) ?? null) : null;
-    return { key: g.id, winner, loser };
+    return { key: g.id, winner, loser, detail: `${g.name ?? "Bowl game"}, ${day.format(new Date(g.gameDate))}` };
   });
   const winners = bracket ? playerBracket(bracket, picks) : {};
   const rounds = bracket
@@ -82,6 +129,9 @@ export function SubmitDialog({ open, onOpenChange, onConfirm, submitting, error,
     : [];
   const champion = bracket ? bracket.slots.find((s) => s.slot === 11) : undefined;
   const championTeam = champion ? bracket!.teams[winnerOf.get(champion.game.id) ?? ""] : undefined;
+  const finalist = bracket && championTeam ? bracket.teams[pickedLoser(bracket.slots, winners, 11) ?? ""] : undefined;
+  // The banner shows the title game, so it isn't listed again as a round.
+  const listed = championTeam ? rounds.filter((r) => !r.lines.some((l) => l.key === champion!.game.id)) : rounds;
 
   return (
     <Dialog open={open} onOpenChange={(next) => !submitting && onOpenChange(next)}>
@@ -90,34 +140,19 @@ export function SubmitDialog({ open, onOpenChange, onConfirm, submitting, error,
           <DialogTitle className="font-display text-2xl">Submit your picks?</DialogTitle>
           <DialogDescription className="text-base font-bold text-ink">Picks are final once you submit.</DialogDescription>
         </DialogHeader>
-        <div className="flex min-h-0 flex-col gap-5 overflow-y-auto pr-1 text-base">
-          {(championTeam || score !== null) && (
-            <div className="flex items-center gap-4 rounded-card border bg-secondary p-4">
-              {championTeam && (
-                <TeamLogo url={championTeam.logoUrl ?? null} abbreviation={championTeam.abbreviation ?? "TBD"} className="size-14 [&_img]:size-10" />
-              )}
-              <div className="flex min-w-0 flex-col">
-                {championTeam && (
-                  <>
-                    <span className="text-sm text-muted-foreground">Champion</span>
-                    <strong className="font-display text-xl [overflow-wrap:anywhere]">{championTeam.name}</strong>
-                  </>
-                )}
-                <span className="text-sm">Tiebreaker: <strong className="text-base tabular-nums">{score ?? "-"}</strong> points in the title game</span>
-              </div>
-            </div>
-          )}
-          {rounds.map((r) => (
-            <section key={r.heading} aria-label={r.heading}>
-              <h3 className="font-display text-lg">{r.heading}</h3>
-              <ul className="divide-y">
+        <div className="-mx-6 grid min-h-0 grid-cols-[minmax(0,1fr)_fit-content(50%)] auto-rows-max content-start gap-x-3 gap-y-5 overflow-y-auto border-y px-6 py-4 text-base">
+          {(championTeam || score !== null) && <ChampionBanner team={championTeam} over={finalist} score={score} />}
+          {listed.map((r) => (
+            <section key={r.heading} aria-label={r.heading} className={SECTION}>
+              <Heading sticker="star">{r.heading}</Heading>
+              <ul className={LIST}>
                 {r.lines.map(({ key, ...l }) => <PickRow key={key} {...l} />)}
               </ul>
             </section>
           ))}
-          <section aria-label="Bowl games">
-            <h3 className="font-display text-lg">Bowl games</h3>
-            <ul className="divide-y">
+          <section aria-label="Bowl games" className={SECTION}>
+            <Heading sticker="bowl">Bowl games</Heading>
+            <ul className={LIST}>
               {bowlLines.map(({ key, ...l }) => <PickRow key={key} {...l} />)}
             </ul>
           </section>
