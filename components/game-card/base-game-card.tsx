@@ -25,14 +25,14 @@ export const genericTeam: Team = {
 };
 
 // Shared components
-const PickIndicator = ({ status }: { status: GameStatus }) => {
+const PickIndicator = ({ status, position }: { status: GameStatus; position: 'left' | 'right' }) => {
   if (status === 'none') return null;
   
   const color = status === 'correct' ? '#22C55E' : status === 'incorrect' ? '#EF4444' : '#000000';
   const icon = status === 'incorrect' ? <X className="w-5 h-5 text-white" /> : <Check className="w-5 h-5 text-white" />;
 
   return (
-    <div className="absolute -top-3 -left-3 z-20">
+    <div className={`absolute -top-3 ${position === 'left' ? '-left-3' : '-right-3'} z-20`}>
       <div className="relative w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: color }}>
         {icon}
       </div>
@@ -191,7 +191,7 @@ export function BaseGameCard({
         style={{ background: rightGradient }}
       />
 
-      {status !== 'none' && <PickIndicator status={status} />}
+      {status !== 'none' && <PickIndicator status={status} position={selectedTeamId === rightTeam.id ? 'right' : 'left'} />}
       
       {selectable && (
         <>
