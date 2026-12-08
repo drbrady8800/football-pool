@@ -27,7 +27,7 @@ const input = (o: Partial<ReceiptInput> = {}): ReceiptInput => ({
 test("subject and the fixed receipt lines", () => {
   const r = buildPickReceipt(input());
   assert.equal(r.subject, "Your 2026 picks — George's Football Pool");
-  assert.ok(r.text.includes("Your picks are final. Keep this email as your receipt."));
+  assert.ok(!r.text.includes("Keep this email"));
   assert.ok(r.text.includes("Tiebreaker: 52 total points in the title game"));
   assert.ok(r.text.includes("Champion: Ohio St over Notre Dame"));
   assert.ok(r.text.includes("https://georgesfootballpool.com/picks?year=2026"));
@@ -36,20 +36,14 @@ test("subject and the fixed receipt lines", () => {
 
 test("bowls come out in kickoff order with the opponent", () => {
   const { text } = buildPickReceipt(input());
-  assert.ok(text.indexOf("Cure Bowl") < text.indexOf("Boca Raton Bowl"));
-  assert.ok(text.includes("Cure Bowl, Dec 13: Ohio over Jacksonville St"));
+  assert.ok(text.indexOf("Ohio over Jacksonville St") < text.indexOf("James Madison over Western Ky"));
+  assert.ok(!text.includes("Cure Bowl"));
 });
 
 test("submitted time is shown in US Eastern", () => {
   const { text } = buildPickReceipt(input({ submittedAt: new Date("2026-12-10T04:30:00Z") }));
   assert.ok(text.includes("Dec 9, 2026"));
   assert.ok(text.includes("11:30 PM ET"));
-});
-
-test("a bowl with no name falls back", () => {
-  const { text } = buildPickReceipt(input({ bowls: [{ kickoff: new Date("2026-12-13T19:00:00Z"), name: null, ...over("Ohio", "Toledo") }] }));
-  assert.ok(text.includes("Bowl game"));
-  assert.ok(!text.includes("null"));
 });
 
 test("html escapes names", () => {

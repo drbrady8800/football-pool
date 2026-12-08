@@ -16,7 +16,6 @@ export type ReceiptInput = {
 export type ReceiptEmail = { subject: string; text: string; html: string };
 
 const SITE = "https://georgesfootballpool.com";
-const FINAL_LINE = "Your picks are final. Keep this email as your receipt.";
 const ROUND_LABEL: Record<CfpRound, string> = {
   first: "First round",
   quarterfinal: "Quarterfinals",
@@ -25,7 +24,6 @@ const ROUND_LABEL: Record<CfpRound, string> = {
 };
 const ZONE = "America/New_York";
 const longDate = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, month: "short", day: "numeric", year: "numeric" });
-const shortDate = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, month: "short", day: "numeric" });
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hour: "numeric", minute: "2-digit" });
 
 const escapeHtml = (s: string) =>
@@ -42,9 +40,8 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
   const subject = `Your ${season} picks — George's Football Pool`;
   const when = `${longDate.format(submittedAt)} at ${clock.format(submittedAt)} ET`;
   const link = `${SITE}/picks?year=${season}`;
-  const bowls = [...input.bowls]
-    .sort((a, b) => a.kickoff.getTime() - b.kickoff.getTime())
-    .map((b) => ({ ...b, detail: `${b.name ?? "Bowl game"}, ${shortDate.format(b.kickoff)}` }));
+  // Bowls are listed in kickoff order, as on the site.
+  const bowls = [...input.bowls].sort((a, b) => a.kickoff.getTime() - b.kickoff.getTime());
   const rounds = listedRounds(input.rounds);
   const hasPlayoff = rounds.length > 0 || champion !== null;
   const intro = `Hi ${playerName}, here are the picks you submitted on ${when}.`;
@@ -53,7 +50,6 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
 
   const text = [
     intro,
-    FINAL_LINE,
     "",
     ...(champion ? [`Champion: ${over(champion)}`] : []),
     tiebreakerLine,
@@ -62,7 +58,7 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
       : []),
     "",
     "BOWL GAMES",
-    ...bowls.map((b) => `  ${b.detail}: ${over(b)}`),
+    ...bowls.map((b) => `  ${over(b)}`),
     "",
     `View your picks: ${link}`
   ].join("\n");
@@ -92,17 +88,14 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 4px;"><tr>` +
     `<td style="padding-right:8px;vertical-align:middle;">${sticker(icon, 22)}</td>` +
     `<td style="vertical-align:middle;font-size:18px;line-height:1.3;font-weight:700;color:${ink};">${e(label)}</td></tr></table>`;
-  // Bowl name and date go on their own line under the pick, as in the dialog, so phones don't squeeze the names.
-  const row = (p: ReceiptPick, detail?: string, first = false) => {
+  const row = (p: ReceiptPick, first = false) => {
     const top = first ? "" : `border-top:1px solid ${rule};`;
-    const bottom = detail ? "2px" : "10px";
     return (
-      `<tr><td width="40"${detail ? ' rowspan="2"' : ""} style="${top}padding:10px 8px 10px 0;vertical-align:middle;">${logo(p.pick, 32)}</td>` +
-      `<td style="${top}padding:10px 12px ${bottom} 0;vertical-align:middle;font-size:16px;color:${ink};"><strong>${e(p.pick.name)}</strong></td>` +
-      `<td width="44%" style="${top}padding:10px 0 ${bottom};vertical-align:middle;font-size:14px;color:${muted};">` +
+      `<tr><td width="40" style="${top}padding:10px 8px 10px 0;vertical-align:middle;">${logo(p.pick, 32)}</td>` +
+      `<td style="${top}padding:10px 12px 10px 0;vertical-align:middle;font-size:16px;color:${ink};"><strong>${e(p.pick.name)}</strong></td>` +
+      `<td width="44%" style="${top}padding:10px 0;vertical-align:middle;font-size:14px;color:${muted};">` +
       `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:6px;color:${muted};font-size:14px;">over</td>` +
-      `<td style="padding-right:6px;">${logo(p.opponent, 22, true)}</td><td style="color:${muted};font-size:14px;">${e(p.opponent.name)}</td></tr></table></td></tr>` +
-      (detail ? `<tr><td colspan="2" style="padding:0 0 10px;font-size:13px;line-height:1.4;color:${muted};">${e(detail)}</td></tr>` : "")
+      `<td style="padding-right:6px;">${logo(p.opponent, 22, true)}</td><td style="color:${muted};font-size:14px;">${e(p.opponent.name)}</td></tr></table></td></tr>`
     );
   };
   const list = (rows: string[]) =>
@@ -135,11 +128,10 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
 <tr><td style="padding:28px 24px;font-family:${font};color:${ink};">
 <p style="margin:0 0 4px;font-size:13px;color:${muted};">George's Football Pool</p>
 <h1 style="margin:0 0 16px;font-size:26px;line-height:1.25;color:${ink};">Your ${season} picks</h1>
-<p style="margin:0 0 8px;font-size:15px;line-height:1.5;">${e(intro)}</p>
-<p style="margin:0;font-size:15px;line-height:1.5;font-weight:700;color:${ballpoint};">${e(FINAL_LINE)}</p>
+<p style="margin:0;font-size:15px;line-height:1.5;">${e(intro)}</p>
 ${banner}
-${rounds.map((r) => heading(ROUND_LABEL[r.round], "star") + list(r.picks.map((p, i) => row(p, undefined, i === 0)))).join("\n")}
-${bowls.length ? heading("Bowl games", "bowl") + list(bowls.map((b, i) => row(b, b.detail, i === 0))) : ""}
+${rounds.map((r) => heading(ROUND_LABEL[r.round], "star") + list(r.picks.map((p, i) => row(p, i === 0)))).join("\n")}
+${bowls.length ? heading("Bowl games", "bowl") + list(bowls.map((b, i) => row(b, i === 0))) : ""}
 <p style="margin:28px 0 0;"><a href="${e(link)}" style="display:inline-block;background:${ballpoint};color:#FFFFFF;text-decoration:none;font-weight:700;font-size:15px;padding:12px 18px;border-radius:8px;">View your picks</a></p>
 <p style="margin:12px 0 0;font-size:12px;color:${muted};">${e(link)}</p>
 </td></tr></table>
