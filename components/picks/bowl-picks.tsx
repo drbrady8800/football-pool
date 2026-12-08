@@ -13,7 +13,8 @@ type Props = {
   onPick: (gameId: string, teamId: string) => void;
 };
 
-export const GRID = "grid grid-cols-1 lg:grid-cols-2 gap-6 easy:grid-cols-1";
+// One full-width card per row at every width (owner, 2026-12-07).
+export const GRID = "grid grid-cols-1 gap-6";
 
 // The pick-card for one game: tapping a team saves it; after the lock it shows the pick instead.
 export function PickCard({
