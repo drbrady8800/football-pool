@@ -74,7 +74,7 @@ export function EasyModeOffer({ current, next }: { current: boolean; next: strin
           <ErrorState message={error} />
         </div>
       )}
-      <p className="mt-4 text-muted-foreground">You can change this any time in your account menu.</p>
+      <p className="mt-4 text-muted-foreground">You can change this any time with the Bigger text button at the top of the page.</p>
       <a
         href={next}
         className="mt-2 inline-flex min-h-11 items-center font-medium text-pen underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pen"

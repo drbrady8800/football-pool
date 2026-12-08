@@ -146,6 +146,9 @@ export function useSubmitPicks(season: number) {
       if (e instanceof ApiError && (e.code === "already_submitted" || e.code === "locked" || e.code === "not_open" || e.code === "incomplete")) {
         client.invalidateQueries({ queryKey: queryKeys.picks.me(season) });
       }
+      // Submitted elsewhere: a full load, as after a successful submit, so Next's router cache
+      // drops links it cached as redirects to /picks.
+      if (e instanceof ApiError && e.code === "already_submitted") window.location.reload();
     }
   });
 }
