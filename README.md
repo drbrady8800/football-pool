@@ -58,6 +58,10 @@ Names only. Never commit values. `.env.example` lists the same names.
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key. The build fails without it. |
 | `CLERK_SECRET_KEY` | Clerk secret key. Server only. |
 | `ADMIN_EMAILS` | Comma-separated emails of pool admins (`lib/server/viewer.ts`). |
+| `EMAIL_PROVIDER` | Optional, default `log`: receipts are printed to the server log and not sent. `resend` sends them; set it in Production only. |
+| `RESEND_API_KEY` | Resend API key (sending access for georgesfootballpool.com). Server only. Without it, `resend` falls back to `log`. |
+| `EMAIL_FROM` | Optional, default `George's Football Pool <picks@georgesfootballpool.com>`. |
+| `EMAIL_REPLY_TO` | Optional: where replies to a receipt go. |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Sign-in page. `/sign-in`. |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | Where sign-in goes when there is no return page. `/continue`. |
 | `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | Where sign-up goes when there is no return page. `/continue`. |
@@ -133,6 +137,10 @@ Everyone's picks are hidden until the first game of the season kicks off (a bowl
 Players pick on `/picks`: one tap per game, saved as they go, with progress and a countdown. The playoff fills forward: a tapped team appears in its next-round game. Changing an earlier pick removes the later picks that no longer fit and says which. The tiebreaker comes last. Everything locks when the season's first game kicks off (the server refuses later saves). A pick made on the site is never replaced by a CSV upload; CSV stays on `/admin` for bulk entry.
 
 After signing in or choosing a player, someone with no picks in an open season goes straight to `/picks` (through `/continue`); everyone else goes back where they were.
+
+### Email receipts
+
+When a player submits their picks on the site, they get one email with the whole sheet (bowls, playoff bracket, champion, tiebreaker), built from what is saved (`db/utils/pick-receipt.ts`, `lib/email/receipt.ts`). It is sent after the response, so a failed email never affects the submit; `pick_submissions.receipt_sent_at` records a delivered receipt. CSV sheets get no automatic receipt. On `/admin`, **Email receipt** sends a submitted player's receipt again for the current season. Sending goes through Resend from the verified domain georgesfootballpool.com (free tier: 100 emails a day).
 
 ## Bracket
 
