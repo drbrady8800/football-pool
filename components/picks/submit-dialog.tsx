@@ -34,13 +34,11 @@ type Props = {
   score: number | null;
 };
 
-type Line = { key: string; winner: Team | null; loser: Team | null; detail?: string };
-
-const day = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+type Line = { key: string; winner: Team | null; loser: Team | null };
 
 // One pick: the winner up front with its logo, the beaten team trailing small and quiet.
 // Rows share the list's two columns (subgrid), so every "over" lines up down the list.
-function PickRow({ winner, loser, detail }: Omit<Line, "key">) {
+function PickRow({ winner, loser }: Omit<Line, "key">) {
   if (!winner) return <li className="col-span-2 py-2 italic text-muted-foreground">No pick</li>;
   return (
     <li className="col-span-2 grid grid-cols-subgrid items-center gap-x-3 py-2">
@@ -55,7 +53,6 @@ function PickRow({ winner, loser, detail }: Omit<Line, "key">) {
           <span className="min-w-0">{loser.name}</span>
         </span>
       )}
-      {detail && <span className="col-span-2 -mt-1 pl-10 text-sm text-muted-foreground">{detail}</span>}
     </li>
   );
 }
@@ -109,7 +106,7 @@ export function SubmitDialog({ open, onOpenChange, onConfirm, submitting, error,
     const id = winnerOf.get(g.id);
     const winner = [g.homeTeam, g.awayTeam].find((t) => t?.id === id) ?? null;
     const loser = winner ? ([g.homeTeam, g.awayTeam].find((t) => t && t.id !== id) ?? null) : null;
-    return { key: g.id, winner, loser, detail: `${g.name ?? "Bowl game"}, ${day.format(new Date(g.gameDate))}` };
+    return { key: g.id, winner, loser };
   });
   const winners = bracket ? playerBracket(bracket, picks) : {};
   const rounds = bracket
