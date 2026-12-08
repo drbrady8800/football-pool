@@ -235,6 +235,13 @@
   font-size: clamp(2.75rem, 9vw, 5.5rem);
 }
 
+/* LockCountdown hero digits: fixed-width numerals, so the clock never shifts as it ticks. */
+@utility clock-digits {
+  font-size: clamp(2.25rem, 11vw, 3.75rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Nav labels: Semibold 13px, never below the easy-mode 18px floor. */
 @utility text-nav {
   font-size: max(0.8125rem, var(--text-xs));

@@ -2,17 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
 import { Clock } from "lucide-react";
 
-import { formatCountdown, type PicksWindow } from "@/lib/pick-lock";
+import { countdownParts, formatCountdown, type PicksWindow } from "@/lib/pick-lock";
+import { cn } from "@/lib/utils";
 
 const KEYS = ["picks", "bracket", "standings", "scoring"];
 const MAX_RETRIES = 6;
 
-// One line: "Picks lock in 3 days 4 hours". Ticks each minute, each second in the last minute.
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// The picks-lock clock, ticking every second. "hero": the lock time over four big units (days, hours,
+// minutes, seconds), for cards with room. "compact": one line, for bars and tight spots.
+// Screen readers get the minute-level sentence from formatCountdown, never the per-second digits.
 // At zero it refetches what the lock reveals and, while the server still says "open" (client clock
 // ahead), retries with a growing pause, at most MAX_RETRIES times.
-export function LockCountdown({ window }: { window: PicksWindow }) {
+export function LockCountdown({ window, size = "compact", className }: { window: PicksWindow; size?: "hero" | "compact"; className?: string }) {
   const client = useQueryClient();
   const [now, setNow] = useState<Date | null>(null);
   const { season, state, locksAt } = window;
@@ -22,12 +28,13 @@ export function LockCountdown({ window }: { window: PicksWindow }) {
     if (state !== "open" || locksAt === null) return;
     const at = new Date(locksAt).getTime();
     let timer: ReturnType<typeof setTimeout>;
+    // Wake just after each whole second before the lock, so the seconds digit never skips or lags.
     const tick = () => {
       const t = new Date();
       setNow(t);
       const left = at - t.getTime();
       if (left <= 0) return;
-      timer = setTimeout(tick, left <= 60_000 ? 1000 : Math.min(60_000, left - 59_000));
+      timer = setTimeout(tick, (left % 1000 || 1000) + 15);
     };
     tick();
     return () => clearTimeout(timer);
@@ -48,11 +55,68 @@ export function LockCountdown({ window }: { window: PicksWindow }) {
   }, [lockedByClock, client, season]);
 
   if (state === "none" || locksAt === null) return null;
-  const text = state === "locked" ? "Picks are locked" : now === null ? "" : formatCountdown(new Date(locksAt), now);
+  const lockAt = new Date(locksAt);
+  const locked = state === "locked" || lockedByClock;
+  // Until mounted (server render, first client render) the digits are dashes, so nothing mismatches.
+  const parts = now === null ? null : countdownParts(lockAt, now);
+  const spoken = locked ? "Picks are locked" : now === null ? "" : formatCountdown(lockAt, now);
+
+  if (size === "compact") {
+    const digits = parts === null ? "--h --m --s" : `${parts.days > 0 ? `${parts.days}d ` : ""}${pad(parts.hours)}h ${pad(parts.minutes)}m ${pad(parts.seconds)}s`;
+    return (
+      <p role="timer" aria-live="off" className={cn("flex flex-wrap items-center gap-x-2 text-base text-ink", className)}>
+        <Clock className="size-4 shrink-0" aria-hidden="true" />
+        {locked ? (
+          <span className="font-semibold">Picks are locked</span>
+        ) : (
+          <span aria-hidden="true">
+            Picks lock in <span className="font-semibold tabular-nums">{digits}</span>
+          </span>
+        )}
+        {!locked && <span className="sr-only">{spoken}</span>}
+      </p>
+    );
+  }
+
+  if (locked) {
+    return (
+      <p role="timer" aria-live="off" className={cn("flex items-center gap-2 text-lg font-semibold text-ink", className)}>
+        <Clock className="size-5 shrink-0" aria-hidden="true" />
+        Picks are locked
+      </p>
+    );
+  }
+
+  const units = [
+    { value: parts?.days, label: parts?.days === 1 ? "day" : "days", digits: (n: number) => String(n) },
+    { value: parts?.hours, label: parts?.hours === 1 ? "hour" : "hours", digits: pad },
+    { value: parts?.minutes, label: "min", digits: pad },
+    { value: parts?.seconds, label: "sec", digits: pad }
+  ];
   return (
-    <p role="timer" aria-live="off" className="flex items-center gap-2 text-base tabular-nums text-ink">
-      <Clock className="size-4 shrink-0" aria-hidden="true" />
-      <span>{text}</span>
-    </p>
+    <div role="timer" aria-live="off" className={cn("flex w-full max-w-lg flex-col gap-2", className)}>
+      <p className="flex items-center gap-2 text-base font-medium text-ink">
+        <Clock className="size-4 shrink-0" aria-hidden="true" />
+        {/* The date only after mount: the server doesn't know the visitor's time zone. */}
+        <span>{now === null ? "Picks lock soon" : `Picks lock ${format(lockAt, "EEEE, MMMM d 'at' h:mm a")}`}</span>
+      </p>
+      {/* One readout, so it stays one row in easy mode too (flex, not a grid of cards). */}
+      <div aria-hidden="true" className="flex divide-x divide-line rounded-control bg-chalk py-3">
+        {units.map(({ value, label, digits }, i) => (
+          <div key={i} className="flex min-w-0 flex-1 basis-0 flex-col items-center gap-1 px-1">
+            <span
+              className={cn(
+                "clock-digits font-display",
+                value === undefined ? "text-muted-foreground" : i === 3 ? "text-pen" : "text-ink"
+              )}
+            >
+              {value === undefined ? "--" : digits(value)}
+            </span>
+            <span className="text-sm text-muted-foreground">{value === undefined ? " " : label}</span>
+          </div>
+        ))}
+      </div>
+      <span className="sr-only">{spoken}</span>
+    </div>
   );
 }
