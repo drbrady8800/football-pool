@@ -33,7 +33,10 @@ export function PlayersSection() {
   const receipt = useEmailReceipt();
   const sendReceipt = (player: AdminPlayer) =>
     receipt.mutate(player.id, {
-      onSuccess: () => toast({ title: "Receipt sent", description: `Emailed ${player.name.trim()} a copy of their picks.`, variant: "success" }),
+      onSuccess: (outcome) =>
+        outcome === "logged"
+          ? toast({ title: "Receipt not sent", description: "Email is in log mode on this site: the receipt was written to the server log only.", variant: "destructive" })
+          : toast({ title: "Receipt sent", description: `Emailed ${player.name.trim()} a copy of their picks.`, variant: "success" }),
       onError: (e) => toast({ title: "Receipt not sent", description: e.message, variant: "destructive" })
     });
   const router = useRouter();
