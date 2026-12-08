@@ -25,7 +25,7 @@ export default function LeaderboardPage() {
       <PageHeading title="Leaderboard" />
       {totalGames > 0 && (
         // Side by side even on phones, each with a short label, so the standings start higher.
-        <div className="grid grid-cols-2 gap-3 sm:flex">
+        <div className="grid grid-cols-2 gap-3 easy:grid-cols-1 sm:flex">
           <div className="flex min-w-0 flex-col gap-1">
             <span id="lb-sort" className="text-sm text-muted-foreground">Sort by</span>
             <Select value={sortBy} onValueChange={(value: 'total' | 'max') => setSortBy(value)}>
