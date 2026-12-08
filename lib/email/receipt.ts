@@ -11,7 +11,8 @@ export type ReceiptInput = {
   bowls: ReceiptBowl[];
   rounds: ReceiptRound[];
   champion: ReceiptPick | null; // the title game pick: champion over finalist
-  tiebreaker: number;
+  tiebreaker: number | null; // null when no tiebreaker was entered (some CSV sheets)
+  fromCsv?: boolean; // the sheet came from an imported CSV, so its date is the import, not the player's submit
 };
 export type ReceiptEmail = { subject: string; text: string; html: string };
 
@@ -36,7 +37,7 @@ const logoSrc = (t: ReceiptTeam) => (t.logo && /^https?:\/\//.test(t.logo) ? t.l
 const listedRounds = (rounds: ReceiptRound[]) => rounds.filter((r) => r.round !== "championship" && r.picks.length > 0);
 
 export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
-  const { playerName, season, submittedAt, champion, tiebreaker } = input;
+  const { playerName, season, submittedAt, champion, tiebreaker, fromCsv } = input;
   const subject = `Your ${season} picks — George's Football Pool`;
   const when = `${longDate.format(submittedAt)} at ${clock.format(submittedAt)} ET`;
   const link = `${SITE}/picks?year=${season}`;
@@ -44,8 +45,8 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
   const bowls = [...input.bowls].sort((a, b) => a.kickoff.getTime() - b.kickoff.getTime());
   const rounds = listedRounds(input.rounds);
   const hasPlayoff = rounds.length > 0 || champion !== null;
-  const intro = `Hi ${playerName}, here are the picks you submitted on ${when}.`;
-  const tiebreakerLine = `Tiebreaker: ${tiebreaker} total points in the title game`;
+  const intro = fromCsv ? `Hi ${playerName}, here are the picks we have on file for you.` : `Hi ${playerName}, here are the picks you submitted on ${when}.`;
+  const tiebreakerLine = tiebreaker === null ? "Tiebreaker: not entered" : `Tiebreaker: ${tiebreaker} total points in the title game`;
   const over = (p: ReceiptPick) => `${p.pick.name} over ${p.opponent.name}`;
 
   const text = [
@@ -78,7 +79,7 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
     const box = `width:${size}px;height:${size}px;border-radius:50%;border:1px solid ${rule};background:#FFFFFF;`;
     const src = logoSrc(t);
     if (!src) {
-      return `<div style="${box}background:${rule};text-align:center;line-height:${size}px;font-size:${Math.round(size / 3)}px;font-weight:700;color:#374151;">${e((t.abbreviation ?? t.name).slice(0, 3))}</div>`;
+      return `<div style="${box}background:${rule};text-align:center;line-height:${size}px;font-size:${Math.round(size / 3)}px;font-weight:700;color:#374151;">${e((t.abbreviation || t.name).slice(0, 3))}</div>`;
     }
     const img = Math.round(size * 0.72);
     const pad = Math.floor((size - img) / 2) - 1;
@@ -107,7 +108,7 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
         `<div style="width:64px;height:64px;border-radius:50%;background:#FFFFFF;border:4px solid #FFFFFF;box-shadow:0 2px 0 rgba(17,24,39,0.25);">` +
         (logoSrc(champion.pick)
           ? `<img src="${e(logoSrc(champion.pick)!)}" width="46" height="46" alt="" style="display:block;border:0;margin:9px auto 0;width:46px;height:46px;object-fit:contain;">`
-          : `<div style="text-align:center;line-height:64px;font-size:20px;font-weight:700;color:#374151;">${e((champion.pick.abbreviation ?? champion.pick.name).slice(0, 3))}</div>`) +
+          : `<div style="text-align:center;line-height:64px;font-size:20px;font-weight:700;color:#374151;">${e((champion.pick.abbreviation || champion.pick.name).slice(0, 3))}</div>`) +
         `</div></td>` +
         `<td style="padding:16px;vertical-align:middle;color:${ink};">` +
         `<div style="font-size:14px;color:${muted};">Your champion</div>` +
@@ -118,7 +119,7 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
     `<tr><td colspan="3" style="${champion ? `border-top:1px solid ${goldenrod};` : ""}padding:10px 16px;background:#FFFFFF;border-radius:0 0 12px 12px;">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>` +
     `<td style="font-size:14px;color:${ink};">Tiebreaker: title game points</td>` +
-    `<td align="right" style="font-size:26px;font-weight:700;color:${ink};">${tiebreaker}</td></tr></table></td></tr></table>`;
+    `<td align="right" style="font-size:26px;font-weight:700;color:${ink};">${tiebreaker ?? "-"}</td></tr></table></td></tr></table>`;
 
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(subject)}</title></head>

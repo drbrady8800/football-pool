@@ -81,7 +81,8 @@ export async function sendPickReceipt(userId: string, season: number, opts: { fo
       bowls,
       rounds,
       champion,
-      tiebreaker: score?.score ?? 0
+      tiebreaker: score?.score ?? null,
+      fromCsv: row.source === "csv"
     });
     const result = await sendEmail({ to: row.email, ...receipt });
     if (!result.ok) {
@@ -89,7 +90,12 @@ export async function sendPickReceipt(userId: string, season: number, opts: { fo
       return "failed";
     }
     if (result.provider === "log") return "logged";
-    await db.update(pickSubmissions).set({ receiptSentAt: new Date() }).where(eq(pickSubmissions.id, row.submissionId));
+    // The email is already out: a failed stamp is logged, not reported as a failed send (that would invite a duplicate).
+    try {
+      await db.update(pickSubmissions).set({ receiptSentAt: new Date() }).where(eq(pickSubmissions.id, row.submissionId));
+    } catch (error) {
+      console.error(`Pick receipt sent but not recorded for player ${userId} (season ${season}):`, error);
+    }
     return "sent";
   } catch (error) {
     console.error(`Pick receipt failed for player ${userId} (season ${season}):`, error);

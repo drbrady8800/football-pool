@@ -132,7 +132,8 @@ export function PlayersSection() {
                       variant="ghost"
                       className="h-11 shrink-0"
                       onClick={() => sendReceipt(player)}
-                      disabled={receipt.isPending && receipt.variables === player.id}
+                      // One mutation serves every row: lock them all while a send is in flight, so none can double-send.
+                      disabled={receipt.isPending}
                       aria-busy={receipt.isPending && receipt.variables === player.id}
                       aria-label={`Email ${player.name.trim()} a receipt of their picks`}
                     >

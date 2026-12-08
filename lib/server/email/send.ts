@@ -17,7 +17,9 @@ export async function sendEmail(email: OutgoingEmail): Promise<SendResult> {
     console.warn(config.warning);
   }
   if (config.provider === "log") {
-    console.info(`[email:log] to=${email.to} subject="${email.subject}"\n${email.text}`);
+    // Full body only off Vercel (local dev); on a deployed site, keep player emails and picks out of the logs.
+    const to = email.to.replace(/^(.).*@/, "$1***@");
+    console.info(process.env.VERCEL ? `[email:log] to=${to} subject="${email.subject}"` : `[email:log] to=${email.to} subject="${email.subject}"\n${email.text}`);
     return { ok: true, provider: "log" };
   }
   try {

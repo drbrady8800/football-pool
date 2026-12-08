@@ -68,3 +68,10 @@ test("logos: absolute urls go to https; relative ones fall back to initials", ()
   assert.ok(!relative.includes("placeholder-logo"));
   assert.ok(relative.includes(">OHI<"));
 });
+
+test("csv sheets and a missing tiebreaker get honest wording", () => {
+  const { text } = buildPickReceipt(input({ fromCsv: true, tiebreaker: null }));
+  assert.ok(text.includes("picks we have on file"));
+  assert.ok(!text.includes("submitted on"));
+  assert.ok(text.includes("Tiebreaker: not entered"));
+});
