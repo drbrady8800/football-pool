@@ -23,43 +23,42 @@ export default function LeaderboardPage() {
   return (
     <PageShell>
       <PageHeading title="Leaderboard" />
-      {totalGames > 0 && <div className="flex flex-col gap-2 sm:flex-row">
-            
-            <Select
-              value={sortBy}
-              onValueChange={(value: 'total' | 'max') => setSortBy(value)}
-            >
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Sort by" />
+      {totalGames > 0 && (
+        // Side by side even on phones, each with a short label, so the standings start higher.
+        <div className="grid grid-cols-2 gap-3 sm:flex">
+          <div className="flex min-w-0 flex-col gap-1">
+            <span id="lb-sort" className="text-sm text-muted-foreground">Sort by</span>
+            <Select value={sortBy} onValueChange={(value: 'total' | 'max') => setSortBy(value)}>
+              <SelectTrigger aria-labelledby="lb-sort" className="w-full sm:w-[180px]">
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="total">Total Points</SelectItem>
-                <SelectItem value="max">Max Points</SelectItem>
+                <SelectItem value="total">Total points</SelectItem>
+                <SelectItem value="max">Max points</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span id="lb-games" className="text-sm text-muted-foreground">Games counted</span>
             <Select
               value={gameCount?.toString() || "-1"}
-              onValueChange={(value) => {
-                if (value === "-1") {
-                  setGameCount(undefined)
-                  return
-                }
-                setGameCount(parseInt(value))
-              }}
+              onValueChange={(value) => setGameCount(value === "-1" ? undefined : parseInt(value))}
             >
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Select game count" />
+              <SelectTrigger aria-labelledby="lb-games" className="w-full sm:w-[180px]">
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {Array.from({ length: totalGames - 1 }, (_, i) => i + 1).map((num) => (
                   <SelectItem key={num} value={num.toString()}>
-                    {num > 1 ? `First ${num} Games` : "First Game"}
+                    {num > 1 ? `First ${num} games` : "First game"}
                   </SelectItem>
                 ))}
-                <SelectItem value="-1">All Games</SelectItem>
+                <SelectItem value="-1">All games</SelectItem>
               </SelectContent>
             </Select>
-      </div>}
+          </div>
+        </div>
+      )}
       <Leaderboard gameCount={gameCount} sortBy={sortBy} />
     </PageShell>
   )
