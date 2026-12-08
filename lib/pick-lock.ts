@@ -58,3 +58,9 @@ export function formatCountdown(locksAt: Date, now: Date): string {
     : [plural(mins, "minute")];
   return `Picks lock in ${parts.filter(Boolean).join(" ")}`;
 }
+
+// The clock's digits: whole days, hours, minutes and seconds left (all zero once locked).
+export function countdownParts(locksAt: Date, now: Date): { days: number; hours: number; minutes: number; seconds: number } {
+  const total = Math.max(0, Math.floor((locksAt.getTime() - now.getTime()) / 1000));
+  return { days: Math.floor(total / 86_400), hours: Math.floor((total % 86_400) / 3600), minutes: Math.floor((total % 3600) / 60), seconds: total % 60 };
+}

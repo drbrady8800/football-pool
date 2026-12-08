@@ -7,6 +7,7 @@ import { HeaderSignInButton } from "@/components/auth/header-user-button";
 import { LockCountdown } from "@/components/lock-countdown";
 import SeasonLink from "@/components/season-link";
 import { Button } from "@/components/ui/button";
+import { Sticker } from "@/components/ui/sticker";
 import { useGames } from "@/lib/api/hooks/use-games";
 import { usePickSheet } from "@/lib/api/hooks/use-pick-sheet";
 import { useYear } from "@/lib/contexts/year-context";
@@ -40,8 +41,12 @@ export function PicksCta() {
   if (!isSignedIn) {
     return (
       <section className={shell} aria-label="Make your picks">
-        {heading}
-        <LockCountdown window={window} />
+        <h2 className="flex items-center gap-3 font-display text-2xl">
+          <Sticker variant="star" />
+          Picks are open
+        </h2>
+        <LockCountdown window={window} size="hero" />
+        <p className="text-base">You need to sign in to play. Make every pick before the clock runs out.</p>
         <HeaderSignInButton label="Sign in to make your picks" />
       </section>
     );
@@ -65,7 +70,7 @@ export function PicksCta() {
       <p className="text-base">
         {started ? "You have a draft saved, but it isn't submitted." : "You haven't made any picks yet."} You&apos;re not in the pool until you submit every pick.
       </p>
-      <LockCountdown window={sheet.data.window} />
+      <LockCountdown window={sheet.data.window} size="hero" />
       <Button asChild className="min-h-11">
         <SeasonLink href={`/picks?year=${currentYear}`}>{started ? "Finish my picks" : "Make my picks"}</SeasonLink>
       </Button>

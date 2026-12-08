@@ -2,7 +2,9 @@
 
 import { useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 
+import { HeaderSignInButton } from "@/components/auth/header-user-button";
 import { useViewer } from "@/components/auth/viewer-context";
 import { BracketRounds } from "@/components/bracket/bracket-rounds";
 import { BracketTree } from "@/components/bracket/bracket-tree";
@@ -35,6 +37,7 @@ export function BracketView() {
   const pathname = usePathname();
   const params = useSearchParams();
   const viewer = useViewer();
+  const { isLoaded, isSignedIn } = useUser();
   const users = useUsers(year);
   const bracketQuery = useSeasonBracket(year);
   const scoring = useSeasonScoring(year);
@@ -104,7 +107,12 @@ export function BracketView() {
             </Select>
           </div>
           {hidden && bracketQuery.data && <PicksHidden window={bracketQuery.data.window} />}
-          {!hidden && bracketQuery.data?.window.state === "open" && <LockCountdown window={bracketQuery.data.window} />}
+          {!hidden && bracketQuery.data?.window.state === "open" && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <LockCountdown window={bracketQuery.data.window} />
+              {isLoaded && !isSignedIn && <HeaderSignInButton label="Sign in to make your picks" />}
+            </div>
+          )}
           {playerId && picksQuery.isError && <p role="alert" className="text-miss">Couldn&apos;t load these picks. Reload the page to try again.</p>}
           {champion && <ChampionBand {...champion} />}
           <BracketRounds bracket={bracket} data={data} />
