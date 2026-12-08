@@ -242,6 +242,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 100+ days to go: three-digit days still fit four columns on a phone in easy mode. */
+@utility clock-digits-long {
+  font-size: clamp(1.5rem, 7.5vw, 3rem);
+}
+
 /* Nav labels: Semibold 13px, never below the easy-mode 18px floor. */
 @utility text-nav {
   font-size: max(0.8125rem, var(--text-xs));

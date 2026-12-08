@@ -13,6 +13,13 @@ const MAX_RETRIES = 6;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+function compactDigits({ days, hours, minutes, seconds }: { days: number; hours: number; minutes: number; seconds: number }): string {
+  if (days > 0) return `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+  if (hours > 0) return `${hours}h ${pad(minutes)}m ${pad(seconds)}s`;
+  if (minutes > 0) return `${minutes}m ${pad(seconds)}s`;
+  return `${seconds}s`;
+}
+
 // The picks-lock clock, ticking every second. "hero": the lock time over four big units (days, hours,
 // minutes, seconds), for cards with room. "compact": one line, for bars and tight spots.
 // Screen readers get the minute-level sentence from formatCountdown, never the per-second digits.
@@ -62,7 +69,8 @@ export function LockCountdown({ window, size = "compact", className }: { window:
   const spoken = locked ? "Picks are locked" : now === null ? "" : formatCountdown(lockAt, now);
 
   if (size === "compact") {
-    const digits = parts === null ? "--h --m --s" : `${parts.days > 0 ? `${parts.days}d ` : ""}${pad(parts.hours)}h ${pad(parts.minutes)}m ${pad(parts.seconds)}s`;
+    // Leading zero units drop off ("4h 17m 09s", "9s"); before mount the dashes hold the widest shape.
+    const digits = parts === null ? "--d --h --m --s" : compactDigits(parts);
     return (
       <p role="timer" aria-live="off" className={cn("flex flex-wrap items-center gap-x-2 text-base text-ink", className)}>
         <Clock className="size-4 shrink-0" aria-hidden="true" />
@@ -98,7 +106,11 @@ export function LockCountdown({ window, size = "compact", className }: { window:
       <p className="flex items-center gap-2 text-base font-medium text-ink">
         <Clock className="size-4 shrink-0" aria-hidden="true" />
         {/* The date only after mount: the server doesn't know the visitor's time zone. */}
-        <span>{now === null ? "Picks lock soon" : `Picks lock ${format(lockAt, "EEEE, MMMM d 'at' h:mm a")}`}</span>
+        {/* Before mount an invisible stand-in of the same shape holds the line, so the card doesn't reflow. */}
+        <span>
+          Picks lock{" "}
+          {now === null ? <span className="invisible">Wed, Sep 30 at{"\u00a0"}12:30{"\u00a0"}PM</span> : format(lockAt, "EEE, MMM d 'at'\u00a0h:mm\u00a0a")}
+        </span>
       </p>
       {/* One readout, so it stays one row in easy mode too (flex, not a grid of cards). */}
       <div aria-hidden="true" className="flex divide-x divide-line rounded-control bg-chalk py-3">
@@ -107,6 +119,7 @@ export function LockCountdown({ window, size = "compact", className }: { window:
             <span
               className={cn(
                 "clock-digits font-display",
+                (parts?.days ?? 0) >= 100 && "clock-digits-long",
                 value === undefined ? "text-muted-foreground" : i === 3 ? "text-pen" : "text-ink"
               )}
             >
