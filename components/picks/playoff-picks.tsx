@@ -6,8 +6,7 @@ import { useEffect, useState } from "react";
 import { ClearedNotice } from "@/components/picks/cleared-notice";
 import { GRID } from "@/components/picks/bowl-picks";
 import { GameCardSkeleton } from "@/components/game-card";
-import { focusPickCard, PickGameCard } from "@/components/picks/pick-game-card";
-import { Button } from "@/components/ui/button";
+import { PickGameCard } from "@/components/picks/pick-game-card";
 import type { GameWithTeams } from "@/db/types";
 import type { BracketResult } from "@/lib/api/bracket";
 import type { useSavePicks } from "@/lib/api/hooks/use-pick-sheet";
@@ -27,14 +26,6 @@ export type PlayoffProps = {
   reach: ReachContext;
   save: ReturnType<typeof useSavePicks>;
 };
-
-function focusCard(gameId: string) {
-  const card = document.getElementById(`game-${gameId}`);
-  if (!card) return;
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  card.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
-  focusPickCard(card);
-}
 
 function Heading({ children }: { children: React.ReactNode }) {
   return <h2 id="the-playoff" className="font-display text-2xl">{children}</h2>;
@@ -77,7 +68,6 @@ export function PlayoffPicks({ bracketQuery, picks, locked, reach, save }: Playo
   const matchups = resolveMatchups(bracket.slots, winners);
   const teamName = (id: string) => bracket.teams[id]?.name ?? "that team";
   const advance = save.lastAdvance;
-  const advanceView = advance ? views.get(advance.slot) : undefined;
   const teamOf = (side: Side) => ("team" in side ? side.team : null);
   const announce =
     !locked && tapped !== null && advance && winners[tapped]
@@ -114,7 +104,7 @@ export function PlayoffPicks({ bracketQuery, picks, locked, reach, save }: Playo
     return (
       <div
         key={slot}
-        className={cn("flex w-full max-w-md min-w-0 flex-col gap-1", slot === CHAMPIONSHIP_SLOT && "col-span-full")}
+        className={cn("flex w-full min-w-0 flex-col gap-1", slot === CHAMPIONSHIP_SLOT && "col-span-full")}
       >
         <div
           id={`game-${game.id}`}
@@ -147,16 +137,6 @@ export function PlayoffPicks({ bracketQuery, picks, locked, reach, save }: Playo
         {!locked && !known && <p className="text-base text-muted-foreground">Pick the games before this one first.</p>}
         {locked && !pick && <p className="text-base text-muted-foreground">No pick</p>}
         {!locked && again.has(game.id) && !pick && <p className="text-base font-semibold text-miss">Pick again</p>}
-        {!locked && tapped === slot && advance && advanceView && winners[slot] && (
-          <p className="flex flex-wrap items-center gap-x-3 text-base">
-            <span aria-hidden>{announce}</span>
-            {slot !== CHAMPIONSHIP_SLOT && (
-              <Button type="button" variant="outline" className="min-h-11" onClick={() => focusCard(advanceView.game.id)}>
-                Show me
-              </Button>
-            )}
-          </p>
-        )}
         {!locked && tapped === slot && (
           <ClearedNotice cleared={save.cleared} teamName={teamName} onDismiss={save.dismissCleared} />
         )}
