@@ -12,6 +12,7 @@ const ALLOWED: Record<string, string> = {
   "me/easy-mode": "writes the caller's own text-size setting, returns no picks (pool-users imports the picks table for lastSeasons)",
   "admin/users": "admin list; reads only each player's latest season with picks (pool-users)",
   "admin/users/[userId]/unlink": "admin write, returns no picks",
+  "admin/users/[userId]/receipt": "emails a player their own submitted picks; returns only an outcome to the admin (db/utils/pick-receipt.ts)",
   "users": "who has picked, not what",
   "users/[userId]/history": "season totals",
   "admin/users/[userId]/merge": "admin, counts only"
