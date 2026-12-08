@@ -9,7 +9,7 @@ import scorePredictions from "@/db/schema/scorePredictions";
 import teams from "@/db/schema/teams";
 import users from "@/db/schema/users";
 import { CHAMPIONSHIP_SLOT, getRound, type CfpRound } from "@/lib/cfp";
-import { buildPickReceipt, type ReceiptBowl, type ReceiptRound } from "@/lib/email/receipt";
+import { buildPickReceipt, type ReceiptBowl, type ReceiptPick, type ReceiptRound } from "@/lib/email/receipt";
 import { sendEmail } from "@/lib/server/email/send";
 
 export type ReceiptOutcome = "sent" | "logged" | "no_email" | "not_submitted" | "already_sent" | "failed";
@@ -44,7 +44,13 @@ export async function sendPickReceipt(userId: string, season: number, opts: { fo
     const loser = alias(teams, "loser");
     const [sheet, [score]] = await Promise.all([
       db
-        .select({ kickoff: games.gameDate, name: games.name, cfpSlot: games.cfpSlot, pick: winner.name, opponent: loser.name })
+        .select({
+          kickoff: games.gameDate,
+          name: games.name,
+          cfpSlot: games.cfpSlot,
+          pick: { name: winner.name, abbreviation: winner.abbreviation, logo: winner.logoUrl },
+          opponent: { name: loser.name, abbreviation: loser.abbreviation, logo: loser.logoUrl }
+        })
         .from(picks)
         .innerJoin(games, eq(games.id, picks.gameId))
         .innerJoin(winner, eq(winner.id, picks.winningTeamId))
@@ -63,9 +69,10 @@ export async function sendPickReceipt(userId: string, season: number, opts: { fo
     const playoff = sheet.filter((p) => p.cfpSlot !== null);
     const rounds: ReceiptRound[] = ROUND_ORDER.map((round) => ({
       round,
-      picks: playoff.filter((p) => getRound(p.cfpSlot!) === round).map((p) => p.pick)
+      picks: playoff.filter((p) => getRound(p.cfpSlot!) === round).map((p): ReceiptPick => ({ pick: p.pick, opponent: p.opponent }))
     })).filter((r) => r.picks.length > 0);
-    const champion = playoff.find((p) => p.cfpSlot === CHAMPIONSHIP_SLOT)?.pick ?? null;
+    const title = playoff.find((p) => p.cfpSlot === CHAMPIONSHIP_SLOT);
+    const champion: ReceiptPick | null = title ? { pick: title.pick, opponent: title.opponent } : null;
 
     const receipt = buildPickReceipt({
       playerName: row.name.trim(),
