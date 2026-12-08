@@ -32,17 +32,14 @@ export default async function DashboardLayout({
             <header className="sticky top-0 z-30 flex h-(--header-h) items-center border-b bg-background lg:static lg:h-auto lg:border-0 lg:bg-transparent">
               <div className={`mx-auto flex w-full items-center justify-between gap-2 ${PAGE_MAX} ${PAGE_GUTTER}`}>
               <div className="flex min-w-0 items-center gap-2">
-                <MobileNav signedOut={viewer.state === 'signed_out'} />
+                <MobileNav />
                 <DashboardBreadcrumbs />
               </div>
               <div className="flex min-w-0 items-center gap-2">
                 <YearSelector />
+                <EasyModeToggle />
                 {viewer.state === 'signed_out' ? (
-                  <>
-                    {/* From md up; below that the same switch lives at the bottom of the menu sheet. */}
-                    <EasyModeToggle className="hidden md:inline-flex" />
-                    <HeaderSignInButton />
-                  </>
+                  <HeaderSignInButton />
                 ) : (
                   <HeaderUserButton playerId={clientViewer?.playerId ?? null} />
                 )}
