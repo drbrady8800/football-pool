@@ -66,13 +66,14 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
   ].join("\n");
 
   const e = escapeHtml;
-  const ink = "#1A1A1A";
+  const ink = "#111827"; // site tokens: --ink, --ink-muted, --goldenrod
   const ballpoint = "#1E3FAE";
-  const muted = "#5B5B5B";
-  const rule = "#E4E0D6";
+  const muted = "#4B5563";
+  const goldenrod = "#F4C542";
+  const rule = "#E5E7EB";
   const font = "'Instrument Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
   const heading = (label: string) =>
-    `<h2 style="margin:28px 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:${muted};font-weight:600;">${e(label)}</h2>`;
+    `<h2 style="margin:28px 0 6px;font-size:17px;line-height:1.3;color:${ink};font-weight:700;">${e(label)}</h2>`;
   const row = (left: string, right: string) =>
     `<tr><td style="padding:8px 12px 8px 0;border-top:1px solid ${rule};color:${muted};font-size:14px;white-space:nowrap;vertical-align:top;">${left}</td>` +
     `<td style="padding:8px 0;border-top:1px solid ${rule};font-size:15px;color:${ink};">${right}</td></tr>`;
@@ -80,8 +81,8 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
 
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(subject)}</title></head>
-<body style="margin:0;padding:0;background:#F6F3EC;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F3EC;"><tr><td align="center" style="padding:24px 12px;">
+<body style="margin:0;padding:0;background:#F3F4F6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4F6;"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid ${rule};border-radius:12px;">
 <tr><td style="padding:28px 24px;font-family:${font};color:${ink};">
 <p style="margin:0 0 4px;font-size:13px;color:${muted};">George's Football Pool</p>
@@ -95,7 +96,7 @@ ${
     ? heading("College Football Playoff") +
       table([
         ...rounds.map((r) => row(e(ROUND_LABEL[r.round]), e(r.picks.join(", ")))),
-        ...(champion ? [row("Champion", `<strong style="color:${ballpoint};">${e(champion)}</strong>`)] : [])
+        ...(champion ? [row("Champion", `<strong style="background:${goldenrod};color:${ink};padding:2px 6px;border-radius:4px;">${e(champion)}</strong>`)] : [])
       ])
     : ""
 }

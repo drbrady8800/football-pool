@@ -17,7 +17,7 @@ import { MergePlayerDialog } from "@/components/admin/merge-player-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { ApiError } from "@/lib/api/client";
-import { type AdminPlayer, useAdminUsers, useUnlinkPlayer } from "@/lib/api/hooks/use-admin-users";
+import { type AdminPlayer, useAdminUsers, useEmailReceipt, useUnlinkPlayer } from "@/lib/api/hooks/use-admin-users";
 
 const SHEET: Record<AdminPlayer["sheetStatus"], string> = {
   submitted: "Picks submitted",
@@ -30,6 +30,12 @@ const lastPlayed = (player: AdminPlayer) =>
 export function PlayersSection() {
   const { data: players, isPending, isError, error, refetch } = useAdminUsers();
   const unlink = useUnlinkPlayer();
+  const receipt = useEmailReceipt();
+  const sendReceipt = (player: AdminPlayer) =>
+    receipt.mutate(player.id, {
+      onSuccess: () => toast({ title: "Receipt sent", description: `Emailed ${player.name.trim()} a copy of their picks.`, variant: "success" }),
+      onError: (e) => toast({ title: "Receipt not sent", description: e.message, variant: "destructive" })
+    });
   const router = useRouter();
   const [target, setTarget] = useState<AdminPlayer | null>(null);
   // Kept after closing so the title does not go blank during the closing animation.
@@ -117,7 +123,20 @@ export function PlayersSection() {
                     <span className="block">{SHEET[player.sheetStatus]} this season</span>
                   </p>
                 </div>
-                <div className="flex shrink-0 gap-1">
+                <div className="flex shrink-0 flex-wrap gap-1">
+                  {player.sheetStatus === "submitted" && player.email && (
+                    <Button
+                      variant="ghost"
+                      className="h-11 shrink-0"
+                      onClick={() => sendReceipt(player)}
+                      disabled={receipt.isPending && receipt.variables === player.id}
+                      aria-busy={receipt.isPending && receipt.variables === player.id}
+                      aria-label={`Email ${player.name.trim()} a receipt of their picks`}
+                    >
+                      {receipt.isPending && receipt.variables === player.id && <Loader2 className="animate-spin" aria-hidden />}
+                      Email receipt
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     className="h-11 shrink-0"
