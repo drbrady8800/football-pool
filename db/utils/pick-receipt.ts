@@ -11,6 +11,7 @@ import users from "@/db/schema/users";
 import { CHAMPIONSHIP_SLOT, getRound, type CfpRound } from "@/lib/cfp";
 import { buildPickReceipt, type ReceiptBowl, type ReceiptPick, type ReceiptRound } from "@/lib/email/receipt";
 import { sendEmail } from "@/lib/server/email/send";
+import { getSeasonConfig } from "@/config/seasons";
 
 export type ReceiptOutcome = "sent" | "logged" | "no_email" | "not_submitted" | "already_sent" | "failed";
 
@@ -66,13 +67,15 @@ export async function sendPickReceipt(userId: string, season: number, opts: { fo
     const bowls: ReceiptBowl[] = sheet
       .filter((p) => p.cfpSlot === null)
       .map((p) => ({ kickoff: p.kickoff, name: p.name, pick: p.pick, opponent: p.opponent }));
+    // The champion carries its CFP seed (from the season config) for its seed sticker.
+    const seeds = getSeasonConfig(season)?.seeds ?? {};
     const playoff = sheet.filter((p) => p.cfpSlot !== null);
     const rounds: ReceiptRound[] = ROUND_ORDER.map((round) => ({
       round,
       picks: playoff.filter((p) => getRound(p.cfpSlot!) === round).map((p): ReceiptPick => ({ pick: p.pick, opponent: p.opponent }))
     })).filter((r) => r.picks.length > 0);
     const title = playoff.find((p) => p.cfpSlot === CHAMPIONSHIP_SLOT);
-    const champion: ReceiptPick | null = title ? { pick: title.pick, opponent: title.opponent } : null;
+    const champion: ReceiptPick | null = title ? { pick: { ...title.pick, seed: seeds[title.pick.name] ?? null }, opponent: title.opponent } : null;
 
     const receipt = buildPickReceipt({
       playerName: row.name.trim(),

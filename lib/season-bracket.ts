@@ -5,7 +5,7 @@ import { roundLabel, toIdBracket, type SlotWinners } from "@/lib/user-bracket";
 
 // Entrants carry team ids; `game` is the slot's game row (its teams may still be unknown).
 export type BracketSlotView = BracketSlot & { round: CfpRound; game: GameWithTeams };
-export type SeasonBracket = { season: number; slots: BracketSlotView[]; teams: Record<string, Team> };
+export type SeasonBracket = { season: number; slots: BracketSlotView[]; teams: Record<string, Team>; seeds: Record<string, number> }; // seeds: team id -> CFP seed (1-12)
 
 export function buildSeasonBracket(input: {
   config: SeasonConfig | null;
@@ -34,7 +34,12 @@ export function buildSeasonBracket(input: {
   for (const s of slots) {
     for (const e of s.entrants) if ("team" in e) bracketTeams[e.team] = teamById.get(e.team)!;
   }
-  return { bracket: { season: config.season, slots, teams: bracketTeams }, reason: null };
+  const seeds: Record<string, number> = {};
+  for (const [name, seed] of Object.entries(config.seeds ?? {})) {
+    const id = idByName.get(name);
+    if (id !== undefined) seeds[id] = seed;
+  }
+  return { bracket: { season: config.season, slots, teams: bracketTeams, seeds }, reason: null };
 }
 
 // slot -> the team a player picked to win it (bowl picks have no slot and are ignored)

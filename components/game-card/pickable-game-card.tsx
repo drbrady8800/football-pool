@@ -6,12 +6,14 @@ interface PickableGameCardProps {
   game: GameWithTeams;
   selectedTeamId?: string;
   onTeamSelect: (teamId: string) => void;
+  seeds?: Record<string, number>;
 }
 
 export function PickableGameCard({
   game,
   selectedTeamId,
   onTeamSelect,
+  seeds,
 }: PickableGameCardProps) {
   return (
     <BaseGameCard
@@ -19,6 +21,7 @@ export function PickableGameCard({
       selectable={true}
       selectedTeamId={selectedTeamId}
       onTeamSelect={onTeamSelect}
+      seeds={seeds}
     />
   );
 }

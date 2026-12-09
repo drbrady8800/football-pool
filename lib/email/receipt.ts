@@ -1,7 +1,7 @@
 import type { CfpRound } from "@/lib/cfp";
 import { STICKER_PNG_BASE64 } from "@/lib/email/sticker-images";
 
-export type ReceiptTeam = { name: string; abbreviation: string | null; logo: string | null };
+export type ReceiptTeam = { name: string; abbreviation: string | null; logo: string | null; seed?: number | null }; // seed: shown for the champion only
 export type ReceiptPick = { pick: ReceiptTeam; opponent: ReceiptTeam };
 export type ReceiptBowl = ReceiptPick & { kickoff: Date; name: string | null };
 export type ReceiptRound = { round: CfpRound; picks: ReceiptPick[] }; // picks in slot order
@@ -95,6 +95,11 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 4px;"><tr>` +
     `<td style="padding-right:8px;vertical-align:middle;">${sticker(icon, 22)}</td>` +
     `<td style="vertical-align:middle;font-size:18px;line-height:1.3;font-weight:700;color:${ink};">${e(label)}</td></tr></table>`;
+  // The champion's seed sticker as an email can draw it: a goldenrod disc with a white edge (no SVG in mail clients).
+  const seedBadge = (t: ReceiptTeam, size: number) =>
+    t.seed
+      ? `<span style="display:inline-block;min-width:${size}px;height:${size}px;margin-left:6px;padding:0 2px;box-sizing:border-box;border:2px solid #FFFFFF;border-radius:999px;background:${goldenrod};color:${ink};font-size:${Math.round(size * 0.55)}px;line-height:${size - 4}px;font-weight:800;text-align:center;vertical-align:middle;box-shadow:0 1px 2px rgba(17,24,39,0.35);" aria-label="Seed ${t.seed}">${t.seed}</span>`
+      : "";
   const row = (p: ReceiptPick, first = false) => {
     const top = first ? "" : `border-top:1px solid ${rule};`;
     return (
@@ -118,7 +123,7 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
         `</div></td>` +
         `<td style="padding:16px;vertical-align:middle;color:${ink};">` +
         `<div style="font-size:14px;color:${muted};">Your champion</div>` +
-        `<div style="font-size:26px;line-height:1.2;font-weight:700;">${e(champion.pick.name)}</div>` +
+        `<div style="font-size:26px;line-height:1.2;font-weight:700;">${e(champion.pick.name)}${seedBadge(champion.pick, 26)}</div>` +
         `<div style="font-size:14px;color:${muted};">over ${e(champion.opponent.name)} in the title game</div></td>` +
         `<td width="40" style="padding:12px 12px 0 0;vertical-align:top;">${sticker("trophy", 36)}</td></tr>`
       : "") +

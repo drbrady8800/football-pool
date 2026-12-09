@@ -46,3 +46,15 @@ test("validation names the slot or team that is wrong", () => {
   assert.match(broken((c) => { c.bracket![3].kickoff = "Dec 20"; }), /slot 4/i);
   assert.match(broken((c) => { c.teams.push("Duke"); }), /Duke/);                                // listed twice
 });
+
+test("seed validation: 1-12 once, on bracket teams, in CFP pairings", () => {
+  const base = seasonConfigs.find((c) => c.season === 2025)!;
+  const errs = (seeds: Record<string, number> | undefined) => cfp.validateSeasonConfig({ ...base, seeds }).join("; ");
+  assert.match(errs(undefined), /seeds are missing/);
+  assert.match(errs({ ...base.seeds!, Alabama: 8 }), /both/);
+  assert.match(errs({ ...base.seeds!, Alabama: 13 }), /1 to 12/);
+  assert.match(errs({ ...base.seeds!, Oklahoma: 9, Alabama: 8, Miami: 10 }), /^$/);
+  assert.match(errs({ ...base.seeds!, Oklahoma: 5, Oregon: 8 }), /not 8v9|must meet/);
+  const { Alabama: _a, ...rest } = base.seeds!;
+  assert.match(errs(rest), /no seed/);
+});

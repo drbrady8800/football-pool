@@ -65,6 +65,21 @@ export const season2026: SeasonConfig = {
     "Notre Dame",
     "Wake Forest"
   ],
+  // Playoff seeds from the CFP committee's final ranking; the bracket (higher seed hosts) fixes the 11 and 12 spots.
+  seeds: {
+    "Georgia": 1,
+    "Utah": 2,
+    "Notre Dame": 3,
+    "Wake Forest": 4,
+    "Texas": 5,
+    "Tennessee": 6,
+    "Miami": 7,
+    "BYU": 8,
+    "Indiana": 9,
+    "Texas Tech": 10,
+    "Iowa": 11,
+    "Boise State": 12
+  },
   bracket: [
     { slot: 1, name: "College Football Playoff First Round Game", kickoff: "2026-12-19T01:00:00Z", entrants: [{ team: "BYU" }, { team: "Indiana" }] },
     { slot: 2, name: "College Football Playoff First Round Game", kickoff: "2026-12-19T17:00:00Z", entrants: [{ team: "Tennessee" }, { team: "Iowa" }] },

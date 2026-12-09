@@ -114,7 +114,7 @@ export function BracketView() {
             </div>
           )}
           {playerId && picksQuery.isError && <p role="alert" className="text-miss">Couldn&apos;t load these picks. Reload the page to try again.</p>}
-          {champion && <ChampionBand {...champion} />}
+          {champion && <ChampionBand {...champion} seed={bracket?.seeds[champion.team.id]} />}
           <BracketRounds bracket={bracket} data={data} />
           <BracketTree bracket={bracket} data={data} />
         </>
