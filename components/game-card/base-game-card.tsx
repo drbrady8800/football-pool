@@ -215,7 +215,7 @@ export function BaseGameCard({
       )}
       
       <div className="relative flex flex-1 flex-col @lg:grid @lg:grid-cols-12 items-center p-6">
-        <div className="w-full grid grid-cols-2 @lg:col-span-12 @lg:grid-cols-12 items-center">
+        <div className="w-full grid grid-cols-2 @lg:col-span-12 @lg:grid-cols-12 items-start @lg:items-center">
           {/* Home Team */}
           <div 
             className={`col-span-1 @lg:col-span-4 flex flex-col @lg:flex-row @lg:items-center gap-4 z-10 ${leftSelectable ? 'cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring' : ''}`}
