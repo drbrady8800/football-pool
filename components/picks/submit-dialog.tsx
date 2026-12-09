@@ -34,27 +34,23 @@ type Props = {
   score: number | null;
 };
 
-type Line = { key: string; winner: Team | null; loser: Team | null; seeds?: Record<string, number> }; // seeds: playoff rows only
+type Line = { key: string; winner: Team | null; loser: Team | null };
 
 // One pick: the winner up front with its logo, the beaten team trailing small and quiet.
 // Rows share the list's two columns (subgrid), so every "over" lines up down the list.
-function PickRow({ winner, loser, seeds }: Omit<Line, "key">) {
-  const winnerSeed = winner && seeds?.[winner.id];
-  const loserSeed = loser && seeds?.[loser.id];
+function PickRow({ winner, loser }: Omit<Line, "key">) {
   if (!winner) return <li className="col-span-2 py-2 italic text-muted-foreground">No pick</li>;
   return (
     <li className="col-span-2 grid grid-cols-subgrid items-center gap-x-3 py-2">
       <span className="flex min-w-0 items-center gap-2">
         <TeamLogo url={winner.logoUrl ?? null} abbreviation={winner.abbreviation ?? "TBD"} />
         <strong className="min-w-0 [overflow-wrap:anywhere]">{winner.name}</strong>
-        {winnerSeed ? <SeedSticker seed={winnerSeed} className="shrink-0" /> : null}
       </span>
       {loser && (
         <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
           over
           <TeamLogo url={loser.logoUrl ?? null} abbreviation={loser.abbreviation ?? "TBD"} className="size-6 shrink-0 opacity-70 [&_img]:size-4" />
           <span className="min-w-0">{loser.name}</span>
-          {loserSeed ? <SeedSticker seed={loserSeed} className="size-5 shrink-0" /> : null}
         </span>
       )}
     </li>
@@ -147,7 +143,7 @@ export function SubmitDialog({ open, onOpenChange, onConfirm, submitting, error,
             <section key={r.heading} aria-label={r.heading} className={SECTION}>
               <Heading sticker="star">{r.heading}</Heading>
               <ul className={LIST}>
-                {r.lines.map(({ key, ...l }) => <PickRow key={key} {...l} seeds={bracket?.seeds} />)}
+                {r.lines.map(({ key, ...l }) => <PickRow key={key} {...l} />)}
               </ul>
             </section>
           ))}

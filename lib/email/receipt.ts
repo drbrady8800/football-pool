@@ -1,7 +1,7 @@
 import type { CfpRound } from "@/lib/cfp";
 import { STICKER_PNG_BASE64 } from "@/lib/email/sticker-images";
 
-export type ReceiptTeam = { name: string; abbreviation: string | null; logo: string | null; seed?: number | null }; // seed: playoff teams only
+export type ReceiptTeam = { name: string; abbreviation: string | null; logo: string | null; seed?: number | null }; // seed: shown for the champion only
 export type ReceiptPick = { pick: ReceiptTeam; opponent: ReceiptTeam };
 export type ReceiptBowl = ReceiptPick & { kickoff: Date; name: string | null };
 export type ReceiptRound = { round: CfpRound; picks: ReceiptPick[] }; // picks in slot order
@@ -95,8 +95,8 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 4px;"><tr>` +
     `<td style="padding-right:8px;vertical-align:middle;">${sticker(icon, 22)}</td>` +
     `<td style="vertical-align:middle;font-size:18px;line-height:1.3;font-weight:700;color:${ink};">${e(label)}</td></tr></table>`;
-  // The seed sticker as an email can draw it: a goldenrod disc with a white edge (no SVG in mail clients).
-  const seedBadge = (t: ReceiptTeam, size = 22) =>
+  // The champion's seed sticker as an email can draw it: a goldenrod disc with a white edge (no SVG in mail clients).
+  const seedBadge = (t: ReceiptTeam, size: number) =>
     t.seed
       ? `<span style="display:inline-block;min-width:${size}px;height:${size}px;margin-left:6px;padding:0 2px;box-sizing:border-box;border:2px solid #FFFFFF;border-radius:999px;background:${goldenrod};color:${ink};font-size:${Math.round(size * 0.55)}px;line-height:${size - 4}px;font-weight:800;text-align:center;vertical-align:middle;box-shadow:0 1px 2px rgba(17,24,39,0.35);" aria-label="Seed ${t.seed}">${t.seed}</span>`
       : "";
@@ -104,10 +104,10 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
     const top = first ? "" : `border-top:1px solid ${rule};`;
     return (
       `<tr><td width="40" style="${top}padding:10px 8px 10px 0;vertical-align:middle;">${logo(p.pick, 32)}</td>` +
-      `<td style="${top}padding:10px 12px 10px 0;vertical-align:middle;font-size:16px;color:${ink};"><strong>${e(p.pick.name)}</strong>${seedBadge(p.pick)}</td>` +
+      `<td style="${top}padding:10px 12px 10px 0;vertical-align:middle;font-size:16px;color:${ink};"><strong>${e(p.pick.name)}</strong></td>` +
       `<td width="44%" style="${top}padding:10px 0;vertical-align:middle;font-size:14px;color:${muted};">` +
       `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:6px;color:${muted};font-size:14px;">over</td>` +
-      `<td style="padding-right:6px;">${logo(p.opponent, 22, true)}</td><td style="color:${muted};font-size:14px;">${e(p.opponent.name)}${seedBadge(p.opponent, 18)}</td></tr></table></td></tr>`
+      `<td style="padding-right:6px;">${logo(p.opponent, 22, true)}</td><td style="color:${muted};font-size:14px;">${e(p.opponent.name)}</td></tr></table></td></tr>`
     );
   };
   const list = (rows: string[]) =>
