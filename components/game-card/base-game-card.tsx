@@ -199,6 +199,14 @@ export function BaseGameCard({
         <>
           {leftSelectable && <SelectionCircle isSelected={selectedTeamId === leftTeam.id} position="left" />}
           {rightSelectable && <SelectionCircle isSelected={selectedTeamId === rightTeam.id} position="right" />}
+          {/* Tap areas: each whole half of the card picks its team, not just the logo and name.
+              Pointer only; the team blocks below stay the keyboard and screen-reader buttons. */}
+          {leftSelectable && (
+            <div aria-hidden className="absolute inset-y-0 left-0 z-20 w-1/2 cursor-pointer" onClick={(e) => handleTeamClick(leftTeam.id, e)} />
+          )}
+          {rightSelectable && (
+            <div aria-hidden className="absolute inset-y-0 right-0 z-20 w-1/2 cursor-pointer" onClick={(e) => handleTeamClick(rightTeam.id, e)} />
+          )}
         </>
       )}
       
