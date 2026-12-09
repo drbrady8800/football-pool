@@ -4,7 +4,13 @@ import { Resend } from "resend";
 
 import { emailConfig } from "@/lib/server/email/config";
 
-export type OutgoingEmail = { to: string; subject: string; text: string; html: string };
+export type OutgoingEmail = {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  attachments?: { filename: string; content: string; contentId: string }[]; // inline images, base64
+};
 export type SendResult = { ok: true; provider: "log" | "resend" } | { ok: false; error: string };
 
 let warned = false;
@@ -29,6 +35,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<SendResult> {
       subject: email.subject,
       text: email.text,
       html: email.html,
+      ...(email.attachments?.length ? { attachments: email.attachments } : {}),
       ...(config.replyTo ? { replyTo: config.replyTo } : {})
     });
     if (error) return { ok: false, error: `${error.name}: ${error.message}` };

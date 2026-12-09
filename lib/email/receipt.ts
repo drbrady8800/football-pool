@@ -1,4 +1,5 @@
 import type { CfpRound } from "@/lib/cfp";
+import { STICKER_PNG_BASE64 } from "@/lib/email/sticker-images";
 
 export type ReceiptTeam = { name: string; abbreviation: string | null; logo: string | null };
 export type ReceiptPick = { pick: ReceiptTeam; opponent: ReceiptTeam };
@@ -14,7 +15,8 @@ export type ReceiptInput = {
   tiebreaker: number | null; // null when no tiebreaker was entered (some CSV sheets)
   fromCsv?: boolean; // the sheet came from an imported CSV, so its date is the import, not the player's submit
 };
-export type ReceiptEmail = { subject: string; text: string; html: string };
+export type InlineImage = { filename: string; content: string; contentId: string }; // content is base64
+export type ReceiptEmail = { subject: string; text: string; html: string; attachments: InlineImage[] };
 
 const SITE = "https://georgesfootballpool.com";
 const ROUND_LABEL: Record<CfpRound, string> = {
@@ -73,8 +75,12 @@ export function buildPickReceipt(input: ReceiptInput): ReceiptEmail {
   const goldWash = "#FEF8E3"; // goldenrod at 15% on white
   const rule = "#E5E7EB";
   const font = "'Instrument Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
-  const sticker = (name: "trophy" | "star" | "bowl", size: number) =>
-    `<img src="${SITE}/email/sticker-${name}.png" width="${size}" height="${size}" alt="" style="display:block;border:0;width:${size}px;height:${size}px;">`;
+  // Stickers travel inside the email (cid:), so they show even before or without the website.
+  const usedStickers = new Set<"trophy" | "star" | "bowl">();
+  const sticker = (name: "trophy" | "star" | "bowl", size: number) => {
+    usedStickers.add(name);
+    return `<img src="cid:sticker-${name}" width="${size}" height="${size}" alt="" style="display:block;border:0;width:${size}px;height:${size}px;">`;
+  };
   const logo = (t: ReceiptTeam, size: number, faded = false) => {
     const box = `width:${size}px;height:${size}px;border-radius:50%;border:1px solid ${rule};background:#FFFFFF;`;
     const src = logoSrc(t);
@@ -139,5 +145,10 @@ ${bowls.length ? heading("Bowl games", "bowl") + list(bowls.map((b, i) => row(b,
 </td></tr></table>
 </body></html>`;
 
-  return { subject, text, html };
+  const attachments = [...usedStickers].map((name) => ({
+    filename: `sticker-${name}.png`,
+    content: STICKER_PNG_BASE64[name],
+    contentId: `sticker-${name}`
+  }));
+  return { subject, text, html, attachments };
 }
