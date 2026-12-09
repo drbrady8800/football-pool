@@ -2,7 +2,7 @@
 
 import { useUser } from "@clerk/nextjs";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useViewer } from "@/components/auth/viewer-context";
 import { GameCardSkeleton } from "@/components/game-card";
@@ -95,7 +95,12 @@ export function PickSheetView() {
     doneRef.current?.focus();
   }, [submitted]);
 
-  const onPick = useCallback((gameId: string, winningTeamId: string) => save.pick({ gameId, winningTeamId }), [save]);
+  // Stable for the life of the page, so a pick does not re-render every bowl card.
+  const latestPick = useRef(save.pick);
+  useLayoutEffect(() => {
+    latestPick.current = save.pick;
+  });
+  const onPick = useCallback((gameId: string, winningTeamId: string) => latestPick.current({ gameId, winningTeamId }), []);
 
   const goNext = () => {
     const ids = [...bowls, ...games.filter((g) => g.cfpSlot !== null)].map((g) => g.id);

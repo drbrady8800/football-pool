@@ -154,7 +154,9 @@ export function BaseGameCard({
   const leftGradient = getTeamGradient(leftTeam, true);
   const rightGradient = getTeamGradient(rightTeam, false);
 
-  const GameInfo = () => (
+  // A plain element, not a component made in render: that would be a new type each render, so
+  // React would rebuild it in every card on every pick (and iPhones jump the page when that happens).
+  const gameInfo = (
     <div className="flex flex-col items-center justify-center z-10">
       <p className="text-sm text-gray-600 mb-1">
         {format(new Date(gameDate), 'MMM d, yyyy')}
@@ -219,7 +221,7 @@ export function BaseGameCard({
 
           {/* Game Info - Desktop */}
           <div className="hidden @lg:block @lg:col-span-4">
-            <GameInfo />
+            {gameInfo}
           </div>
 
           {/* Away Team */}
@@ -240,7 +242,7 @@ export function BaseGameCard({
 
         {/* Game Info - Mobile */}
         <div className="relative w-full mt-4 @lg:hidden">
-          <GameInfo />
+          {gameInfo}
           {onClick && (
             <div className="absolute right-0 top-1/2 -translate-y-1/2 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-2">
               <ArrowRight className="w-10 h-10 text-gray-600" />
