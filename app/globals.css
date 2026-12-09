@@ -322,6 +322,9 @@ input[type='search']::-ms-clear {
 
 html {
   scroll-padding-top: 3.5rem;
+  /* No scroll anchoring: on iPhones (WebKit) a pick that re-renders the page made the browser
+     "keep its place" against the wrong element and threw the page hundreds of pixels down. */
+  overflow-anchor: none;
 }
 
 /* LiveGameChip: a changed score lights up goldenrod, then fades. */
