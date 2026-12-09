@@ -35,3 +35,10 @@ test("a player's bracket by slot, and placeholder words", () => {
   assert.equal(placeholderLabel(bracket, 6, 1), "Winner of First Round game 4");
   assert.equal(placeholderLabel(bracket, 5, 0), "Ohio State");
 });
+
+test("seeds map team id to its CFP seed", () => {
+  const { bracket } = buildSeasonBracket({ config, games: rows(), teams });
+  assert.equal(bracket!.seeds["t:Indiana"], 1);
+  assert.equal(bracket!.seeds["t:James Madison"], 12);
+  assert.equal(Object.keys(bracket!.seeds).length, 12);
+});

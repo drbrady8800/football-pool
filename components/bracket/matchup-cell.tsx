@@ -1,6 +1,6 @@
 "use client";
 
-import { Sticker } from "@/components/ui/sticker";
+import { SeedSticker, Sticker } from "@/components/ui/sticker";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Check, X } from "lucide-react";
@@ -11,7 +11,7 @@ import { hasResult, shouldShowScore, type PickStatus } from "@/components/game-c
 import type { GameWithTeams, Team } from "@/db/types";
 import { cn } from "@/lib/utils";
 
-export type CellRow = { team: Team | null; label?: string; score: number | null; pick: boolean };
+export type CellRow = { team: Team | null; label?: string; score: number | null; pick: boolean; seed?: number };
 
 type Props = {
   game: GameWithTeams;
@@ -49,6 +49,7 @@ function Row({ row, game, showScore, status }: { row: CellRow; game: GameWithTea
     )}>
       <TeamLogo url={row.team?.logoUrl ?? null} abbreviation={row.team?.abbreviation ?? "TBD"} className={cn("size-7", !row.team && "opacity-50")} />
       <span className="min-w-0 flex-1 text-sm leading-tight [overflow-wrap:anywhere]">{placeText(row)}</span>
+      {row.team && row.seed && <SeedSticker seed={row.seed} />}
       {row.pick && <Sticker variant="star" size="sm" label={status === "none" ? "Your pick" : undefined} />}
       {mark && (
         <span className={cn("flex shrink-0 items-center gap-1 text-xs font-bold not-italic", mark.cls)}>

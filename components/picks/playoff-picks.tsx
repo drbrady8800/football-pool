@@ -121,6 +121,7 @@ export function PlayoffPicks({ bracketQuery, picks, locked, reach, save }: Playo
           )}
           <PickGameCard
             game={shown}
+            seeds={bracket.seeds}
             selectedTeamId={pick?.winningTeamId}
             onTeamSelect={
               !locked && known

@@ -59,6 +59,21 @@ export const season2024: SeasonConfig = {
     "SMU",
     "Clemson"
   ],
+  // Playoff seeds from the CFP committee's final ranking; the bracket (higher seed hosts) fixes the 11 and 12 spots.
+  seeds: {
+    "Oregon": 1,
+    "Georgia": 2,
+    "Boise State": 3,
+    "Arizona State": 4,
+    "Texas": 5,
+    "Penn State": 6,
+    "Notre Dame": 7,
+    "Ohio State": 8,
+    "Tennessee": 9,
+    "Indiana": 10,
+    "SMU": 11,
+    "Clemson": 12
+  },
   bracket: [
     { slot: 1, name: "CFP First Round Game", kickoff: "2024-12-21T01:00:00Z", entrants: [{ team: "Notre Dame" }, { team: "Indiana" }] },
     { slot: 2, name: "CFP First Round Game", kickoff: "2024-12-21T17:00:00Z", entrants: [{ team: "Penn State" }, { team: "SMU" }] },

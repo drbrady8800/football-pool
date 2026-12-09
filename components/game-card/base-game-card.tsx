@@ -5,6 +5,7 @@ import { ArrowRight, Check, X } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
 import { PointsMarker } from '@/components/points-marker';
+import { SeedSticker } from '@/components/ui/sticker';
 import { type GameWithTeams, type Team } from '@/db/types';
 import { getTint, orderSides, shouldShowScore } from './card-logic';
 
@@ -76,6 +77,8 @@ interface BaseGameCardProps {
   // Words that go with the red X on a pick that can no longer score, and a note for a pick that is alive.
   outLabel?: string;
   infoLabel?: string;
+  // Playoff games only: team id -> CFP seed. A team with no entry (bowl teams, TBD) gets no sticker.
+  seeds?: Record<string, number>;
 }
 
 export function BaseGameCard({
@@ -91,6 +94,7 @@ export function BaseGameCard({
   keepOrder = false,
   outLabel,
   infoLabel,
+  seeds,
 }: BaseGameCardProps) {
   const { homeTeam, awayTeam, gameDate, homeTeamScore, awayTeamScore, isComplete, name } = game;
   const showScore = shouldShowScore(game);
@@ -212,6 +216,7 @@ export function BaseGameCard({
           >
             <div className="relative w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center p-2">
               <TeamLogoImage team={leftTeam} />
+              {seeds?.[leftTeam.id] && <span className="absolute -bottom-2 -right-3 z-20"><SeedSticker seed={seeds[leftTeam.id]} /></span>}
             </div>
             <div className="min-w-0">
               <h3 className="font-bold text-lg break-words hyphens-auto">{leftTeam.name}</h3>
@@ -236,6 +241,7 @@ export function BaseGameCard({
             </div>
             <div className="relative w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center p-2">
               <TeamLogoImage team={rightTeam} />
+              {seeds?.[rightTeam.id] && <span className="absolute -bottom-2 -left-3 z-20"><SeedSticker seed={seeds[rightTeam.id]} /></span>}
             </div>
           </div>
         </div>

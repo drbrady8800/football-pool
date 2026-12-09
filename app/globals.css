@@ -315,6 +315,17 @@ input[type='search']::-ms-clear {
   width: 1.25rem;
   height: 1.25rem;
 }
+.sticker-seed {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+[data-easy] .sticker-seed {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.sticker text {
+  stroke: none;
+}
 .sticker-lg {
   width: 3.5rem;
   height: 3.5rem;

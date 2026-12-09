@@ -2,7 +2,8 @@ export type CfpSlot = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export type CfpRound = "first" | "quarterfinal" | "semifinal" | "championship";
 export type Entrant = { team: string } | { winnerOf: CfpSlot };
 export type BracketSlot = { slot: CfpSlot; name: string; kickoff: string; entrants: [Entrant, Entrant] };
-export type SeasonConfig = { season: number; closed: boolean; teams: string[]; bracket: BracketSlot[] | null };
+// `seeds` maps each playoff team's name to its CFP seed (1-12); null/absent bracket seasons have none.
+export type SeasonConfig = { season: number; closed: boolean; teams: string[]; seeds?: Record<string, number>; bracket: BracketSlot[] | null };
 
 export const CHAMPIONSHIP_SLOT = 11;
 
@@ -112,5 +113,35 @@ export function validateSeasonConfig(config: SeasonConfig): string[] {
     if (at.length > 1) errors.push(`team "${team}" is in more than one slot (${at.join(", ")})`);
   }
   if (where.size !== 12) errors.push(`bracket must name 12 distinct teams, found ${where.size}`);
+  errors.push(...validateSeeds(config.seeds, bracket, where));
+  return errors;
+}
+
+// Seeds 1-12 once each, on exactly the bracket's teams, and laid out as the CFP does it: first round
+// 8v9, 7v10, 6v11, 5v12; each bye team (1-4) meets the winner of 8/9, 7/10, 6/11 and 5/12 in that order.
+function validateSeeds(seeds: Record<string, number> | undefined, bracket: BracketSlot[], where: Map<string, number[]>): string[] {
+  if (!seeds) return ["seeds are missing"];
+  const errors: string[] = [];
+  const used = new Map<number, string>();
+  for (const [team, seed] of Object.entries(seeds)) {
+    if (!Number.isInteger(seed) || seed < 1 || seed > 12) errors.push(`seed for "${team}" must be a whole number from 1 to 12, found ${seed}`);
+    else if (used.has(seed)) errors.push(`seed ${seed} is given to both "${used.get(seed)}" and "${team}"`);
+    else used.set(seed, team);
+    if (!where.has(team)) errors.push(`seeded team "${team}" is not in the bracket`);
+  }
+  for (const team of where.keys()) if (!(team in seeds)) errors.push(`bracket team "${team}" has no seed`);
+  if (errors.length > 0) return errors;
+  const slots = bySlot(bracket);
+  const seedOf = (e: Entrant) => ("team" in e ? seeds[e.team] : 0);
+  for (const s of bracket) {
+    const [x, y] = s.entrants;
+    if (getRound(s.slot) === "first" && seedOf(x) + seedOf(y) !== 17) errors.push(`slot ${s.slot}: seeds ${seedOf(x)} and ${seedOf(y)} are not 8v9, 7v10, 6v11 or 5v12`);
+    if (getRound(s.slot) === "quarterfinal") {
+      const bye = "team" in x ? seedOf(x) : seedOf(y);
+      const feeder = slots.get(("winnerOf" in x ? x : (y as { winnerOf: CfpSlot })).winnerOf);
+      const low = feeder ? Math.min(...feeder.entrants.map(seedOf)) : 0;
+      if (bye > 4 || low !== 9 - bye) errors.push(`slot ${s.slot}: bye seed ${bye} must meet the winner of seeds ${9 - bye} and ${8 + bye}`);
+    }
+  }
   return errors;
 }

@@ -61,6 +61,21 @@ export const season2025: SeasonConfig = {
     "Indiana",
     "Georgia"
   ],
+  // Playoff seeds from the CFP committee's final ranking; the bracket (higher seed hosts) fixes the 11 and 12 spots.
+  seeds: {
+    "Indiana": 1,
+    "Ohio State": 2,
+    "Georgia": 3,
+    "Texas Tech": 4,
+    "Oregon": 5,
+    "Ole Miss": 6,
+    "Texas A&M": 7,
+    "Oklahoma": 8,
+    "Alabama": 9,
+    "Miami": 10,
+    "Tulane": 11,
+    "James Madison": 12
+  },
   bracket: [
     { slot: 1, name: "CFP First Round Game", kickoff: "2025-12-20T01:00:00Z", entrants: [{ team: "Oklahoma" }, { team: "Alabama" }] },
     { slot: 2, name: "CFP First Round Game", kickoff: "2025-12-20T17:00:00Z", entrants: [{ team: "Texas A&M" }, { team: "Miami" }] },

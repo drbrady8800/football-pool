@@ -39,7 +39,8 @@ export function BracketCard({ bracket, view, picks, winners, reach }: Props) {
     team: teams[i] ?? null,
     label: labelOf(sides[i]),
     score: both ? scores[i] : null,
-    pick: !!pick && !!teams[i] && teams[i]!.id === pick.winningTeamId
+    pick: !!pick && !!teams[i] && teams[i]!.id === pick.winningTeamId,
+    seed: teams[i] ? bracket.seeds[teams[i]!.id] : undefined
   })) as [CellRow, CellRow];
   return (
     <div className="flex h-full flex-col gap-1">

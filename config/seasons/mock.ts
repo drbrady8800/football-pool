@@ -33,6 +33,21 @@ export const mockSeasonConfig: SeasonConfig = {
     "Kestrel Point", "Lantern Bay", "Maple Crossing", "Night Harbor",
     "Oak Terrace", "Quarry Hill", "Raven Peak", "Summit Plains"
   ],
+  // Playoff seeds matching the bracket below (seed 1 plays the 8/9 winner, 2 the 7/10, 3 the 6/11, 4 the 5/12).
+  seeds: {
+    "Harbor State": 1,
+    "Red Mesa": 2,
+    "Cedar Falls Tech": 3,
+    "Iron Range": 4,
+    "Salt Flats": 5,
+    "Northgate": 6,
+    "Pine Hollow": 7,
+    "Granite Ridge": 8,
+    "Copper Valley": 9,
+    "Lakeshore A&M": 10,
+    "Prairie Union": 11,
+    "Blue Fork": 12
+  },
   bracket: [
     { slot: 1, name: "College Football Playoff First Round Game", kickoff: "2099-12-19T18:00:00Z", entrants: [{ team: "Salt Flats" }, { team: "Blue Fork" }] },
     { slot: 2, name: "College Football Playoff First Round Game", kickoff: "2099-12-19T21:30:00Z", entrants: [{ team: "Granite Ridge" }, { team: "Copper Valley" }] },

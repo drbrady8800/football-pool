@@ -13,10 +13,11 @@ export type PickGameCardProps = {
   selectedTeamId?: string;
   onTeamSelect?: (teamId: string) => void; // set while picks are open and both teams are known
   undecidedLabels?: { home?: string; away?: string };
+  seeds?: Record<string, number>; // team id -> CFP seed, for playoff games
   locked?: { winner: Team; loser?: Team; reach: ReachContext } | null; // set after the lock
 };
 
-export function PickGameCard({ game, selectedTeamId, onTeamSelect, undecidedLabels, locked }: PickGameCardProps) {
+export function PickGameCard({ game, selectedTeamId, onTeamSelect, undecidedLabels, locked, seeds }: PickGameCardProps) {
   if (locked) {
     const { winner, loser, reach } = locked;
     // as on the player page: a pick that can no longer score shows the red X and words
@@ -28,6 +29,7 @@ export function PickGameCard({ game, selectedTeamId, onTeamSelect, undecidedLabe
         <BaseGameCard
           game={game}
           keepOrder
+          seeds={seeds}
           undecidedLabels={undecidedLabels}
           selectedTeamId={winner.id}
           status={dead ? "incorrect" : getPickStatus(game, winner.id, [])}
@@ -40,12 +42,13 @@ export function PickGameCard({ game, selectedTeamId, onTeamSelect, undecidedLabe
     );
   }
   if (onTeamSelect && !undecidedLabels?.home && !undecidedLabels?.away) {
-    return <PickableGameCard game={game} selectedTeamId={selectedTeamId} onTeamSelect={onTeamSelect} />;
+    return <PickableGameCard game={game} selectedTeamId={selectedTeamId} onTeamSelect={onTeamSelect} seeds={seeds} />;
   }
   return (
     <BaseGameCard
       game={game}
       keepOrder
+      seeds={seeds}
       undecidedLabels={undecidedLabels}
       selectable={!!onTeamSelect}
       selectedTeamId={selectedTeamId}
