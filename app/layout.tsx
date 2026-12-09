@@ -1,4 +1,5 @@
 import './globals.css';
+import type { Metadata } from 'next';
 
 import { Toaster } from "@/components/ui/toaster";
 import { Analytics } from '@vercel/analytics/react';
@@ -14,10 +15,17 @@ import { getEasyMode } from '@/lib/server/easy-mode';
 import { clerkLocalization } from '@/lib/clerk-localization';
 import { instrument } from '@/lib/fonts';
 
-export const metadata = {
-  title: "Big George's Football Pool",
-  description:
-    'A college football pickem pool for the Kunberger family.',
+const title = "Big George's Football Pool";
+const description = 'A college football pickem pool for the Kunberger family.';
+
+// The share image and icons are app/opengraph-image.png, twitter-image.png, icon.png,
+// apple-icon.png and favicon.ico; Next adds their tags. metadataBase makes the image URLs absolute.
+export const metadata: Metadata = {
+  metadataBase: new URL('https://georgesfootballpool.com'),
+  title,
+  description,
+  openGraph: { title, description, siteName: title, type: 'website', url: '/' },
+  twitter: { card: 'summary_large_image', title, description },
 };
 
 export default async function RootLayout({
