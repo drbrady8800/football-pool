@@ -9,7 +9,8 @@ const pickSubmissions = pgTable('pick_submissions', {
   userId: uuid('user_id').references(() => users.id).notNull(),
   season: integer('season').notNull(),
   submittedAt: timestamp('submitted_at').notNull().defaultNow(),
-  source: text('source', { enum: ['csv', 'site'] }).notNull()
+  source: text('source', { enum: ['csv', 'site'] }).notNull(),
+  receiptSentAt: timestamp('receipt_sent_at') // set when the receipt email was accepted for delivery
 }, (table) => [
   uniqueIndex('pick_submissions_user_season_uidx').on(table.userId, table.season),
   check('pick_submissions_source_valid', sql`${table.source} in ('csv', 'site')`)

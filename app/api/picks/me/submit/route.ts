@@ -1,5 +1,6 @@
-import { NextRequest } from "next/server";
+import { after, NextRequest } from "next/server";
 
+import { sendPickReceipt } from "@/db/utils/pick-receipt";
 import { PickSubmitError, submitPickSheet } from "@/db/utils/pick-sheet";
 import { pickSaveMessage } from "@/lib/pick-sheet";
 import { parseSeasonParam } from "@/lib/server/season-param";
@@ -12,7 +13,10 @@ export const POST = withUser(async (request: NextRequest, _context: unknown, use
   const parsed = parseSeasonParam(request.nextUrl.searchParams.get("year"));
   if (!parsed.ok) return parsed.response;
   try {
-    return Response.json({ sheet: await submitPickSheet(user.id, parsed.season) });
+    const sheet = await submitPickSheet(user.id, parsed.season);
+    // The receipt goes out after the response; a failed email never affects the submit.
+    after(() => sendPickReceipt(user.id, parsed.season));
+    return Response.json({ sheet });
   } catch (error) {
     if (error instanceof PickSubmitError) {
       const status = error.code === "incomplete" ? 422 : 409;

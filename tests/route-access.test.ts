@@ -10,6 +10,7 @@ const EXPECTED: Record<string, Record<string, Guard>> = {
   "admin/sync-status": { GET: "withAdmin" },
   "admin/users": { GET: "withAdmin" },
   "admin/users/[userId]/unlink": { POST: "withAdmin" },
+  "admin/users/[userId]/receipt": { POST: "withAdmin" },
   "admin/users/[userId]/merge": { GET: "withAdmin", POST: "withAdmin" },
   "games": { GET: "withPublic", POST: "withAdmin", PUT: "withAdmin" },
   "bracket": { GET: "withPublic" },
