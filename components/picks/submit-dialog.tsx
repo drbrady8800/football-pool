@@ -13,7 +13,7 @@ import {
   DialogTitle
 } from "@/components/ui/dialog";
 import { TeamLogo } from "@/components/live/team-logo";
-import { Sticker } from "@/components/ui/sticker";
+import { Sticker, SeedSticker } from "@/components/ui/sticker";
 import type { GameWithTeams, Team } from "@/db/types";
 import type { BracketResult } from "@/lib/api/bracket";
 import { getRound } from "@/lib/cfp";
@@ -34,23 +34,27 @@ type Props = {
   score: number | null;
 };
 
-type Line = { key: string; winner: Team | null; loser: Team | null };
+type Line = { key: string; winner: Team | null; loser: Team | null; seeds?: Record<string, number> }; // seeds: playoff rows only
 
 // One pick: the winner up front with its logo, the beaten team trailing small and quiet.
 // Rows share the list's two columns (subgrid), so every "over" lines up down the list.
-function PickRow({ winner, loser }: Omit<Line, "key">) {
+function PickRow({ winner, loser, seeds }: Omit<Line, "key">) {
+  const winnerSeed = winner && seeds?.[winner.id];
+  const loserSeed = loser && seeds?.[loser.id];
   if (!winner) return <li className="col-span-2 py-2 italic text-muted-foreground">No pick</li>;
   return (
     <li className="col-span-2 grid grid-cols-subgrid items-center gap-x-3 py-2">
       <span className="flex min-w-0 items-center gap-2">
         <TeamLogo url={winner.logoUrl ?? null} abbreviation={winner.abbreviation ?? "TBD"} />
         <strong className="min-w-0 [overflow-wrap:anywhere]">{winner.name}</strong>
+        {winnerSeed ? <SeedSticker seed={winnerSeed} className="shrink-0" /> : null}
       </span>
       {loser && (
         <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
           over
           <TeamLogo url={loser.logoUrl ?? null} abbreviation={loser.abbreviation ?? "TBD"} className="size-6 shrink-0 opacity-70 [&_img]:size-4" />
           <span className="min-w-0">{loser.name}</span>
+          {loserSeed ? <SeedSticker seed={loserSeed} className="size-5 shrink-0" /> : null}
         </span>
       )}
     </li>
@@ -71,7 +75,7 @@ function Heading({ sticker, children }: { sticker: "star" | "bowl"; children: st
 }
 
 // The one loud moment: the champion's logo as a die-cut sticker with a trophy stuck on its corner.
-function ChampionBanner({ team, over, score }: { team: Team | undefined; over: Team | undefined; score: number | null }) {
+function ChampionBanner({ team, over, score, seed }: { team: Team | undefined; over: Team | undefined; score: number | null; seed?: number }) {
   return (
     <div className="col-span-2 flex flex-col rounded-card border border-goldenrod bg-goldenrod/15">
       {team && (
@@ -86,7 +90,7 @@ function ChampionBanner({ team, over, score }: { team: Team | undefined; over: T
           </span>
           <div className="flex min-w-0 flex-col">
             <span className="text-sm text-muted-foreground">Your champion</span>
-            <strong className="font-display text-2xl leading-tight [overflow-wrap:anywhere]">{team.name}</strong>
+            <strong className="font-display text-2xl leading-tight [overflow-wrap:anywhere]">{team.name}{seed ? <> <SeedSticker seed={seed} className="align-middle" /></> : null}</strong>
             {over && <span className="text-sm text-muted-foreground">over {over.name} in the title game</span>}
           </div>
         </div>
@@ -138,12 +142,12 @@ export function SubmitDialog({ open, onOpenChange, onConfirm, submitting, error,
           <DialogDescription className="text-base font-bold text-ink">Picks are final once you submit.</DialogDescription>
         </DialogHeader>
         <div className="-mx-6 grid min-h-0 grid-cols-[minmax(0,1fr)_fit-content(50%)] auto-rows-max content-start gap-x-3 gap-y-5 overflow-y-auto border-y px-6 py-4 text-base">
-          {(championTeam || score !== null) && <ChampionBanner team={championTeam} over={finalist} score={score} />}
+          {(championTeam || score !== null) && <ChampionBanner team={championTeam} over={finalist} score={score} seed={championTeam ? bracket?.seeds[championTeam.id] : undefined} />}
           {listed.map((r) => (
             <section key={r.heading} aria-label={r.heading} className={SECTION}>
               <Heading sticker="star">{r.heading}</Heading>
               <ul className={LIST}>
-                {r.lines.map(({ key, ...l }) => <PickRow key={key} {...l} />)}
+                {r.lines.map(({ key, ...l }) => <PickRow key={key} {...l} seeds={bracket?.seeds} />)}
               </ul>
             </section>
           ))}
