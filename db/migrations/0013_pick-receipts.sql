@@ -1,0 +1,1 @@
+ALTER TABLE "pick_submissions" ADD COLUMN "receipt_sent_at" timestamp;

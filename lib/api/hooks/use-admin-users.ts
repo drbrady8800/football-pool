@@ -34,3 +34,15 @@ export function useUnlinkPlayer() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.adminUsers.list() })
   });
 }
+
+export function useEmailReceipt() {
+  return useMutation<string, Error, string>({
+    mutationFn: async (userId) => {
+      const data = await apiFetch<{ outcome: string }>(`/admin/users/${encodeURIComponent(userId)}/receipt`, {
+        method: "POST",
+        errorMessage: "Couldn't send the email. Try again."
+      });
+      return data.outcome;
+    }
+  });
+}
