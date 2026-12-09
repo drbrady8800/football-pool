@@ -1,21 +1,13 @@
 import type { SeasonConfig } from "@/lib/cfp";
 
-// Bowls from CFBD (2026-12-07); CFP bracket from the Dec 6 selection. Quarterfinal-on names
+// Bowls from CFBD (2026-12-07); CFP bracket from the Dec 6 selection. The pool takes the 22 bowls
+// from the New Mexico Bowl (Dec 24) through the Liberty Bowl (Jan 2), plus every CFP game; teams
+// only in earlier bowls are left out, so sync skips those games. Quarterfinal-on names
 // are placeholders until CFBD lists those games (sync then takes CFBD's names).
 export const season2026: SeasonConfig = {
   season: 2026,
   closed: false,
   teams: [
-    "Kennesaw State",
-    "Tulsa",
-    "North Texas",
-    "Buffalo",
-    "South Alabama",
-    "Fresno State",
-    "UConn",
-    "Florida Atlantic",
-    "Cincinnati",
-    "Alabama",
     "Indiana",
     "BYU",
     "Iowa",
@@ -24,24 +16,6 @@ export const season2026: SeasonConfig = {
     "Texas",
     "Texas Tech",
     "Miami",
-    "App State",
-    "Middle Tennessee",
-    "Western Michigan",
-    "Texas State",
-    "Delaware",
-    "Miami (OH)",
-    "Toledo",
-    "Georgia Southern",
-    "Arizona State",
-    "Washington",
-    "Louisiana",
-    "Jacksonville State",
-    "UTSA",
-    "Air Force",
-    "Stanford",
-    "Oregon State",
-    "Liberty",
-    "New Mexico",
     "Wyoming",
     "Tulane",
     "San Diego State",
