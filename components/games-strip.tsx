@@ -24,7 +24,8 @@ export function GamesStrip({ games, live }: { games: GameWithTeams[]; live?: Sco
 
   const row = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
-  const [current, setCurrent] = useState(0);
+  // Which ends the row is scrolled to; the buttons work from the real scroll position, not a "current day".
+  const [edges, setEdges] = useState({ atStart: true, atEnd: false });
 
   const sections = () => Array.from(row.current?.querySelectorAll<HTMLElement>("[data-day]") ?? []);
   const scrollToDay = useCallback((index: number, behavior: ScrollBehavior) => {
@@ -36,25 +37,30 @@ export function GamesStrip({ games, live }: { games: GameWithTeams[]; live?: Sco
     if (opened.current || start < 0) return;
     opened.current = true;
     scrollToDay(start, "instant");
-    setCurrent(start);
   }, [start, scrollToDay, groups.length]);
+  // A row that does not scroll at all (or did not move) still needs its edges measured once.
+  useEffect(() => onScroll(), [groups.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onScroll = () => {
     const box = row.current;
     if (!box) return;
-    const left = box.scrollLeft + 8;
-    const list = sections();
-    let index = 0;
-    list.forEach((el, i) => {
-      if (el.offsetLeft - box.offsetLeft <= left) index = i;
-    });
-    // At the far right the last day may be too short to reach the start edge.
-    if (box.scrollLeft + box.clientWidth >= box.scrollWidth - 2) index = Math.max(index, list.length - 1);
-    setCurrent(index);
+    const atStart = box.scrollLeft <= 2;
+    const atEnd = box.scrollLeft + box.clientWidth >= box.scrollWidth - 2;
+    setEdges((prev) => (prev.atStart === atStart && prev.atEnd === atEnd ? prev : { atStart, atEnd }));
   };
 
   if (groups.length === 0) return null;
-  const move = (step: number) => scrollToDay(Math.min(Math.max(current + step, 0), groups.length - 1), "smooth");
+  // Earlier: the nearest day that starts left of the view. Later: the nearest day that starts right of
+  // its left edge. At the far right the last days all fit on screen, so stepping by "current day"
+  // asked for a day already in view and nothing moved.
+  const move = (step: -1 | 1) => {
+    const box = row.current;
+    if (!box) return;
+    const starts = sections().map((el) => el.offsetLeft - box.offsetLeft);
+    const x = box.scrollLeft;
+    const left = step < 0 ? ([...starts].reverse().find((v) => v < x - 4) ?? 0) : (starts.find((v) => v > x + 4) ?? box.scrollWidth);
+    box.scrollTo({ left, behavior: "smooth" });
+  };
 
   return (
     <section aria-label="Games by day" className="flex flex-col gap-2">
@@ -73,11 +79,11 @@ export function GamesStrip({ games, live }: { games: GameWithTeams[]; live?: Sco
         ))}
       </div>
       <div className="flex flex-wrap gap-tap">
-        <Button variant="outline" className="tap-target" disabled={current <= 0} onClick={() => move(-1)}>
+        <Button variant="outline" className="tap-target" disabled={edges.atStart} onClick={() => move(-1)}>
           <ChevronLeft aria-hidden className="size-4" />
           Earlier games
         </Button>
-        <Button variant="outline" className="tap-target" disabled={current >= groups.length - 1} onClick={() => move(1)}>
+        <Button variant="outline" className="tap-target" disabled={edges.atEnd} onClick={() => move(1)}>
           Later games
           <ChevronRight aria-hidden className="size-4" />
         </Button>
