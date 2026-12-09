@@ -1,6 +1,81 @@
 import type { SeasonConfig } from "@/lib/cfp";
 
-// Fill in after the CFP bracket is announced (Dec 6, 2026). teams: CFBD school names of every bowl and CFP team in the pool.
-// bracket: copy 2025.ts; number slots 1–4 by kickoff, 5–8 by kickoff; list the bye team first in 5–8. `npm test` checks it.
-// Bowls can be added before the bracket.
-export const season2026: SeasonConfig = { season: 2026, closed: false, teams: [], bracket: null };
+// Bowls from CFBD (2026-12-07); CFP bracket from the Dec 6 selection. The pool takes the 22 bowls
+// from the New Mexico Bowl (Dec 24) through the Liberty Bowl (Jan 2), plus every CFP game; teams
+// only in earlier bowls are left out, so sync skips those games. Quarterfinal-on names
+// are placeholders until CFBD lists those games (sync then takes CFBD's names).
+export const season2026: SeasonConfig = {
+  season: 2026,
+  closed: false,
+  teams: [
+    "Indiana",
+    "BYU",
+    "Iowa",
+    "Tennessee",
+    "Boise State",
+    "Texas",
+    "Texas Tech",
+    "Miami",
+    "Wyoming",
+    "Tulane",
+    "San Diego State",
+    "UNLV",
+    "Virginia",
+    "Northwestern",
+    "James Madison",
+    "Pittsburgh",
+    "Illinois",
+    "North Carolina",
+    "Marshall",
+    "Central Michigan",
+    "Minnesota",
+    "UCF",
+    "Army",
+    "Virginia Tech",
+    "Duke",
+    "Arizona",
+    "East Carolina",
+    "South Carolina",
+    "Oklahoma State",
+    "Clemson",
+    "Houston",
+    "Oregon",
+    "Louisville",
+    "Auburn",
+    "Penn State",
+    "Kentucky",
+    "Florida",
+    "Nebraska",
+    "SMU",
+    "UCLA",
+    "USC",
+    "Ole Miss",
+    "Baylor",
+    "Missouri",
+    "Oklahoma",
+    "Wisconsin",
+    "Memphis",
+    "Louisiana Tech",
+    "Ohio",
+    "North Dakota State",
+    "Iowa State",
+    "LSU",
+    "Georgia",
+    "Utah",
+    "Notre Dame",
+    "Wake Forest"
+  ],
+  bracket: [
+    { slot: 1, name: "College Football Playoff First Round Game", kickoff: "2026-12-19T01:00:00Z", entrants: [{ team: "BYU" }, { team: "Indiana" }] },
+    { slot: 2, name: "College Football Playoff First Round Game", kickoff: "2026-12-19T17:00:00Z", entrants: [{ team: "Tennessee" }, { team: "Iowa" }] },
+    { slot: 3, name: "College Football Playoff First Round Game", kickoff: "2026-12-19T20:30:00Z", entrants: [{ team: "Texas" }, { team: "Boise State" }] },
+    { slot: 4, name: "College Football Playoff First Round Game", kickoff: "2026-12-20T00:30:00Z", entrants: [{ team: "Miami" }, { team: "Texas Tech" }] },
+    { slot: 5, name: "CFP Quarterfinal at the Fiesta Bowl", kickoff: "2026-12-31T00:30:00Z", entrants: [{ team: "Utah" }, { winnerOf: 4 }] },
+    { slot: 6, name: "CFP Quarterfinal at the Cotton Bowl Classic", kickoff: "2027-01-01T17:00:00Z", entrants: [{ team: "Notre Dame" }, { winnerOf: 2 }] },
+    { slot: 7, name: "CFP Quarterfinal at the Peach Bowl", kickoff: "2027-01-01T21:00:00Z", entrants: [{ team: "Georgia" }, { winnerOf: 1 }] },
+    { slot: 8, name: "CFP Quarterfinal at the Rose Bowl", kickoff: "2027-01-02T01:00:00Z", entrants: [{ team: "Wake Forest" }, { winnerOf: 3 }] },
+    { slot: 9, name: "CFP Semifinal at the Orange Bowl", kickoff: "2027-01-15T00:30:00Z", entrants: [{ winnerOf: 8 }, { winnerOf: 7 }] },
+    { slot: 10, name: "CFP Semifinal at the Sugar Bowl", kickoff: "2027-01-16T00:30:00Z", entrants: [{ winnerOf: 6 }, { winnerOf: 5 }] },
+    { slot: 11, name: "CFP National Championship", kickoff: "2027-01-26T00:30:00Z", entrants: [{ winnerOf: 9 }, { winnerOf: 10 }] }
+  ]
+};

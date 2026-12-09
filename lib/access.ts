@@ -123,3 +123,25 @@ export function nextAfterSignIn(args: { to: string | null | undefined; window: P
   if (window && window.state === "open" && !hasPicks) return `/picks?year=${window.season}`;
   return safeReturnPath(to);
 }
+
+// Where a signed-in request goes before the pick gate lets it through: unlinked people choose a
+// player, and players with no submitted picks (admins excepted) go to the picks page while a
+// season is open. null means let the request through.
+// Paths the pick gate never touches (APIs, Clerk, sign-in, the post-sign-in hop).
+export const PICK_GATE_OPEN_PATH = /^\/(api|trpc|__clerk|sign-in|continue)(\/|$)/;
+
+export function pickGateRedirect(args: {
+  pathname: string;
+  year: string | null;
+  viewer: Viewer;
+  window: PicksWindow | null;
+  submitted: boolean;
+}): string | null {
+  const { pathname, year, viewer, window, submitted } = args;
+  if (viewer.state === "signed_out" || !window || window.state !== "open") return null;
+  if (PICK_GATE_OPEN_PATH.test(pathname)) return null;
+  if (viewer.state === "unlinked") return pathname === "/welcome" ? null : "/welcome";
+  if (viewer.user.isAdmin || submitted) return null;
+  const target = `/picks?year=${window.season}`;
+  return pathname === "/picks" && year === String(window.season) ? null : target;
+}

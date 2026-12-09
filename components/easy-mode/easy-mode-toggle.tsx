@@ -15,13 +15,15 @@ export function EasyModeToggle({ className, label = "Bigger text" }: { className
       type="button"
       variant="outline"
       size="compact"
+      aria-label={label}
       aria-pressed={easy}
       disabled={pending}
       onClick={() => setEasy(!easy)}
-      className={cn("h-11 gap-2 px-4 py-0", easy && "border-ink bg-ink text-primary-foreground hover:bg-ink/90 hover:text-primary-foreground", className)}
+      className={cn("h-11 min-w-11 gap-2 px-0 py-0 sm:px-4", easy && "border-ink bg-ink text-primary-foreground hover:bg-ink/90 hover:text-primary-foreground", className)}
     >
       {easy ? <Check aria-hidden className="size-5" /> : <ALargeSmall aria-hidden className="size-5" />}
-      {label}
+      {/* Icon only on phones to keep the header from overflowing; the name stays for screen readers. */}
+      <span className="sr-only sm:not-sr-only">{label}</span>
     </Button>
   );
 }

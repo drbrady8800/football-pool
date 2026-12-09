@@ -25,14 +25,14 @@ export const genericTeam: Team = {
 };
 
 // Shared components
-const PickIndicator = ({ status }: { status: GameStatus }) => {
+const PickIndicator = ({ status, position }: { status: GameStatus; position: 'left' | 'right' }) => {
   if (status === 'none') return null;
   
   const color = status === 'correct' ? '#22C55E' : status === 'incorrect' ? '#EF4444' : '#000000';
   const icon = status === 'incorrect' ? <X className="w-5 h-5 text-white" /> : <Check className="w-5 h-5 text-white" />;
 
   return (
-    <div className="absolute -top-3 -left-3 z-20">
+    <div className={`absolute -top-3 ${position === 'left' ? '-left-3' : '-right-3'} z-20`}>
       <div className="relative w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: color }}>
         {icon}
       </div>
@@ -154,7 +154,9 @@ export function BaseGameCard({
   const leftGradient = getTeamGradient(leftTeam, true);
   const rightGradient = getTeamGradient(rightTeam, false);
 
-  const GameInfo = () => (
+  // A plain element, not a component made in render: that would be a new type each render, so
+  // React would rebuild it in every card on every pick (and iPhones jump the page when that happens).
+  const gameInfo = (
     <div className="flex flex-col items-center justify-center z-10">
       <p className="text-sm text-gray-600 mb-1">
         {format(new Date(gameDate), 'MMM d, yyyy')}
@@ -191,7 +193,7 @@ export function BaseGameCard({
         style={{ background: rightGradient }}
       />
 
-      {status !== 'none' && <PickIndicator status={status} />}
+      {status !== 'none' && <PickIndicator status={status} position={selectedTeamId === rightTeam.id ? 'right' : 'left'} />}
       
       {selectable && (
         <>
@@ -219,7 +221,7 @@ export function BaseGameCard({
 
           {/* Game Info - Desktop */}
           <div className="hidden @lg:block @lg:col-span-4">
-            <GameInfo />
+            {gameInfo}
           </div>
 
           {/* Away Team */}
@@ -240,7 +242,7 @@ export function BaseGameCard({
 
         {/* Game Info - Mobile */}
         <div className="relative w-full mt-4 @lg:hidden">
-          <GameInfo />
+          {gameInfo}
           {onClick && (
             <div className="absolute right-0 top-1/2 -translate-y-1/2 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-2">
               <ArrowRight className="w-10 h-10 text-gray-600" />

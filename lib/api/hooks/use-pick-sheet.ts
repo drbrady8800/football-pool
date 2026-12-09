@@ -20,6 +20,16 @@ export function usePickSheet(season: number, enabled = true) {
   });
 }
 
+// Same picks (in any order) and same tiebreaker, so the page would not change.
+function sameSheet(a: PickSheet, b: PickSheet): boolean {
+  if (a.score !== b.score || a.picks.length !== b.picks.length || a.submitted !== b.submitted || a.submittedAt !== b.submittedAt || a.window.state !== b.window.state) return false;
+  const byGame = new Map(a.picks.map((p) => [p.gameId, p]));
+  return b.picks.every((p) => {
+    const q = byGame.get(p.gameId);
+    return !!q && q.winningTeamId === p.winningTeamId && q.losingTeamId === p.losingTeamId;
+  });
+}
+
 type Status = "idle" | "saving" | "saved" | "error";
 type Advance = { slot: CfpSlot; teamId: string } | null;
 type Entry = { id: number; save: PendingSave };
@@ -59,9 +69,16 @@ export function useSavePicks(season: number) {
       score: base.score,
       pending: pending.current.map((e) => e.save)
     });
-    client.setQueryData<PickSheet>(key, { ...base, picks: r.picks, score: r.score });
+    // Leave the cache alone when the page already shows this sheet: a fresh object re-renders
+    // every card, and iPhone browsers can jump the page when that lands mid-tap.
+    const shown = client.getQueryData<PickSheet>(key);
+    if (!shown || !sameSheet(shown, { ...base, picks: r.picks, score: r.score })) {
+      client.setQueryData<PickSheet>(key, { ...base, picks: r.picks, score: r.score });
+    }
     return r.cleared;
   };
+  // An empty list stays the same object, so a save that clears nothing re-renders nothing.
+  const keepCleared = (next: ClearedGamePick[]) => setCleared((prev) => (prev.length === 0 && next.length === 0 ? prev : next));
   const drop = (id: number) => {
     pending.current = pending.current.filter((e) => e.id !== id);
   };
@@ -75,7 +92,7 @@ export function useSavePicks(season: number) {
       drop(entry.id);
       confirmed.current = data.sheet;
       const local = render();
-      setCleared(pending.current.length === 0 ? data.cleared : local);
+      keepCleared(pending.current.length === 0 ? data.cleared : local);
       setError(null);
       client.invalidateQueries({ queryKey: ["standings", season] });
       client.invalidateQueries({ queryKey: ["users"] });
@@ -85,7 +102,7 @@ export function useSavePicks(season: number) {
       drop(entry.id);
       // the tiebreaker's own failure, kept apart from the shared status that a later pick save overwrites
       if ("score" in entry.save) setScoreFailure({ score: entry.save.score, error: e instanceof ApiError ? e.message : pickSaveMessage("network") });
-      setCleared(render());
+      keepCleared(render());
       setError(e instanceof ApiError ? e.message : pickSaveMessage("network"));
       setStatus("error");
       setErrorId((n) => n + 1);
@@ -94,11 +111,9 @@ export function useSavePicks(season: number) {
         client.invalidateQueries({ queryKey: queryKeys.bracket(season) });
       }
     },
+    // The save's answer is the whole server sheet, so there is nothing to refetch afterwards.
     onSettled: () => {
-      if (pending.current.length === 0) {
-        confirmed.current = null;
-        client.invalidateQueries({ queryKey: key });
-      }
+      if (pending.current.length === 0) confirmed.current = null;
     }
   });
 
@@ -112,7 +127,7 @@ export function useSavePicks(season: number) {
       setError(null);
       if ("score" in save) setScoreFailure(null);
       setLastKind("choice" in save ? "pick" : "score");
-      setCleared(render());
+      keepCleared(render());
       if ("choice" in save) {
         const { games, bracket } = context();
         const slot = games.find((g) => g.id === save.choice.gameId)?.cfpSlot;
@@ -146,6 +161,9 @@ export function useSubmitPicks(season: number) {
       if (e instanceof ApiError && (e.code === "already_submitted" || e.code === "locked" || e.code === "not_open" || e.code === "incomplete")) {
         client.invalidateQueries({ queryKey: queryKeys.picks.me(season) });
       }
+      // Submitted elsewhere: a full load, as after a successful submit, so Next's router cache
+      // drops links it cached as redirects to /picks.
+      if (e instanceof ApiError && e.code === "already_submitted") window.location.reload();
     }
   });
 }

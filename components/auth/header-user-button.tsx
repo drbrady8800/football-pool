@@ -1,12 +1,11 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
-import { History, ListChecks, Square, SquareCheck } from "lucide-react";
+import { History, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
 
-import { useEasyMode } from "@/components/easy-mode/easy-mode-provider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { signInHref } from "@/lib/access";
@@ -24,7 +23,6 @@ function useMounted() {
 // avatar fills the tap-target box; the skeleton holds the same space while Clerk loads.
 export function HeaderUserButton({ playerId }: { playerId: string | null }) {
   const yearHref = useYearHref();
-  const { easy, setEasy } = useEasyMode();
   const { currentYear } = useYear();
   const sheet = usePickSheet(currentYear, !!playerId);
   const d = sheet.data;
@@ -59,11 +57,6 @@ export function HeaderUserButton({ playerId }: { playerId: string | null }) {
               href={yearHref(`/leaderboard/${playerId}#history`)}
             />
           )}
-          <UserButton.Action
-            label={`Bigger text and buttons: ${easy ? "on" : "off"}`}
-            labelIcon={easy ? <SquareCheck className="h-4 w-4" /> : <Square className="h-4 w-4" />}
-            onClick={() => setEasy(!easy)}
-          />
         </UserButton.MenuItems>
       </UserButton>
     </div>

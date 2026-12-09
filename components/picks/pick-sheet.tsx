@@ -2,7 +2,7 @@
 
 import { useUser } from "@clerk/nextjs";
 import { usePathname } from "next/navigation";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useViewer } from "@/components/auth/viewer-context";
 import { GameCardSkeleton } from "@/components/game-card";
@@ -26,6 +26,8 @@ import { PageHeading } from "@/components/page";
 import { useYear } from "@/lib/contexts/year-context";
 import { ApiError } from "@/lib/api/client";
 import { sheetCompleteness, sheetProgressLabel, submitBlocker, type SheetMissing } from "@/lib/pick-sheet";
+
+const JUST_SUBMITTED = "picks-just-submitted";
 
 const NO_GAMES: ScoringGame[] = [];
 const label = (year: number) => (isMockSeason(year) ? mockSeasonLabel(year) : String(year));
@@ -80,11 +82,25 @@ export function PickSheetView() {
     submit.mutate(undefined, {
       onSuccess: () => {
         setConfirming(false);
-        setTimeout(() => doneRef.current?.focus(), 0);
+        // A full load, not a client update: while the pick gate was on, Next's router cached
+        // prefetched links as redirects to /picks, and only a fresh page drops them.
+        sessionStorage.setItem(JUST_SUBMITTED, "1");
+        window.location.reload();
       }
     });
+  // After that reload, announce the submission as before.
+  useEffect(() => {
+    if (!submitted || sessionStorage.getItem(JUST_SUBMITTED) !== "1") return;
+    sessionStorage.removeItem(JUST_SUBMITTED);
+    doneRef.current?.focus();
+  }, [submitted]);
 
-  const onPick = useCallback((gameId: string, winningTeamId: string) => save.pick({ gameId, winningTeamId }), [save]);
+  // Stable for the life of the page, so a pick does not re-render every bowl card.
+  const latestPick = useRef(save.pick);
+  useLayoutEffect(() => {
+    latestPick.current = save.pick;
+  });
+  const onPick = useCallback((gameId: string, winningTeamId: string) => latestPick.current({ gameId, winningTeamId }), []);
 
   const goNext = () => {
     const ids = [...bowls, ...games.filter((g) => g.cfpSlot !== null)].map((g) => g.id);
