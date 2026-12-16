@@ -8,6 +8,8 @@ import { withAdmin } from "@/lib/server/viewer";
 
 export const dynamic = "force-dynamic";
 
+const SEND_GAP_MS = 600;
+
 type BackfillSummary = {
   checked: number; // signed-up players with no email on file
   updated: number; // emails filled in from Clerk
@@ -46,6 +48,7 @@ export const POST = withAdmin(async () => {
         summary.updated++;
         if (!email.verified) summary.unverified++;
         const receipt = await sendPickReceipt(player.id, season);
+        await new Promise((resolve) => setTimeout(resolve, SEND_GAP_MS)); // stay under Resend's 2 requests a second
         if (receipt === "sent" || receipt === "logged") summary.receiptsSent++;
         if (receipt === "failed") summary.receiptsFailed++;
       } catch (error) {
