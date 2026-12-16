@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { hasSubmitted } from "@/db/utils/submissions";
 import { loadPicksWindow } from "@/db/utils/pick-lock";
 import { findPoolUserByClerkId } from "@/db/utils/pool-users";
-import { isAdminEmail, PICK_GATE_OPEN_PATH, pickGateRedirect, type Viewer } from "@/lib/access";
+import { isVerifiedAdmin, PICK_GATE_OPEN_PATH, pickGateRedirect, type Viewer } from "@/lib/access";
 import { currentSeason } from "@/lib/server/current-season";
 
 const parties = process.env.CLERK_AUTHORIZED_PARTIES?.split(",").map((s) => s.trim()).filter(Boolean);
@@ -27,7 +27,7 @@ export default clerkMiddleware(
     try {
       const user = await findPoolUserByClerkId(userId);
       // ADMIN_EMAILS counts even before getViewer has promoted the player.
-      if (user && (user.isAdmin || isAdminEmail(user.email, process.env.ADMIN_EMAILS))) return;
+      if (user && (user.isAdmin || isVerifiedAdmin(user, process.env.ADMIN_EMAILS))) return;
       const window = await loadPicksWindow(currentSeason());
       if (window.state !== "open") return;
       const viewer: Viewer = user ? { state: "player", user } : { state: "unlinked", clerkUserId: userId };

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNull, max, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, max, sql } from "drizzle-orm";
 
 import db from "@/db/db";
 import picks from "@/db/schema/picks";
@@ -11,12 +11,13 @@ import users from "@/db/schema/users";
 import type { PlayerRow, PoolUser } from "@/lib/access";
 import { normalizePlayerName } from "@/lib/players";
 
-export type LinkValues = { clerkUserId: string; email: string | null; isAdmin: boolean; easyMode?: boolean };
+export type LinkValues = { clerkUserId: string; email: string | null; emailVerified?: boolean; isAdmin: boolean; easyMode?: boolean };
 export type ClaimResult = "ok" | "already_linked" | "taken" | "name_taken" | "email_taken";
 export type AdminPlayer = {
   id: string;
   name: string;
   email: string | null;
+  emailVerified: boolean;
   isAdmin: boolean;
   linked: boolean;
   lastSeason: number | null;
@@ -27,6 +28,7 @@ const poolUserColumns = {
   id: users.id,
   name: users.name,
   email: users.email,
+  emailVerified: users.emailVerified,
   isAdmin: users.isAdmin,
   clerkUserId: users.clerkUserId
 };
@@ -40,11 +42,13 @@ function lastSeasons() {
     .as("last_seasons");
 }
 
-// Callers pass verifiedPrimaryEmail(...) output; an empty string is no address.
+// Callers pass primaryEmail(...) output; an empty string is no address.
 function linkColumns(values: LinkValues) {
+  const email = values.email === "" ? null : values.email;
   return {
     clerkUserId: values.clerkUserId,
-    email: values.email === "" ? null : values.email,
+    email,
+    emailVerified: email !== null && values.emailVerified === true,
     isAdmin: values.isAdmin,
     // Only a "yes" is written; a claim never switches an account's setting off.
     ...(values.easyMode ? { easyMode: true } : {})
@@ -147,7 +151,8 @@ export async function promoteToAdmin(user: PoolUser): Promise<void> {
       and(
         eq(users.id, user.id),
         sql`${users.clerkUserId} is not distinct from ${user.clerkUserId}`,
-        sql`${users.email} is not distinct from ${user.email}`
+        sql`${users.email} is not distinct from ${user.email}`,
+        eq(users.emailVerified, true)
       )
     );
 }
@@ -175,11 +180,36 @@ export async function listAdminPlayers(season: number): Promise<AdminPlayer[]> {
   return rows.map(({ clerkUserId, ...row }) => ({ ...row, linked: clerkUserId !== null, sheetStatus: statuses.get(row.id) ?? "none" }));
 }
 
+// Signed-up players whose row has no email: the ones the admin backfill looks up in Clerk.
+export async function listLinkedPlayersMissingEmail(): Promise<{ id: string; clerkUserId: string }[]> {
+  const rows = await db
+    .select({ id: users.id, clerkUserId: users.clerkUserId })
+    .from(users)
+    .where(and(isNull(users.email), isNotNull(users.clerkUserId)));
+  return rows.flatMap((r) => (r.clerkUserId === null ? [] : [{ id: r.id, clerkUserId: r.clerkUserId }]));
+}
+
+// Fills in an empty email only: never overwrites one. "email_taken" when another player has that address.
+export async function backfillPlayerEmail(id: string, email: string, verified: boolean): Promise<"ok" | "skipped" | "email_taken"> {
+  try {
+    const rows = await db
+      .update(users)
+      .set({ email, emailVerified: verified })
+      .where(and(eq(users.id, id), isNull(users.email)))
+      .returning({ id: users.id });
+    return rows.length === 1 ? "ok" : "skipped";
+  } catch (error) {
+    const result = uniqueViolationResult(error);
+    if (result === "email_taken") return result;
+    throw error;
+  }
+}
+
 // Frees the row for a new claimant: no account, no address, not an admin, default text size.
 export async function unlinkPlayer(id: string): Promise<boolean> {
   const rows = await db
     .update(users)
-    .set({ clerkUserId: null, email: null, isAdmin: false, easyMode: false })
+    .set({ clerkUserId: null, email: null, emailVerified: false, isAdmin: false, easyMode: false })
     .where(eq(users.id, id))
     .returning({ id: users.id });
   return rows.length === 1;

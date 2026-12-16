@@ -1,7 +1,7 @@
 import { claimPlayer, createPlayer, listPlayerRows, type ClaimResult } from "@/db/utils/pool-users";
 import { EASY_COOKIE, parseEasyCookie } from "@/lib/easy-mode";
 import { decideClaim, parseClaimRequest } from "@/lib/access";
-import { getVerifiedEmail, withSession } from "@/lib/server/viewer";
+import { getAccountEmail, withSession } from "@/lib/server/viewer";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +32,7 @@ export const POST = withSession(async (request, _context, { clerkUserId }) => {
 
   try {
     const easyMode = parseEasyCookie(request.cookies.get(EASY_COOKIE)?.value);
-    const [players, email] = await Promise.all([listPlayerRows(), getVerifiedEmail()]);
+    const [players, email] = await Promise.all([listPlayerRows(), getAccountEmail()]);
     const decision = decideClaim({
       clerkUserId,
       request: claim,
@@ -46,9 +46,9 @@ export const POST = withSession(async (request, _context, { clerkUserId }) => {
       case "reject":
         return fail(decision.code);
       case "claim":
-        return answer(await claimPlayer(decision.playerId, { clerkUserId, email: decision.email, isAdmin: decision.isAdmin, easyMode }));
+        return answer(await claimPlayer(decision.playerId, { clerkUserId, email: decision.email, emailVerified: decision.emailVerified, isAdmin: decision.isAdmin, easyMode }));
       case "create":
-        return answer(await createPlayer(decision.name, { clerkUserId, email: decision.email, isAdmin: decision.isAdmin, easyMode }));
+        return answer(await createPlayer(decision.name, { clerkUserId, email: decision.email, emailVerified: decision.emailVerified, isAdmin: decision.isAdmin, easyMode }));
     }
   } catch (error) {
     console.error("Choosing a player failed:", error);

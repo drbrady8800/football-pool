@@ -99,6 +99,13 @@
       "when": 1796702612129,
       "tag": "0013_pick-receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797452330559,
+      "tag": "0014_email-verified",
+      "breakpoints": true
     }
   ]
 }

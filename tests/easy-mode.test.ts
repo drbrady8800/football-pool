@@ -6,7 +6,7 @@ import { easyCookie, parseEasyCookie, parseEasyModeBody, resolveEasyMode } from 
 
 const player = (easyMode: boolean): Viewer => ({
   state: "player",
-  user: { id: "u", name: "A", email: null, isAdmin: false, clerkUserId: "c", easyMode }
+  user: { id: "u", name: "A", email: null, emailVerified: false, isAdmin: false, clerkUserId: "c", easyMode }
 });
 
 test("cookie: only exactly 1 is on", () => {

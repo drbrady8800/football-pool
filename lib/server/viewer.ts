@@ -4,7 +4,7 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { cache } from "react";
 
 import { findPoolUserByClerkId, promoteToAdmin } from "@/db/utils/pool-users";
-import { isAdminEmail, verifiedPrimaryEmail, type Viewer } from "@/lib/access";
+import { isVerifiedAdmin, primaryEmail, type AccountEmail, type Viewer } from "@/lib/access";
 import { createGuards } from "@/lib/server/guards";
 
 export { AccessError, type Handler } from "@/lib/server/guards";
@@ -17,7 +17,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
   if (!userId) return { state: "signed_out" };
   const user = await findPoolUserByClerkId(userId);
   if (!user) return { state: "unlinked", clerkUserId: userId };
-  if (!user.isAdmin && isAdminEmail(user.email, process.env.ADMIN_EMAILS)) {
+  if (!user.isAdmin && isVerifiedAdmin(user, process.env.ADMIN_EMAILS)) {
     await promoteToAdmin(user);
     return { state: "player", user: { ...user, isAdmin: true } };
   }
@@ -26,11 +26,11 @@ export const getViewer = cache(async (): Promise<Viewer> => {
 
 export const { requireUser, requireAdmin, withPublic, withSession, withUser, withAdmin } = createGuards(getViewer);
 
-// The signed-in account's primary email, only if Clerk has verified it.
-export async function getVerifiedEmail(): Promise<string | null> {
+// The signed-in account's primary email with its verified flag; unverified ones are kept for receipts.
+export async function getAccountEmail(): Promise<AccountEmail | null> {
   const user = await currentUser();
   if (!user) return null;
-  return verifiedPrimaryEmail({
+  return primaryEmail({
     primaryId: user.primaryEmailAddressId,
     emails: user.emailAddresses.map((e) => ({
       id: e.id,

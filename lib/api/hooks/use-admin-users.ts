@@ -46,3 +46,25 @@ export function useEmailReceipt() {
     }
   });
 }
+
+export type BackfillSummary = {
+  checked: number;
+  updated: number;
+  unverified: number;
+  noEmail: number;
+  emailTaken: number;
+  failed: number;
+  receiptsSent: number;
+  receiptsFailed: number;
+};
+
+export function useBackfillEmails() {
+  const queryClient = useQueryClient();
+  return useMutation<BackfillSummary, Error, void>({
+    mutationFn: () => apiFetch<BackfillSummary>("/admin/users/backfill-emails", {
+      method: "POST",
+      errorMessage: "Couldn't backfill the emails. Try again."
+    }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.adminUsers.list() })
+  });
+}

@@ -17,7 +17,7 @@ import { MergePlayerDialog } from "@/components/admin/merge-player-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { ApiError } from "@/lib/api/client";
-import { type AdminPlayer, useAdminUsers, useEmailReceipt, useUnlinkPlayer } from "@/lib/api/hooks/use-admin-users";
+import { type AdminPlayer, useAdminUsers, useBackfillEmails, useEmailReceipt, useUnlinkPlayer } from "@/lib/api/hooks/use-admin-users";
 
 const SHEET: Record<AdminPlayer["sheetStatus"], string> = {
   submitted: "Picks submitted",
@@ -31,6 +31,22 @@ export function PlayersSection() {
   const { data: players, isPending, isError, error, refetch } = useAdminUsers();
   const unlink = useUnlinkPlayer();
   const receipt = useEmailReceipt();
+  const backfill = useBackfillEmails();
+  const runBackfill = () =>
+    backfill.mutate(undefined, {
+      onSuccess: (r) => {
+        const parts = [
+          `${r.updated} of ${r.checked} emails filled in${r.unverified > 0 ? ` (${r.unverified} unverified)` : ""}`,
+          r.receiptsSent > 0 ? `${r.receiptsSent} receipts emailed` : null,
+          r.receiptsFailed > 0 ? `${r.receiptsFailed} receipts failed` : null,
+          r.noEmail > 0 ? `${r.noEmail} accounts have no email` : null,
+          r.emailTaken > 0 ? `${r.emailTaken} already used by another player` : null,
+          r.failed > 0 ? `${r.failed} failed` : null
+        ].filter(Boolean);
+        toast({ title: "Email backfill done", description: parts.join(". ") + ".", variant: r.failed > 0 || r.receiptsFailed > 0 ? "destructive" : "success" });
+      },
+      onError: (e) => toast({ title: "Backfill failed", description: e.message, variant: "destructive" })
+    });
   const sendReceipt = (player: AdminPlayer) =>
     receipt.mutate(player.id, {
       onSuccess: (outcome) =>
@@ -82,6 +98,7 @@ export function PlayersSection() {
   const shownTarget = (players?.find((p) => p.id === (target ?? lastTarget)?.id) ?? target ?? lastTarget);
 
   const signedUp = players?.filter((p) => p.linked).length ?? 0;
+  const missingEmail = players?.filter((p) => p.linked && !p.email).length ?? 0;
 
   return (
     <section aria-labelledby="players-heading" className="flex flex-col gap-2">
@@ -103,6 +120,17 @@ export function PlayersSection() {
           <p className="text-sm text-muted-foreground">
             {signedUp} of {players.length} players have signed up
           </p>
+          {missingEmail > 0 && (
+            <div className="flex flex-col items-start gap-1">
+              <p className="text-sm text-muted-foreground">
+                {missingEmail} signed-up {missingEmail === 1 ? "player has" : "players have"} no email on file. This looks the addresses up and emails each one their picks receipt.
+              </p>
+              <Button variant="outline" className="h-11" onClick={runBackfill} disabled={backfill.isPending} aria-busy={backfill.isPending}>
+                {backfill.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
+                {backfill.isPending ? "Backfilling" : "Backfill emails and send receipts"}
+              </Button>
+            </div>
+          )}
           <ul className="divide-y">
             {players.map((player) => (
               <li
@@ -118,7 +146,7 @@ export function PlayersSection() {
                   <p className="truncate font-medium">{player.name.trim()}</p>
                   <p className="text-sm text-muted-foreground">
                     {player.linked ? (
-                      <span className="break-all">{player.email ?? "No email on file"}</span>
+                      <span className="break-all">{player.email ? `${player.email}${player.emailVerified ? "" : " (unverified)"}` : "No email on file"}</span>
                     ) : (
                       "Not signed up"
                     )}

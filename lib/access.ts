@@ -1,15 +1,15 @@
 import type { PicksWindow } from "@/lib/pick-lock";
 import { normalizePlayerName, playerNameKey } from "@/lib/players";
 
-export type PoolUser = { id: string; name: string; email: string | null; isAdmin: boolean; clerkUserId: string | null; easyMode: boolean };
+export type PoolUser = { id: string; name: string; email: string | null; emailVerified: boolean; isAdmin: boolean; clerkUserId: string | null; easyMode: boolean };
 export type PlayerRow = { id: string; name: string; clerkUserId: string | null; lastSeason: number | null };
 export type ClaimablePlayer = { id: string; name: string; lastSeason: number | null };
 export type ClerkEmails = { primaryId: string | null; emails: { id: string; address: string; verified: boolean }[] };
 export type ClaimRequest = { playerId: string } | { name: string };
 export type ClaimDecision =
   | { kind: "already_linked"; playerId: string }
-  | { kind: "claim"; playerId: string; email: string | null; isAdmin: boolean }
-  | { kind: "create"; name: string; email: string | null; isAdmin: boolean }
+  | { kind: "claim"; playerId: string; email: string | null; emailVerified: boolean; isAdmin: boolean }
+  | { kind: "create"; name: string; email: string | null; emailVerified: boolean; isAdmin: boolean }
   | { kind: "reject"; code: "taken" | "unknown_player" | "name_empty" | "name_taken" };
 export type Viewer = { state: "signed_out" } | { state: "unlinked"; clerkUserId: string } | { state: "player"; user: PoolUser };
 export type AccessDecision =
@@ -19,10 +19,25 @@ export type AccessDecision =
 // Emails only: player names use normalizePlayerName and playerNameKey.
 const emailKey = (email: string) => email.trim().toLowerCase();
 
-export function verifiedPrimaryEmail(account: ClerkEmails): string | null {
+export type AccountEmail = { address: string; verified: boolean };
+
+// The account's primary address, verified or not. Unverified ones are stored for
+// receipts, but never count toward admin (see isAdminEmail's callers).
+export function primaryEmail(account: ClerkEmails): AccountEmail | null {
   const primary = account.emails.find((e) => e.id === account.primaryId);
-  if (!primary || !primary.verified) return null;
-  return emailKey(primary.address);
+  if (!primary) return null;
+  const address = emailKey(primary.address);
+  return address === "" ? null : { address, verified: primary.verified };
+}
+
+export function verifiedPrimaryEmail(account: ClerkEmails): string | null {
+  const primary = primaryEmail(account);
+  return primary?.verified ? primary.address : null;
+}
+
+// Admin rights follow a stored address only when Clerk verified it.
+export function isVerifiedAdmin(user: { email: string | null; emailVerified: boolean }, adminEmails: string | undefined): boolean {
+  return user.emailVerified && isAdminEmail(user.email, adminEmails);
 }
 
 export function isAdminEmail(email: string | null, adminEmails: string | undefined): boolean {
@@ -55,23 +70,25 @@ export function decideClaim(args: {
   clerkUserId: string;
   request: ClaimRequest;
   players: PlayerRow[];
-  email: string | null;
+  email: AccountEmail | null;
   adminEmails: string | undefined;
 }): ClaimDecision {
-  const { clerkUserId, request, players, email, adminEmails } = args;
+  const { clerkUserId, request, players, adminEmails } = args;
+  const email = args.email?.address ?? null;
+  const emailVerified = args.email?.verified ?? false;
   const own = players.find((p) => p.clerkUserId === clerkUserId);
   if (own) return { kind: "already_linked", playerId: own.id };
-  const isAdmin = isAdminEmail(email, adminEmails);
+  const isAdmin = emailVerified && isAdminEmail(email, adminEmails);
   if ("playerId" in request) {
     const target = players.find((p) => p.id === request.playerId);
     if (!target) return { kind: "reject", code: "unknown_player" };
     if (target.clerkUserId !== null) return { kind: "reject", code: "taken" };
-    return { kind: "claim", playerId: target.id, email, isAdmin };
+    return { kind: "claim", playerId: target.id, email, emailVerified, isAdmin };
   }
   const name = normalizePlayerName(request.name);
   if (name === "") return { kind: "reject", code: "name_empty" };
   if (players.some((p) => playerNameKey(p.name) === playerNameKey(name))) return { kind: "reject", code: "name_taken" };
-  return { kind: "create", name, email, isAdmin };
+  return { kind: "create", name, email, emailVerified, isAdmin };
 }
 
 export function decideAccess(viewer: Viewer, needs: "player" | "admin"): AccessDecision {

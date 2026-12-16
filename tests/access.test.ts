@@ -6,7 +6,7 @@ const p = (id: string, name: string, clerkUserId: string | null = null, lastSeas
   ({ id, name, clerkUserId, lastSeason });
 const players = [p("1", "Zed"), p("2", "Curtis", null, 2024), p("3", "Curtis "), p("4", "Amy", "ck9"), p("5", "bob")];
 const claim = (request: a.ClaimRequest, o: Partial<Parameters<typeof a.decideClaim>[0]> = {}) =>
-  a.decideClaim({ clerkUserId: "ck1", request, players, email: "me@x.com", adminEmails: undefined, ...o });
+  a.decideClaim({ clerkUserId: "ck1", request, players, email: { address: "me@x.com", verified: true }, adminEmails: undefined, ...o });
 const primary = (address: string, verified: boolean) =>
   ({ primaryId: "e1", emails: [{ id: "e0", address: "other@x.com", verified: true }, { id: "e1", address, verified }] });
 
@@ -22,6 +22,13 @@ test("email: the primary one, only when verified", () => {
   assert.equal(a.verifiedPrimaryEmail({ ...primary("me@x.com", true), primaryId: null }), null);
 });
 
+test("primary email: kept even when unverified, with its flag", () => {
+  assert.deepEqual(a.primaryEmail(primary(" Me@X.com ", true)), { address: "me@x.com", verified: true });
+  assert.deepEqual(a.primaryEmail(primary("me@x.com", false)), { address: "me@x.com", verified: false });
+  assert.equal(a.primaryEmail({ ...primary("me@x.com", true), primaryId: null }), null);
+  assert.equal(a.primaryEmail(primary("  ", true)), null);
+});
+
 test("admin list: exact addresses, any case, spaces and empty entries ignored", () => {
   const list = " Boss@X.com , ,second@x.com,";
   for (const e of ["boss@x.com", "second@x.com"]) assert.ok(a.isAdminEmail(e, list));
@@ -29,14 +36,26 @@ test("admin list: exact addresses, any case, spaces and empty entries ignored", 
   for (const l of [undefined, "", ","]) assert.ok(!a.isAdminEmail("boss@x.com", l) && !a.isAdminEmail("", l) && !a.isAdminEmail(null, l));
 });
 
-test("an unverified address in ADMIN_EMAILS never makes an admin", () => {
-  const d = claim({ playerId: "1" }, { email: a.verifiedPrimaryEmail(primary("boss@x.com", false)), adminEmails: "boss@x.com" });
-  assert.deepEqual(d, { kind: "claim", playerId: "1", email: null, isAdmin: false });
+test("an unverified address in ADMIN_EMAILS is stored but never makes an admin", () => {
+  const d = claim({ playerId: "1" }, { email: a.primaryEmail(primary("boss@x.com", false)), adminEmails: "boss@x.com" });
+  assert.deepEqual(d, { kind: "claim", playerId: "1", email: "boss@x.com", emailVerified: false, isAdmin: false });
+  const c = claim({ name: "New" }, { email: a.primaryEmail(primary("boss@x.com", false)), adminEmails: "boss@x.com" });
+  assert.deepEqual(c, { kind: "create", name: "New", email: "boss@x.com", emailVerified: false, isAdmin: false });
+});
+
+test("a stored address counts toward admin only when it was verified", () => {
+  assert.ok(a.isVerifiedAdmin({ email: "boss@x.com", emailVerified: true }, "boss@x.com"));
+  assert.ok(!a.isVerifiedAdmin({ email: "boss@x.com", emailVerified: false }, "boss@x.com"));
+  assert.ok(!a.isVerifiedAdmin({ email: null, emailVerified: true }, "boss@x.com"));
+});
+
+test("an account with no email still claims a player, with no address", () => {
+  assert.deepEqual(claim({ playerId: "1" }, { email: null }), { kind: "claim", playerId: "1", email: null, emailVerified: false, isAdmin: false });
 });
 
 test("claiming an unclaimed player; admin only from the list", () => {
-  assert.deepEqual(claim({ playerId: "1" }), { kind: "claim", playerId: "1", email: "me@x.com", isAdmin: false });
-  assert.deepEqual(claim({ playerId: "1" }, { adminEmails: "me@x.com" }), { kind: "claim", playerId: "1", email: "me@x.com", isAdmin: true });
+  assert.deepEqual(claim({ playerId: "1" }), { kind: "claim", playerId: "1", email: "me@x.com", emailVerified: true, isAdmin: false });
+  assert.deepEqual(claim({ playerId: "1" }, { adminEmails: "me@x.com" }), { kind: "claim", playerId: "1", email: "me@x.com", emailVerified: true, isAdmin: true });
 });
 
 test("a claimed or missing player is refused", () => {
@@ -50,7 +69,7 @@ test("an account that already has a player keeps it, whatever it asks for", () =
 });
 
 test("new names: trimmed, not empty, unique in any case against claimed and unclaimed players", () => {
-  assert.deepEqual(claim({ name: "  New Guy " }), { kind: "create", name: "New Guy", email: "me@x.com", isAdmin: false });
+  assert.deepEqual(claim({ name: "  New Guy " }), { kind: "create", name: "New Guy", email: "me@x.com", emailVerified: true, isAdmin: false });
   for (const name of ["", "   "]) assert.deepEqual(claim({ name }), { kind: "reject", code: "name_empty" });
   for (const name of ["zed", " ZED ", "curtis", "AMY", "Bob"]) assert.deepEqual(claim({ name }), { kind: "reject", code: "name_taken" });
 });
@@ -63,7 +82,7 @@ test("request body: exactly one of playerId or name, as a string", () => {
 });
 
 test("access: 401 signed out, 403 without a player, admin only from the pool user", () => {
-  const user: a.PoolUser = { id: "1", name: "Zed", email: null, isAdmin: false, clerkUserId: "ck1", easyMode: false };
+  const user: a.PoolUser = { id: "1", name: "Zed", email: null, emailVerified: false, isAdmin: false, clerkUserId: "ck1", easyMode: false };
   const got = (w: a.Viewer, n: "player" | "admin") => {
     const d = a.decideAccess(w, n);
     return d.ok ? "ok" : `${d.status} ${d.code}`;

@@ -12,6 +12,8 @@ const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
   email: text('email').unique(),
+  // True only when Clerk had verified the address. Admin promotion needs this.
+  emailVerified: boolean('email_verified').notNull().default(false),
   isAdmin: boolean('is_admin').notNull().default(false),
   clerkUserId: text('clerk_user_id').unique(),
   easyMode: boolean('easy_mode').notNull().default(false),

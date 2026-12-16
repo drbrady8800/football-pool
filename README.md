@@ -73,8 +73,9 @@ Results are public. Anyone can view every results page without signing in (`/wel
 
 - Sign in with email and password (Clerk emails a code to confirm the address) or with Google.
 - While your account has no player, a banner on every page says "Choose your player to join the pool". It links to `/welcome`. There you pick your player from the list, or add a new name with "I'm new". Each player can be claimed by one account.
-- Admins come from `ADMIN_EMAILS`. Only a verified email address counts. An address added to the list promotes that player on the next request. Removing an address does not demote.
+- Each player's primary email is saved when they choose their player, verified or not (`users.email_verified` records which), so receipts reach everyone. Admins come from `ADMIN_EMAILS`, and only a verified address counts. An address added to the list promotes that player on the next request. Removing an address does not demote.
 - `/admin` is for admins. Other people see an Admin-only screen, and signed-out visitors are sent to sign in.
+- In `/admin`, **Backfill emails and send receipts** (shown when a signed-up player has no email) looks each such player up in Clerk, saves their primary email, and emails their picks receipt for the current season if they submitted. It never overwrites an existing email and is safe to run again.
 - In `/admin`, Players lists who has signed up. Unlink fixes a wrong claim: the player goes back on the list and can be claimed again.
 
 ### Clerk setup (reference)
