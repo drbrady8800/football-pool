@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Copy, Loader2, MoreVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Loader2, MoreVertical } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +22,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { exportLists } from "@/lib/admin-export";
+import { type SortDir, type SortKey, sortPlayers } from "@/lib/admin-sort";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { ApiError } from "@/lib/api/client";
@@ -30,6 +32,25 @@ import { type AdminPlayer, useAdminSeason, useAdminUsers, useBackfillEmails, use
 
 const lastPlayed = (player: AdminPlayer) =>
   player.lastSeason === null ? "No picks yet" : `Last played ${player.lastSeason}`;
+
+function SortHead({ label, sortKey, sort, onSort, className }: {
+  label: string;
+  sortKey: SortKey;
+  sort: { key: SortKey; dir: SortDir };
+  onSort: (key: SortKey) => void;
+  className?: string;
+}) {
+  const active = sort.key === sortKey;
+  const Arrow = sort.dir === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <TableHead className={className} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+      <button type="button" onClick={() => onSort(sortKey)} className="inline-flex min-h-11 items-center gap-1 font-semibold hover:underline">
+        {label}
+        {active && <Arrow className="h-4 w-4" aria-hidden />}
+      </button>
+    </TableHead>
+  );
+}
 
 function copyNames(names: string[]) {
   if (names.length === 0) {
@@ -44,6 +65,8 @@ function copyNames(names: string[]) {
 
 export function PlayersSection({ readOnly = false }: { readOnly?: boolean }) {
   const season = useAdminSeason();
+  const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: "name", dir: "asc" });
+  const sortBy = (key: SortKey) => setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
   const { data: players, isPending, isError, error, refetch } = useAdminUsers();
   const unlink = useUnlinkPlayer();
   const receipt = useEmailReceipt();
@@ -77,7 +100,7 @@ export function PlayersSection({ readOnly = false }: { readOnly?: boolean }) {
   const [lastTarget, setLastTarget] = useState<AdminPlayer | null>(null);
   const [mergeFrom, setMergeFrom] = useState<AdminPlayer | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const rows = useRef(new Map<string, HTMLLIElement>());
+  const rows = useRef(new Map<string, HTMLTableRowElement>());
   const opener = useRef<HTMLElement | null>(null);
   const returnTo = useRef<HTMLElement | null>(null);
 
@@ -170,76 +193,96 @@ export function PlayersSection({ readOnly = false }: { readOnly?: boolean }) {
               </Button>
             </div>
           )}
-          <ul className="divide-y">
-            {players.map((player) => (
-              <li
-                key={player.id}
-                ref={(el) => {
-                  if (el) rows.current.set(player.id, el);
-                  else rows.current.delete(player.id);
-                }}
-                tabIndex={-1}
-                className="flex flex-col gap-1 py-2 outline-none sm:flex-row sm:items-center sm:justify-between sm:gap-3 focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{player.name.trim()}</p>
-                  <p className="text-sm text-muted-foreground">
-                    <span className="break-all">
-                      {player.linked ? (player.email ? `${player.email}${player.emailVerified ? "" : " (unverified)"}` : "No email on file") : "Hasn't signed up"}
-                    </span>
-                    <span className="block">{lastPlayed(player)}</span>
-                  </p>
-                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                    <StatusIcon state={player.linked ? "yes" : "no"} label="Signed up" />
-                    <StatusIcon state={player.sheetStatus === "submitted" ? "yes" : "no"} label="Submitted" />
-                    {player.sheetStatus === "draft" && <StatusIcon state="partial" label="Draft picks saved" />}
-                  </div>
-                </div>
-                {!readOnly && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-11 w-11 shrink-0 p-0" aria-label={`Actions for ${player.name.trim()}`}>
-                        <MoreVertical className="h-5 w-5" aria-hidden />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {player.sheetStatus === "submitted" && player.email && (
-                        // One mutation serves every row: lock them all while a send is in flight, so none can double-send.
-                        <DropdownMenuItem disabled={receipt.isPending} onSelect={() => sendReceipt(player)}>
-                          Email a copy of their picks
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem
-                        onSelect={() => {
-                          opener.current = rows.current.get(player.id) ?? null;
-                          returnTo.current = null;
-                          setMergeFrom(player);
-                        }}
-                      >
-                        Merge with another player…
-                      </DropdownMenuItem>
-                      {player.linked && (
-                        <>
-                          <DropdownMenuSeparator />
+          <p className="text-xs text-muted-foreground">Click Player, Signed up or Picks to sort. Click again to flip it. Signed up and Picks put the people who still need to act first.</p>
+          <Table aria-label="Players">
+            <TableHeader>
+              <TableRow>
+                <SortHead label="Player" sortKey="name" sort={sort} onSort={sortBy} className="min-w-44" />
+                <SortHead label="Signed up" sortKey="signedUp" sort={sort} onSort={sortBy} className="w-24 text-center" />
+                <SortHead label="Picks" sortKey="picks" sort={sort} onSort={sortBy} className="w-24 text-center" />
+                {!readOnly && <TableHead className="w-14"><span className="sr-only">Actions</span></TableHead>}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sortPlayers(players, sort.key, sort.dir).map((player) => (
+                <TableRow
+                  key={player.id}
+                  ref={(el) => {
+                    if (el) rows.current.set(player.id, el);
+                    else rows.current.delete(player.id);
+                  }}
+                  tabIndex={-1}
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <TableCell className="align-middle">
+                    <p className="font-medium">{player.name.trim()}</p>
+                    <p className="text-sm text-muted-foreground">
+                      <span className="break-all">
+                        {player.linked ? (player.email ? `${player.email}${player.emailVerified ? "" : " (unverified)"}` : "No email on file") : "Hasn't signed up"}
+                      </span>
+                      <span className="block">{lastPlayed(player)}</span>
+                    </p>
+                  </TableCell>
+                  <TableCell className="text-center align-middle">
+                    <StatusIcon state={player.linked ? "yes" : "no"} caption={player.linked ? "Yes" : "No"} />
+                  </TableCell>
+                  <TableCell className="text-center align-middle">
+                    {player.sheetStatus === "submitted" ? (
+                      <StatusIcon state="yes" caption="Submitted" />
+                    ) : player.sheetStatus === "draft" ? (
+                      <StatusIcon state="partial" caption="Draft only" />
+                    ) : (
+                      <StatusIcon state="no" caption="None" />
+                    )}
+                  </TableCell>
+                  {!readOnly && (
+                    <TableCell className="text-right align-middle">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-11 w-11 shrink-0 p-0" aria-label={`Actions for ${player.name.trim()}`}>
+                            <MoreVertical className="h-5 w-5" aria-hidden />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {player.sheetStatus === "submitted" && player.email && (
+                            // One mutation serves every row: lock them all while a send is in flight, so none can double-send.
+                            <DropdownMenuItem disabled={receipt.isPending} onSelect={() => sendReceipt(player)}>
+                              Email a copy of their picks
+                            </DropdownMenuItem>
+                          )}
                           <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
                             onSelect={() => {
                               opener.current = rows.current.get(player.id) ?? null;
                               returnTo.current = null;
-                              setTarget(player);
-                              setLastTarget(player);
+                              setMergeFrom(player);
                             }}
                           >
-                            Remove their sign-up…
+                            Merge with another player…
                           </DropdownMenuItem>
-                        </>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-              </li>
-            ))}
-          </ul>
+                          {player.linked && (
+                            <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                className="text-destructive focus:text-destructive"
+                                onSelect={() => {
+                                  opener.current = rows.current.get(player.id) ?? null;
+                                  returnTo.current = null;
+                                  setTarget(player);
+                                  setLastTarget(player);
+                                }}
+                              >
+                                Remove their sign-up…
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </>
       )}
 

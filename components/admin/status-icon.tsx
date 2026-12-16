@@ -4,22 +4,19 @@ import { cn } from "@/lib/utils";
 
 export type Status = "yes" | "no" | "partial";
 
-const LOOK: Record<Status, { Icon: typeof Check; className: string; word: string }> = {
-  yes: { Icon: Check, className: "text-turf", word: "yes" },
-  no: { Icon: X, className: "text-miss", word: "no" },
-  partial: { Icon: Minus, className: "text-goldenrod", word: "draft" }
+const LOOK: Record<Status, { Icon: typeof Check; className: string }> = {
+  yes: { Icon: Check, className: "text-turf" },
+  no: { Icon: X, className: "text-miss" },
+  partial: { Icon: Minus, className: "text-goldenrod" }
 };
 
-// A green check, red X or yellow dash with its words beside it, so colour is never the only clue.
-export function StatusIcon({ state, label }: { state: Status; label: string }) {
-  const { Icon, className, word } = LOOK[state];
+// A big green check, red X or yellow dash with a short word under it, so colour is never the only clue.
+export function StatusIcon({ state, caption }: { state: Status; caption: string }) {
+  const { Icon, className } = LOOK[state];
   return (
-    <span className="inline-flex items-center gap-1 text-sm">
-      <Icon className={cn("h-4 w-4 shrink-0", className)} strokeWidth={3} aria-hidden />
-      <span>
-        {label}
-        <span className="sr-only">: {word}</span>
-      </span>
+    <span className="inline-flex flex-col items-center gap-0.5">
+      <Icon className={cn("h-8 w-8 shrink-0", className)} strokeWidth={3.5} aria-hidden />
+      <span className="text-xs text-muted-foreground">{caption}</span>
     </span>
   );
 }
