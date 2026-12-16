@@ -31,13 +31,13 @@ import { type AdminPlayer, useAdminSeason, useAdminUsers, useBackfillEmails, use
 const lastPlayed = (player: AdminPlayer) =>
   player.lastSeason === null ? "No picks yet" : `Last played ${player.lastSeason}`;
 
-function copyList(lines: string[], noun: string) {
-  if (lines.length === 0) {
-    toast({ title: `No ${noun} to copy`, variant: "destructive" });
+function copyNames(names: string[]) {
+  if (names.length === 0) {
+    toast({ title: "No names to copy", variant: "destructive" });
     return;
   }
-  navigator.clipboard.writeText(lines.join("\n")).then(
-    () => toast({ title: `Copied ${lines.length} ${noun}`, description: "Paste them into the To or Bcc line of an email.", variant: "success" }),
+  navigator.clipboard.writeText(names.join(", ")).then(
+    () => toast({ title: `Copied ${names.length} ${names.length === 1 ? "name" : "names"}`, description: "Comma separated, ready to paste.", variant: "success" }),
     () => toast({ title: "Couldn't copy", description: "Your browser blocked the copy. Try again.", variant: "destructive" })
   );
 }
@@ -142,21 +142,20 @@ export function PlayersSection({ readOnly = false }: { readOnly?: boolean }) {
           </p>
           {lists && (
             <div className="flex flex-col gap-2 rounded-md border p-3" role="group" aria-label="Copy lists for email">
-              <p className="text-sm font-medium">Copy a list to email</p>
+              <p className="text-sm font-medium">Copy a list of names</p>
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <Button variant="outline" className="h-11 justify-start" onClick={() => copyList(lists.submitted, "emails")}>
+                <Button variant="outline" className="h-11 justify-start" onClick={() => copyNames(lists.submitted)}>
                   <Copy className="mr-2 h-4 w-4" aria-hidden /> Signed up and submitted ({lists.submitted.length})
                 </Button>
-                <Button variant="outline" className="h-11 justify-start" onClick={() => copyList(lists.notSubmitted, "emails")}>
+                <Button variant="outline" className="h-11 justify-start" onClick={() => copyNames(lists.notSubmitted)}>
                   <Copy className="mr-2 h-4 w-4" aria-hidden /> Signed up, not submitted ({lists.notSubmitted.length})
                 </Button>
-                <Button variant="outline" className="h-11 justify-start" onClick={() => copyList(lists.notSignedUp, "names")}>
+                <Button variant="outline" className="h-11 justify-start" onClick={() => copyNames(lists.notSignedUp)}>
                   <Copy className="mr-2 h-4 w-4" aria-hidden /> Not signed up ({lists.notSignedUp.length})
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                &quot;Not signed up&quot; is names only (we have no email for them) and covers players from the last 3 seasons.
-                {lists.noEmail > 0 && ` ${lists.noEmail} signed-up ${lists.noEmail === 1 ? "player has" : "players have"} no email on file and ${lists.noEmail === 1 ? "is" : "are"} left out of the email lists.`}
+                Copies names, comma separated. &quot;Not signed up&quot; covers players from the last 3 seasons.
               </p>
             </div>
           )}

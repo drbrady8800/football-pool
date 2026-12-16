@@ -30,7 +30,7 @@ Owner: names only for not-signed-up; icons green check / red X / yellow dash; 3-
 My calls (flag if wrong):
 - Viewer sees player emails and pick status, same as the admin. Rationale: Uncle Paul is trusted and the page is meant to mirror the admin's.
 - Export covers every player who signed up, plus not-signed-up players who played in the last 3 seasons (by `lastSeason`), so long-gone players do not flood the email blast. The count is shown on the button and the window is one constant.
-- Copy format: one address per line for emails; one name per line for names. A "Copy" button per group with a toast "Copied 12 emails". No CSV download.
+- Copy format (changed by owner after review): all three lists copy player **names, comma separated**, not emails. A "Copy" button per group with a toast "Copied 12 names". No CSV download.
 - Viewer detection works like admin but is never written to the database: `VIEWER_EMAILS` (comma-separated, case-insensitive) matched against the verified primary email on each request. Removing an address removes access immediately. (Admin promotion is persisted today; I'm deliberately not copying that.)
 - An address in both lists is an admin.
 

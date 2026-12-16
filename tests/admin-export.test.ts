@@ -8,36 +8,31 @@ const p = (o: Partial<AdminPlayer>): AdminPlayer =>
 
 test("submitted vs not submitted: draft-only and nothing-saved both count as not submitted", () => {
   const out = exportLists([
-    p({ name: "A", email: "a@x.com", sheetStatus: "submitted" }),
-    p({ name: "B", email: "b@x.com", sheetStatus: "draft" }),
-    p({ name: "C", email: "c@x.com", sheetStatus: "none" })
+    p({ name: "A", sheetStatus: "submitted" }),
+    p({ name: "B", sheetStatus: "draft" }),
+    p({ name: "C", sheetStatus: "none" })
   ], 2026);
-  assert.deepEqual(out.submitted, ["a@x.com"]);
-  assert.deepEqual(out.notSubmitted, ["b@x.com", "c@x.com"]);
+  assert.deepEqual(out.submitted, ["A"]);
+  assert.deepEqual(out.notSubmitted, ["B", "C"]);
 });
 
-test("emails are lowercased, trimmed, de-duplicated and sorted; blanks skipped", () => {
+test("names are trimmed, de-duplicated, sorted ignoring case; blanks skipped; no email needed", () => {
   const out = exportLists([
-    p({ email: " Zed@X.com ", sheetStatus: "submitted" }),
-    p({ email: "zed@x.com", sheetStatus: "submitted" }),
-    p({ email: "amy@x.com", sheetStatus: "submitted" }),
-    p({ email: "  ", sheetStatus: "submitted" })
+    p({ name: " zed ", sheetStatus: "submitted", email: null }),
+    p({ name: "Zed", sheetStatus: "submitted" }),
+    p({ name: "amy", sheetStatus: "submitted" }),
+    p({ name: "  ", sheetStatus: "submitted" })
   ], 2026);
-  assert.deepEqual(out.submitted, ["amy@x.com", "zed@x.com"]);
+  assert.deepEqual(out.submitted, ["amy", "Zed"]);
 });
 
-test("signed-up players with no email are counted, not listed", () => {
-  const out = exportLists([p({ email: null, sheetStatus: "none" }), p({ email: null, sheetStatus: "submitted" })], 2026);
-  assert.deepEqual([out.submitted, out.notSubmitted, out.noEmail], [[], [], 2]);
-});
-
-test("not signed up: names only, last 3 seasons, sorted ignoring case, trimmed", () => {
+test("not signed up: last 3 seasons only, linked players excluded", () => {
   const out = exportLists([
-    p({ name: " zoe ", linked: false, lastSeason: 2026 }),
+    p({ name: "Zoe", linked: false, lastSeason: 2026 }),
     p({ name: "Amy", linked: false, lastSeason: 2024 }),
     p({ name: "Old", linked: false, lastSeason: 2023 }),
     p({ name: "Never", linked: false, lastSeason: null }),
     p({ name: "Linked", linked: true, lastSeason: 2026 })
   ], 2026);
-  assert.deepEqual(out.notSignedUp, ["Amy", "zoe"]);
+  assert.deepEqual(out.notSignedUp, ["Amy", "Zoe"]);
 });
