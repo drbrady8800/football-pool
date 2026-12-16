@@ -22,6 +22,8 @@ import { seasonConfigs } from '@/config/seasons';
 import { getSyncStatus, type SyncStatusView } from '@/lib/api/scoreboard';
 import { useAdminMutation } from '@/lib/api/hooks/use-admin';
 import { PageShell, PageHeading, SectionHeading } from '@/components/page';
+import { useViewer } from '@/components/auth/viewer-context';
+import { Badge } from '@/components/ui/badge';
 
 interface LoadingButtonProps<T extends { message: string }> {
   season: number;
@@ -84,6 +86,9 @@ function AutoUpdateStatus({ season }: { season: number }) {
 
 export default function AdminPage() {
   const { year } = useYear();
+  const viewer = useViewer();
+  // "Uncle Paul mode": can look at everything, change nothing. The server refuses writes too.
+  const readOnly = !viewer?.isAdmin;
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
 
   const [gamesReport, setGamesReport] = React.useState<GameSyncReport | null>(null);
@@ -120,10 +125,19 @@ export default function AdminPage() {
 
   return (
     <PageShell narrow>
-    <PageHeading title="Admin" description={`Manage system data and operations for ${year}`} />
+    <PageHeading
+      title={readOnly ? 'Admin (Uncle Paul mode)' : 'Admin'}
+      description={readOnly ? `You can see how everyone is doing for ${year}. Nothing here can be changed.` : `See who has signed up and submitted for ${year}, and manage the pool.`}
+    />
+    {readOnly && <Badge variant="outline" className="w-fit">Uncle Paul mode: view only</Badge>}
     <Card>
       <CardContent className="flex flex-col gap-4 p-4 sm:p-6">
-        <PlayersSection />
+        <PlayersSection readOnly={readOnly} />
+        <AutoUpdateStatus season={year} />
+        {!readOnly && (
+        <details className="flex flex-col gap-4 rounded-md border p-3 [&_summary]:cursor-pointer">
+        <summary className="text-lg font-semibold">Data tools (teams, games, picks import)</summary>
+        <div className="mt-4 flex flex-col gap-4">
         <SectionHeading className="text-xl">Teams</SectionHeading>
         <div className="flex grow flex-col gap-4 sm:flex-row">
           <LoadingButton 
@@ -158,7 +172,6 @@ export default function AdminPage() {
             loadingText="Updating Games"
           />
         </div>
-        <AutoUpdateStatus season={year} />
         {gamesReport && <ImportReport report={gamesReport} ref={gamesMessage} />}
         <SectionHeading className="text-xl">Picks</SectionHeading>
         <div className="flex grow flex-col gap-4 sm:flex-row">
@@ -186,6 +199,9 @@ export default function AdminPage() {
         </div>
         {picksReport && <ImportReport report={picksReport} ref={picksMessage} />}
         {picksError && <ImportError message={picksError} />}
+        </div>
+        </details>
+        )}
       </CardContent>
     </Card>
     </PageShell>
