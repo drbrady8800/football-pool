@@ -15,6 +15,11 @@ export type SendResult = { ok: true; provider: "log" | "resend" } | { ok: false;
 
 let warned = false;
 
+const RATE_LIMIT_RETRIES = 4;
+const RATE_LIMIT_WAIT_MS = 1000;
+export const isRateLimited = (error: { name?: string; statusCode?: number | null }) =>
+  error.name === "rate_limit_exceeded" || error.statusCode === 429;
+
 // Never throws: a failed send is reported in the result so callers can log it and move on.
 export async function sendEmail(email: OutgoingEmail): Promise<SendResult> {
   const config = emailConfig(process.env);
@@ -29,17 +34,22 @@ export async function sendEmail(email: OutgoingEmail): Promise<SendResult> {
     return { ok: true, provider: "log" };
   }
   try {
-    const { error } = await new Resend(config.apiKey).emails.send({
-      from: config.from,
-      to: email.to,
-      subject: email.subject,
-      text: email.text,
-      html: email.html,
-      ...(email.attachments?.length ? { attachments: email.attachments } : {}),
-      ...(config.replyTo ? { replyTo: config.replyTo } : {})
-    });
-    if (error) return { ok: false, error: `${error.name}: ${error.message}` };
-    return { ok: true, provider: "resend" };
+    const resend = new Resend(config.apiKey);
+    // Resend allows about 2 requests a second: a burst (the admin backfill) gets rate_limit_exceeded, so wait and try again.
+    for (let attempt = 0; ; attempt++) {
+      const { error } = await resend.emails.send({
+        from: config.from,
+        to: email.to,
+        subject: email.subject,
+        text: email.text,
+        html: email.html,
+        ...(email.attachments?.length ? { attachments: email.attachments } : {}),
+        ...(config.replyTo ? { replyTo: config.replyTo } : {})
+      });
+      if (!error) return { ok: true, provider: "resend" };
+      if (!isRateLimited(error) || attempt >= RATE_LIMIT_RETRIES) return { ok: false, error: `${error.name}: ${error.message}` };
+      await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_WAIT_MS * (attempt + 1)));
+    }
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }

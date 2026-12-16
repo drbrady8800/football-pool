@@ -30,3 +30,10 @@ test("an unknown provider falls back to log with a warning", () => {
   assert.equal(c.provider, "log");
   assert.notEqual(c.warning, null);
 });
+
+test("Resend rate-limit errors are recognised so a burst of receipts retries", async () => {
+  const { isRateLimited } = await import("@/lib/server/email/send");
+  assert.ok(isRateLimited({ name: "rate_limit_exceeded" }));
+  assert.ok(isRateLimited({ name: "other", statusCode: 429 }));
+  assert.ok(!isRateLimited({ name: "validation_error", statusCode: 422 }));
+});
