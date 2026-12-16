@@ -21,7 +21,7 @@ export default async function DashboardLayout({
 }) {
   const viewer = await getViewer();
   const clientViewer: ClientViewer =
-    viewer.state === 'player' ? { playerId: viewer.user.id, isAdmin: viewer.user.isAdmin } : null;
+    viewer.state === 'player' ? { playerId: viewer.user.id, isAdmin: viewer.user.isAdmin, isViewer: viewer.user.isViewer === true } : null;
 
   return (
     <ViewerProvider viewer={clientViewer}>

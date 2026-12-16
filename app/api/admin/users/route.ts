@@ -1,10 +1,10 @@
 import { listAdminPlayers } from "@/db/utils/pool-users";
 import { currentSeason } from "@/lib/server/current-season";
-import { withAdmin } from "@/lib/server/viewer";
+import { withAdminView } from "@/lib/server/viewer";
 
 export const dynamic = "force-dynamic";
 
-export const GET = withAdmin(async () => {
+export const GET = withAdminView(async () => {
   try {
     return Response.json({ season: currentSeason(), players: await listAdminPlayers(currentSeason()) });
   } catch (error) {

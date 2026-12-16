@@ -98,7 +98,7 @@ export function isActiveRoute(pathname: string, href: string): boolean {
 
 function useNavItems(): Array<NavItemInfo> {
   const viewer = useViewer();
-  return viewer?.isAdmin ? [...navItems, adminItem] : navItems;
+  return viewer?.isAdmin || viewer?.isViewer ? [...navItems, adminItem] : navItems;
 }
 
 interface NavItemProps {
