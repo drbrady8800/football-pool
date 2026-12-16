@@ -44,7 +44,7 @@ function SortHead({ label, sortKey, sort, onSort, className }: {
   const Arrow = sort.dir === "asc" ? ArrowUp : ArrowDown;
   return (
     <TableHead className={className} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
-      <button type="button" onClick={() => onSort(sortKey)} className="inline-flex min-h-11 items-center gap-1 font-semibold hover:underline">
+      <button type="button" onClick={() => onSort(sortKey)} className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap font-semibold hover:underline">
         {label}
         {active && <Arrow className="h-4 w-4" aria-hidden />}
       </button>
@@ -198,7 +198,7 @@ export function PlayersSection({ readOnly = false }: { readOnly?: boolean }) {
             <TableHeader>
               <TableRow>
                 <SortHead label="Player" sortKey="name" sort={sort} onSort={sortBy} className="min-w-44" />
-                <SortHead label="Signed up" sortKey="signedUp" sort={sort} onSort={sortBy} className="w-24 text-center" />
+                <SortHead label="Signed up" sortKey="signedUp" sort={sort} onSort={sortBy} className="w-32 text-center" />
                 <SortHead label="Picks" sortKey="picks" sort={sort} onSort={sortBy} className="w-24 text-center" />
                 {!readOnly && <TableHead className="w-14"><span className="sr-only">Actions</span></TableHead>}
               </TableRow>
@@ -224,15 +224,15 @@ export function PlayersSection({ readOnly = false }: { readOnly?: boolean }) {
                     </p>
                   </TableCell>
                   <TableCell className="text-center align-middle">
-                    <StatusIcon state={player.linked ? "yes" : "no"} caption={player.linked ? "Yes" : "No"} />
+                    <StatusIcon state={player.linked ? "yes" : "no"} label={player.linked ? "Signed up" : "Hasn't signed up"} />
                   </TableCell>
                   <TableCell className="text-center align-middle">
                     {player.sheetStatus === "submitted" ? (
-                      <StatusIcon state="yes" caption="Submitted" />
+                      <StatusIcon state="yes" label="Picks submitted" />
                     ) : player.sheetStatus === "draft" ? (
-                      <StatusIcon state="partial" caption="Draft only" />
+                      <StatusIcon state="partial" label="Draft picks saved, not submitted" />
                     ) : (
-                      <StatusIcon state="no" caption="None" />
+                      <StatusIcon state="no" label="No picks saved" />
                     )}
                   </TableCell>
                   {!readOnly && (
