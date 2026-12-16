@@ -25,7 +25,7 @@ export type RouteHandler<C> = (request: NextRequest, context: C) => Promise<Resp
 const unavailable = () =>
   Response.json({ error: "Couldn't check your sign-in. Try again.", code: "auth_unavailable" }, { status: 503 });
 
-function gate(viewer: Viewer, needs: "player" | "admin"): PoolUser {
+function gate(viewer: Viewer, needs: "player" | "admin" | "admin_view"): PoolUser {
   const decision = decideAccess(viewer, needs);
   if (!decision.ok) throw new AccessError(decision.status, decision.code, decision.error);
   return decision.user;
@@ -40,6 +40,7 @@ function sessionOf(viewer: Viewer): { clerkUserId: string } {
 export function createGuards(loadViewer: () => Promise<Viewer>) {
   const requireUser = async () => gate(await loadViewer(), "player");
   const requireAdmin = async () => gate(await loadViewer(), "admin");
+  const requireAdminView = async () => gate(await loadViewer(), "admin_view");
   const requireSession = async () => sessionOf(await loadViewer());
 
   // The check runs in its own try so only its failures become 401/403/503;
@@ -64,10 +65,13 @@ export function createGuards(loadViewer: () => Promise<Viewer>) {
   return {
     requireUser,
     requireAdmin,
+    requireAdminView,
     // No check: marks a handler as public on purpose, so the route table test sees it.
     withPublic: <C>(handler: RouteHandler<C>): RouteHandler<C> => handler,
     withSession: guarded(requireSession),
     withUser: guarded(requireUser),
-    withAdmin: guarded(requireAdmin)
+    withAdmin: guarded(requireAdmin),
+    // Read-only admin pages: the admin, or someone in VIEWER_EMAILS ("Uncle Paul mode"). Never for writes.
+    withAdminView: guarded(requireAdminView)
   };
 }

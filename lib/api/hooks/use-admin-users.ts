@@ -5,20 +5,30 @@ import { queryKeys } from "@/lib/api/query-keys";
 
 export type { AdminPlayer };
 
-export function useAdminUsers() {
-  return useQuery<AdminPlayer[]>({
+type AdminUsersData = { season: number; players: AdminPlayer[] };
+
+function useAdminUsersQuery<T>(select: (data: AdminUsersData) => T) {
+  return useQuery<AdminUsersData, Error, T>({
     queryKey: queryKeys.adminUsers.list(),
     // Who is linked changes under the admin (claims, other admins): always look again.
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
-    queryFn: async () => {
-      const data = await apiFetch<{ season: number; players: AdminPlayer[] }>("/admin/users", {
-        errorMessage: "Couldn't load the players. Try again."
-      });
-      return data.players;
-    }
+    queryFn: () => apiFetch<AdminUsersData>("/admin/users", { errorMessage: "Couldn't load the players. Try again." }),
+    select
   });
+}
+
+const selectPlayers = (data: AdminUsersData) => data.players;
+const selectSeason = (data: AdminUsersData) => data.season;
+
+export function useAdminUsers() {
+  return useAdminUsersQuery(selectPlayers);
+}
+
+// The season the player statuses are for (set by the server, not the year picker).
+export function useAdminSeason() {
+  return useAdminUsersQuery(selectSeason).data;
 }
 
 export function useUnlinkPlayer() {

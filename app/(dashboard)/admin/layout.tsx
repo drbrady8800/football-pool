@@ -8,6 +8,6 @@ import { getViewer } from "@/lib/server/viewer";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
   if (viewer.state === "signed_out") return (await auth()).redirectToSignIn();
-  if (decideAccess(viewer, "admin").ok) return children;
+  if (decideAccess(viewer, "admin_view").ok) return children;
   return <AdminOnly name={viewer.state === "player" ? viewer.user.name.trim() : null} />;
 }

@@ -58,6 +58,7 @@ Names only. Never commit values. `.env.example` lists the same names.
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key. The build fails without it. |
 | `CLERK_SECRET_KEY` | Clerk secret key. Server only. |
 | `ADMIN_EMAILS` | Comma-separated emails of pool admins (`lib/server/viewer.ts`). |
+| `VIEWER_EMAILS` | Comma-separated emails that get "Uncle Paul mode": the admin page with every write control hidden and every write route refused. Needs a verified email, like admin. Checked on each request, never stored; removing an address removes access at once. |
 | `EMAIL_PROVIDER` | Optional, default `log`: receipts are printed to the server log and not sent. `resend` sends them; set it in Production only. |
 | `RESEND_API_KEY` | Resend API key (sending access for georgesfootballpool.com). Server only. Without it, `resend` falls back to `log`. |
 | `EMAIL_FROM` | Optional, default `George's Football Pool <picks@georgesfootballpool.com>`. |

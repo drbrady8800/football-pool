@@ -1,10 +1,10 @@
 import { getSyncStatus } from "@/db/utils/auto-sync";
-import { withAdmin } from "@/lib/server/viewer";
+import { withAdminView } from "@/lib/server/viewer";
 import { parseSeasonParam } from "@/lib/server/season-param";
 
 export const dynamic = "force-dynamic";
 
-export const GET = withAdmin(async (request: Request) => {
+export const GET = withAdminView(async (request: Request) => {
   try {
     const parsed = parseSeasonParam(new URL(request.url).searchParams.get("year"));
     if (!parsed.ok) return parsed.response;

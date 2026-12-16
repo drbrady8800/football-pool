@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 
-type Guard = "withPublic" | "withSession" | "withUser" | "withAdmin";
+type Guard = "withPublic" | "withSession" | "withUser" | "withAdmin" | "withAdminView";
 
 // Every API method and who may call it (plan's Access table: results are
 // public, writes are admin). A new route must be added here on purpose.
 const EXPECTED: Record<string, Record<string, Guard>> = {
-  "admin/sync-status": { GET: "withAdmin" },
-  "admin/users": { GET: "withAdmin" },
+  "admin/sync-status": { GET: "withAdminView" },
+  "admin/users": { GET: "withAdminView" },
   "admin/users/backfill-emails": { POST: "withAdmin" },
   "admin/users/[userId]/unlink": { POST: "withAdmin" },
   "admin/users/[userId]/receipt": { POST: "withAdmin" },
@@ -44,7 +44,7 @@ test("every API handler has exactly the expected guard", () => {
 test("no handler is exported in a form the table cannot see", () => {
   for (const { name, source } of routes) {
     const stray = source.match(
-      /^export (?!const (GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) = with(Public|Session|User|Admin)\(|const dynamic = ).*/gm);
+      /^export (?!const (GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) = with(Public|Session|User|AdminView|Admin)\(|const dynamic = ).*/gm);
     assert.equal(stray, null, `${name}: ${stray}`);
   }
 });

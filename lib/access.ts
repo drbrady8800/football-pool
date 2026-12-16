@@ -1,7 +1,7 @@
 import type { PicksWindow } from "@/lib/pick-lock";
 import { normalizePlayerName, playerNameKey } from "@/lib/players";
 
-export type PoolUser = { id: string; name: string; email: string | null; emailVerified: boolean; isAdmin: boolean; clerkUserId: string | null; easyMode: boolean };
+export type PoolUser = { id: string; name: string; email: string | null; emailVerified: boolean; isAdmin: boolean; clerkUserId: string | null; easyMode: boolean; isViewer?: boolean };
 export type PlayerRow = { id: string; name: string; clerkUserId: string | null; lastSeason: number | null };
 export type ClaimablePlayer = { id: string; name: string; lastSeason: number | null };
 export type ClerkEmails = { primaryId: string | null; emails: { id: string; address: string; verified: boolean }[] };
@@ -38,6 +38,15 @@ export function verifiedPrimaryEmail(account: ClerkEmails): string | null {
 // Admin rights follow a stored address only when Clerk verified it.
 export function isVerifiedAdmin(user: { email: string | null; emailVerified: boolean }, adminEmails: string | undefined): boolean {
   return user.emailVerified && isAdminEmail(user.email, adminEmails);
+}
+
+// "Uncle Paul mode": the read-only admin view. Same rule as admin: the address must be verified.
+export function isVerifiedViewer(user: { email: string | null; emailVerified: boolean }, viewerEmails: string | undefined): boolean {
+  return user.emailVerified && isViewerEmail(user.email, viewerEmails);
+}
+
+export function isViewerEmail(email: string | null, viewerEmails: string | undefined): boolean {
+  return isAdminEmail(email, viewerEmails);
 }
 
 export function isAdminEmail(email: string | null, adminEmails: string | undefined): boolean {
@@ -91,12 +100,15 @@ export function decideClaim(args: {
   return { kind: "create", name, email, emailVerified, isAdmin };
 }
 
-export function decideAccess(viewer: Viewer, needs: "player" | "admin"): AccessDecision {
+export function decideAccess(viewer: Viewer, needs: "player" | "admin" | "admin_view"): AccessDecision {
   if (viewer.state === "signed_out") return { ok: false, status: 401, code: "signed_out", error: "Sign in to continue" };
   if (viewer.state === "unlinked") {
     return { ok: false, status: 403, code: "no_player", error: "Reload the page to choose your player" };
   }
   if (needs === "admin" && !viewer.user.isAdmin) {
+    return { ok: false, status: 403, code: "not_admin", error: "Only the pool admin can do this" };
+  }
+  if (needs === "admin_view" && !viewer.user.isAdmin && !viewer.user.isViewer) {
     return { ok: false, status: 403, code: "not_admin", error: "Only the pool admin can do this" };
   }
   return { ok: true, user: viewer.user };
