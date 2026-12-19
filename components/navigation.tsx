@@ -158,9 +158,10 @@ export function MobileNav() {
   return (
     <Sheet open={openAt === pathname} onOpenChange={(o) => setOpenAt(o ? pathname : null)}>
       <SheetTrigger asChild>
-        <Button size="compact" variant="outline" className="shrink-0 gap-2 lg:hidden">
+        <Button size="compact" variant="outline" className="shrink-0 gap-2 lg:hidden easy:h-11 easy:min-w-11 easy:px-0">
           <Menu aria-hidden className="size-5" />
-          Menu
+          {/* Bigger text mode: icon only to save header room; the name stays for screen readers. */}
+          <span className="easy:sr-only">Menu</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="left" aria-describedby={undefined} className="sm:max-w-xs">
