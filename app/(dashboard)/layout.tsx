@@ -35,7 +35,7 @@ export default async function DashboardLayout({
                 <MobileNav />
                 <DashboardBreadcrumbs />
               </div>
-              <div className="flex min-w-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <YearSelector />
                 <EasyModeToggle />
                 {viewer.state === 'signed_out' ? (

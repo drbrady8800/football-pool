@@ -46,7 +46,6 @@ export function EasyModeProvider({
       apply(on);
       setEasyState(on);
       const saved = () => {
-        toast({ title: `Saved. Bigger text and buttons is ${on ? "on" : "off"}.`, variant: "success" });
         router.refresh();
       };
       if (!canSave) {
