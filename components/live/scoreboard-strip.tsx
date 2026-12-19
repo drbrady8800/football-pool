@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import { formatDistanceToNowStrict } from "date-fns";
+import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,9 @@ export function ScoreboardStrip() {
   const gridId = useId();
   const [all, setAll] = useState(false);
   const [ifOpen, setIfOpen] = useState(false);
+  // Mobile only: the strip starts collapsed to one row. From sm up it is always shown.
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const bodyId = useId();
 
   // Home shows live scores inside its games strip; this keeps querying so the visit still triggers sync.
   if (year !== currentYear || pathname === "/") return null;
@@ -52,27 +56,68 @@ export function ScoreboardStrip() {
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 id="live-scores-heading" className="sr-only font-display text-xl font-bold sm:not-sr-only">Live scores</h2>
-        <Button variant="outline" size="compact" aria-expanded={all} aria-controls={gridId} onClick={() => setAll((a) => !a)}>
+        <h2 id="live-scores-heading" className="font-display text-xl font-bold">
+          <button
+            type="button"
+            aria-expanded={mobileOpen}
+            aria-controls={bodyId}
+            onClick={() => setMobileOpen((o) => !o)}
+            className="flex items-center gap-1 sm:pointer-events-none"
+          >
+            Live scores
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                "size-5 transition-transform sm:hidden",
+                mobileOpen && "rotate-180"
+              )}
+            />
+          </button>
+        </h2>
+        <Button
+          variant="outline"
+          size="compact"
+          className={cn(!mobileOpen && "max-sm:hidden")}
+          aria-expanded={all}
+          aria-controls={gridId}
+          onClick={() => setAll((a) => !a)}
+        >
           {all ? "Show fewer" : "Show all"}
         </Button>
       </div>
       <div
-        id={gridId}
-        className={cn(
-          all
-            ? "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 easy:grid-cols-1"
-            : "flex snap-x gap-2 overflow-x-auto p-1"
-        )}
+        id={bodyId}
+        className={cn("flex flex-col gap-2", !mobileOpen && "max-sm:hidden")}
       >
-        {data.games.map((g) => (
-          <LiveGameChip key={g.id} game={g} fluid={all} pickTeamId={pickByGame.get(g.id) ?? null} />
-        ))}
+        <div
+          id={gridId}
+          className={cn(
+            all
+              ? "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 easy:grid-cols-1"
+              : "flex snap-x gap-2 overflow-x-auto p-1"
+          )}
+        >
+          {data.games.map((g) => (
+            <LiveGameChip
+              key={g.id}
+              game={g}
+              fluid={all}
+              pickTeamId={pickByGame.get(g.id) ?? null}
+            />
+          ))}
+        </div>
+        {data.ifEndsNow && (
+          <IfEndsNow
+            rows={data.ifEndsNow}
+            playerId={playerId}
+            open={ifOpen}
+            onToggle={() => setIfOpen((o) => !o)}
+          />
+        )}
+        <p className="text-xs text-muted-foreground">
+          {isError ? "Live scores paused. Trying again shortly." : updated}
+        </p>
       </div>
-      {data.ifEndsNow && <IfEndsNow rows={data.ifEndsNow} playerId={playerId} open={ifOpen} onToggle={() => setIfOpen((o) => !o)} />}
-      <p className="text-xs text-muted-foreground">
-        {isError ? "Live scores paused. Trying again shortly." : updated}
-      </p>
     </section>
   );
 }
