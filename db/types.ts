@@ -22,7 +22,8 @@ export type Team = InferSelectModel<typeof teams>;
 
 // Users: only these columns are ever sent to the client; email, admin status
 // and the Clerk link stay on the server.
-export const publicUserColumns = { id: true, name: true } as const;
+export const publicUserColumns = { id: true, name: true, isHidden: true } as const;
 type UserRow = InferSelectModel<typeof users>;
-export type PublicUser = { id: UserRow["id"]; name: UserRow["name"] };
+// isHidden is true only for hidden players, who are sent only to viewers in HIDDEN_PLAYER_VIEWERS.
+export type PublicUser = { id: UserRow["id"]; name: UserRow["name"]; isHidden?: UserRow["isHidden"] };
 export type User = PublicUser;

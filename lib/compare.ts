@@ -1,7 +1,7 @@
 import { resolveMatchups, type CfpSlot } from "@/lib/cfp";
 import { actualSlotWinners } from "@/lib/reach";
 import type { Scenario } from "@/lib/scenario";
-import { computeStandings, getChampionshipTotal, getEliminatedTeamIds, getTiebreakResults, type ScoringGame, type SeasonScoringData } from "@/lib/scoring";
+import { computeStandings, getChampionshipTotal, getEliminatedTeamIds, getTiebreakResults, hiddenUserIds, type ScoringGame, type SeasonScoringData } from "@/lib/scoring";
 
 export type CompareRow = {
   gameId: string;
@@ -180,9 +180,10 @@ export function passPlan(data: SeasonScoringData, meId: string, opponentId: stri
   // The tiebreaker: the best final total for me, only while it is unknown.
   let tiebreakSwing = 0;
   if (getChampionshipTotal(data.games) === null && data.scorePredictions.length > 0) {
+    const hidden = hiddenUserIds(data.users);
     tiebreakSwing = -Infinity;
     for (let total = 0; total <= 200; total++) {
-      const r = getTiebreakResults(data.scorePredictions, total);
+      const r = getTiebreakResults(data.scorePredictions, total, hidden);
       tiebreakSwing = Math.max(tiebreakSwing, (r[meId]?.points ?? 0) - (r[opponentId]?.points ?? 0));
     }
   }

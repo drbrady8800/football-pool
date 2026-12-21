@@ -8,6 +8,7 @@ import { useViewer } from '@/components/auth/viewer-context';
 import { picksWindow } from '@/lib/pick-lock';
 import { compareRows, groupRows, overlap, passPlan } from '@/lib/compare';
 import { compareStandings, computeStandings } from '@/lib/scoring';
+import { labelPlayer } from '@/lib/players';
 import { ComparePicks } from '@/components/compare-picks';
 import { PassSummary } from '@/components/pass-summary';
 import { PicksHiddenPage } from '@/components/picks-hidden';
@@ -94,7 +95,7 @@ function Compare() {
             <Select value={meChosen} onValueChange={(v) => go(v, vs)}>
               <SelectTrigger id="compare-as" className="tap-target w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {users.map((u) => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}
+                {users.map((u) => <SelectItem key={u.id} value={u.id}>{labelPlayer(u.name, u.isHidden)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -104,7 +105,7 @@ function Compare() {
           <MultiSelect
             id="compare-with"
             max={MAX_OPPONENTS}
-            options={users.filter((u) => u.id !== meChosen).map((u) => ({ value: u.id, label: u.name }))}
+            options={users.filter((u) => u.id !== meChosen).map((u) => ({ value: u.id, label: labelPlayer(u.name, u.isHidden) }))}
             selected={vs}
             onChange={(values) => go(meChosen, values)}
             placeholder="Choose players"
@@ -135,7 +136,7 @@ function Compare() {
           </section>
           <ComparePicks
             groups={groupRows(rows)}
-            players={[meChosen, ...vs].map((id) => ({ id, name: nameOf(id), you: id === meChosen }))}
+            players={[meChosen, ...vs].map((id) => ({ id, name: labelPlayer(nameOf(id), users.find((u) => u.id === id)?.isHidden), you: id === meChosen }))}
             games={data.games}
             teams={data.teams}
           />

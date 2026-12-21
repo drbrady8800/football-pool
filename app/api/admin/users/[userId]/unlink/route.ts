@@ -6,14 +6,15 @@ export const dynamic = "force-dynamic";
 
 export const POST = withAdmin(async (
   _request: Request,
-  { params }: { params: Promise<{ userId: string }> }
+  { params }: { params: Promise<{ userId: string }> },
+  admin
 ) => {
   const { userId } = await params;
   if (!isUuid(userId)) {
     return Response.json({ error: "That isn't a valid player id." }, { status: 400 });
   }
   try {
-    if (!(await unlinkPlayer(userId))) {
+    if (!(await unlinkPlayer(userId, admin.canSeeHidden === true))) {
       return Response.json({ error: "That player no longer exists." }, { status: 404 });
     }
     return Response.json({ message: "Player unlinked" });

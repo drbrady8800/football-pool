@@ -11,7 +11,7 @@ import { seasonTag } from "@/db/utils/season-standings";
 import { autoSyncEnabled, isAutoSyncSeason } from "@/lib/auto-sync";
 import type { Scoreboard } from "@/lib/scoreboard";
 import { parseSeasonParam } from "@/lib/server/season-param";
-import { withPublic } from "@/lib/server/viewer";
+import { canViewHiddenPlayers, withPublic } from "@/lib/server/viewer";
 import { getBowlYear } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ export const GET = withPublic(async (request: NextRequest) => {
       const outcome = await syncIfStale(season);
       if (outcome.wrote) revalidateTag(seasonTag(season), { expire: 0 });
     }
-    const snapshot = await getScoreboardSnapshot(season);
+    const snapshot = await getScoreboardSnapshot(season, await canViewHiddenPlayers());
     const [state] = await db.select({ lastFullAt: syncState.lastFullAt }).from(syncState).where(eq(syncState.season, season));
     const scoreboard: Scoreboard = { ...snapshot, updatedAt: state?.lastFullAt?.toISOString() ?? null };
     return Response.json({ scoreboard }, { headers: NO_STORE });

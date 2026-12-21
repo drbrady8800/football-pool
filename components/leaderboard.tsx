@@ -9,6 +9,7 @@ import { Sticker } from "@/components/ui/sticker"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
+import { HiddenMark } from "@/components/hidden-mark"
 import { useYear } from "@/lib/contexts/year-context"
 import { useStandings } from "@/lib/api/hooks/use-standings"
 import { useSeasonScoring } from "@/lib/api/hooks/use-scoring"
@@ -151,7 +152,7 @@ export default function Leaderboard({
                     <AvatarFallback className="avatar-ring bg-card font-bold text-pen">{standing.name[0]}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{standing.name}</p>
+                    <p className="flex min-w-0 items-center gap-2 font-semibold"><span className="truncate">{standing.name}</span>{standing.isHidden && <HiddenMark />}</p>
                     {projection?.[standing.userId] && <Projection {...projection[standing.userId]} />}
                     {!condensed && standing.predictedTotal != null && (
                       <p className={`truncate text-sm text-muted-foreground ${fold}`}>

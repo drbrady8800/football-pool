@@ -1,8 +1,8 @@
 import type { PicksWindow } from "@/lib/pick-lock";
 import { normalizePlayerName, playerNameKey } from "@/lib/players";
 
-export type PoolUser = { id: string; name: string; email: string | null; emailVerified: boolean; isAdmin: boolean; clerkUserId: string | null; easyMode: boolean; isViewer?: boolean };
-export type PlayerRow = { id: string; name: string; clerkUserId: string | null; lastSeason: number | null };
+export type PoolUser = { id: string; name: string; email: string | null; emailVerified: boolean; isAdmin: boolean; clerkUserId: string | null; easyMode: boolean; isViewer?: boolean; canSeeHidden?: boolean };
+export type PlayerRow = { id: string; name: string; clerkUserId: string | null; lastSeason: number | null; isHidden?: boolean };
 export type ClaimablePlayer = { id: string; name: string; lastSeason: number | null };
 export type ClerkEmails = { primaryId: string | null; emails: { id: string; address: string; verified: boolean }[] };
 export type ClaimRequest = { playerId: string } | { name: string };
@@ -45,6 +45,23 @@ export function isVerifiedViewer(user: { email: string | null; emailVerified: bo
   return user.emailVerified && isViewerEmail(user.email, viewerEmails);
 }
 
+// Hidden players (the secret "AI" entry) are visible only to people in HIDDEN_PLAYER_VIEWERS. Same rule as
+// admin and viewer: a verified stored address, checked on every request, never stored. Being an admin
+// grants nothing here: only the list does.
+export function isVerifiedHiddenPlayerViewer(user: { email: string | null; emailVerified: boolean }, hiddenViewerEmails: string | undefined): boolean {
+  return user.emailVerified && isAdminEmail(user.email, hiddenViewerEmails);
+}
+
+// The one question every read of players or picks asks. Signed-out and unlinked visitors never see hidden players.
+export function canSeeHiddenPlayers(viewer: Viewer): boolean {
+  return viewer.state === "player" && viewer.user.canSeeHidden === true;
+}
+
+// Filters rows that carry an isHidden flag (anything not from a query-level filter: in-memory lists).
+export function visiblePlayers<T extends { isHidden?: boolean }>(rows: T[], canSeeHidden: boolean): T[] {
+  return canSeeHidden ? rows : rows.filter((r) => r.isHidden !== true);
+}
+
 export function isViewerEmail(email: string | null, viewerEmails: string | undefined): boolean {
   return isAdminEmail(email, viewerEmails);
 }
@@ -58,7 +75,7 @@ export function isAdminEmail(email: string | null, adminEmails: string | undefin
 
 export function claimablePlayers(players: PlayerRow[]): ClaimablePlayer[] {
   return players
-    .filter((p) => p.clerkUserId === null)
+    .filter((p) => p.clerkUserId === null && p.isHidden !== true)
     .map((p) => ({ id: p.id, name: normalizePlayerName(p.name), lastSeason: p.lastSeason }))
     .sort((x, y) => {
       const a = playerNameKey(x.name);
@@ -89,7 +106,8 @@ export function decideClaim(args: {
   if (own) return { kind: "already_linked", playerId: own.id };
   const isAdmin = emailVerified && isAdminEmail(email, adminEmails);
   if ("playerId" in request) {
-    const target = players.find((p) => p.id === request.playerId);
+    // A hidden player is never claimable, and looks the same as one that does not exist.
+    const target = players.find((p) => p.id === request.playerId && p.isHidden !== true);
     if (!target) return { kind: "reject", code: "unknown_player" };
     if (target.clerkUserId !== null) return { kind: "reject", code: "taken" };
     return { kind: "claim", playerId: target.id, email, emailVerified, isAdmin };

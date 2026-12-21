@@ -11,7 +11,7 @@ import teams from "@/db/schema/teams";
 import users from "@/db/schema/users";
 import { scoreSeasonPicks } from "@/db/utils/score-season-picks";
 import type { PicksImportReport } from "@/lib/admin-report";
-import { normalizePlayerName } from "@/lib/players";
+import { normalizePlayerName, playerNameKey } from "@/lib/players";
 import { planPicksImport, PicksImportError } from "@/lib/picks-import";
 
 function readCsv(csvContent: string): { columns: string[]; rows: Record<string, string>[] } {
@@ -33,19 +33,26 @@ const CHUNK = 500;
 
 // Nothing is deleted: a complete row adds or replaces a player's picks (csv or draft) and submits the
 // sheet; a sheet submitted on the site is never changed. Whole file in one transaction.
-export async function ingestPicks({ year, csvContent }: { year: number; csvContent: string }): Promise<PicksImportReport> {
+//
+// canSeeHidden: for an admin who may not see hidden players, hidden players are left out of the plan (they never
+// appear in the report) and any row naming one is dropped without a word, as if the player were not in the pool.
+export async function ingestPicks({ year, csvContent, canSeeHidden }: { year: number; csvContent: string; canSeeHidden: boolean }): Promise<PicksImportReport> {
   const config = requireSeasonConfig(year);
   if (config.closed) {
     throw new PicksImportError(`Season ${year} is closed. Check the year selector.`);
   }
-  const { columns, rows } = readCsv(csvContent);
+  const { columns, rows: fileRows } = readCsv(csvContent);
 
   return db.transaction(async (tx) => {
     const allTeams = await tx.select({ id: teams.id, name: teams.name }).from(teams);
-    const allUsers = await tx.select({ id: users.id, name: users.name }).from(users);
+    const everyone = await tx.select({ id: users.id, name: users.name, isHidden: users.isHidden }).from(users);
+    const allUsers = everyone.filter((u) => canSeeHidden || !u.isHidden).map(({ id, name }) => ({ id, name }));
+    const nameColumn = columns.find((c) => c.toLowerCase() === "name");
+    const hiddenNames = new Set(canSeeHidden ? [] : everyone.filter((u) => u.isHidden).map((u) => playerNameKey(u.name)));
+    const rows = nameColumn && hiddenNames.size > 0 ? fileRows.filter((r) => !hiddenNames.has(playerNameKey(r[nameColumn] ?? ""))) : fileRows;
     // the same per-player lock the site's save and submit take, in a fixed order, taken before the
     // submissions are read: a player submitting on the site cannot be overwritten by this file
-    for (const id of allUsers.map((u) => u.id).sort()) {
+    for (const id of everyone.map((u) => u.id).sort()) {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`picks:${id}:${year}`}))`);
     }
     const seasonGames = await tx

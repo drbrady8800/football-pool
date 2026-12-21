@@ -21,6 +21,7 @@ import { usePicks } from "@/lib/api/hooks/use-picks";
 import { useUsers } from "@/lib/api/hooks/use-users";
 import { useYear, useYearHref } from "@/lib/contexts/year-context";
 import { CHAMPIONSHIP_SLOT } from "@/lib/cfp";
+import { labelPlayer } from "@/lib/players";
 import { reachContext, type ScoringGame } from "@/lib/scoring";
 import { type ReachContext } from "@/lib/reach";
 import { playerBracket } from "@/lib/season-bracket";
@@ -102,7 +103,7 @@ export function BracketView() {
               <SelectTrigger id="bracket-player"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={RESULTS}>Results only</SelectItem>
-                {players.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                {players.map((p) => <SelectItem key={p.id} value={p.id}>{labelPlayer(p.name, p.isHidden)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MoreDetails } from '@/components/states/more-details';
 import { SeasonHistory } from '@/components/season-history';
 import { PicksHidden } from '@/components/picks-hidden';
+import { HiddenMark } from '@/components/hidden-mark';
 import SeasonLink from '@/components/season-link';
 import { Button } from '@/components/ui/button';
 import { useViewer } from '@/components/auth/viewer-context';
@@ -112,6 +113,7 @@ export default function PersonPage({
         title={
           <span className="flex items-center gap-3">
             <span className="min-w-0 truncate">{name ? `${name}'s picks` : 'Picks'}</span>
+            {userInfo?.isHidden && <HiddenMark />}
             {isInFirstPlace && (
               <Sticker variant="crown" label="First place" />
             )}

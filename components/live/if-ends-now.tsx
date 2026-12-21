@@ -3,6 +3,7 @@ import { useId } from "react";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { HiddenMark } from "@/components/hidden-mark";
 import { formatOrdinal } from "@/lib/scoring";
 import { type ProjectedRow } from "@/lib/scoreboard";
 
@@ -30,7 +31,7 @@ export function IfEndsNow({ rows, playerId, open, onToggle }: { rows: ProjectedR
             {shown.map((r) => (
               <li key={r.userId} className="flex items-center gap-3 px-3 py-2">
                 <span className="w-10 font-display text-lg font-bold tabular-nums">{r.tied ? "T-" : ""}{formatOrdinal(r.rank)}</span>
-                <span className="min-w-0 flex-1 truncate font-medium">{r.name}{r.userId === playerId && " (you)"}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2 font-medium"><span className="truncate">{r.name}{r.userId === playerId && " (you)"}</span>{r.isHidden && <HiddenMark />}</span>
                 <span className="tabular-nums">{r.points} {r.points === 1 ? "pt" : "pts"}</span>
                 <span className="w-20 text-right text-sm"><Move move={r.move} /></span>
               </li>

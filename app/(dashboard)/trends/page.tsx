@@ -8,6 +8,7 @@ import PointsTrend from "@/components/points-trend"
 import MultiSelect from "@/components/multi-select"
 import { TrendRangeControl } from "@/components/trend-range-control"
 import { useYear } from "@/lib/contexts/year-context"
+import { labelPlayer } from "@/lib/players"
 import { useUsers } from "@/lib/api/hooks/use-users"
 import { useStandingsChart } from "@/lib/api/hooks/use-standings"
 import { assignSlots, HIGHLIGHT_SLOTS, topPlayers, type TrendRange } from "@/lib/trend-range"
@@ -21,7 +22,7 @@ function Trends({ year }: { year: number }) {
   const [slots, setSlots] = React.useState<(string | null)[]>(NO_SLOTS)
   const [range, setRange] = React.useState<TrendRange>({ preset: "all" })
 
-  const players = React.useMemo(() => users.map((user) => ({ value: user.id, label: user.name })), [users])
+  const players = React.useMemo(() => users.map((user) => ({ value: user.id, label: labelPlayer(user.name, user.isHidden) })), [users])
   const known = React.useMemo(() => new Set(users.map((u) => u.id)), [users])
   const chosen = slots.map((id) => (id !== null && known.has(id) ? id : null))
   // With none chosen (initially, or after clearing), the season's top five

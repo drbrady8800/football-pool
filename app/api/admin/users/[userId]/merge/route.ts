@@ -2,6 +2,7 @@ import { revalidateTag } from "next/cache";
 
 import { MergeError, previewMerge, mergePlayers, type MergeConfirm } from "@/db/utils/merge-players";
 import { seasonTag } from "@/db/utils/season-standings";
+import { isHiddenPlayer } from "@/db/utils/visibility";
 import { withAdmin } from "@/lib/server/viewer";
 import { isUuid } from "@/lib/utils";
 
@@ -40,23 +41,31 @@ function isConfirm(value: unknown): value is MergeConfirm {
   );
 }
 
-export const GET = withAdmin(async (request: Request, { params }: Context) => {
+// A hidden player looks like one that does not exist to an admin who may not see hidden players.
+async function hiddenFromAdmin(ids: string[], canSeeHidden: boolean): Promise<boolean> {
+  if (canSeeHidden) return false;
+  return (await Promise.all(ids.map(isHiddenPlayer))).some(Boolean);
+}
+
+export const GET = withAdmin(async (request: Request, { params }: Context, admin) => {
   const { userId } = await params;
   const into = new URL(request.url).searchParams.get("into");
   if (!isUuid(userId) || into === null || !isUuid(into) || userId === into) return badIds();
   try {
+    if (await hiddenFromAdmin([userId, into], admin.canSeeHidden === true)) throw new MergeError("not_found");
     return Response.json({ summary: await previewMerge(userId, into) });
   } catch (error) {
     return failure(error);
   }
 });
 
-export const POST = withAdmin(async (request: Request, { params }: Context) => {
+export const POST = withAdmin(async (request: Request, { params }: Context, admin) => {
   const { userId } = await params;
   const body: unknown = await request.json().catch(() => null);
   const { into, confirm } = (body ?? {}) as { into?: unknown; confirm?: unknown };
   if (!isUuid(userId) || typeof into !== "string" || !isUuid(into) || userId === into || !isConfirm(confirm)) return badIds();
   try {
+    if (await hiddenFromAdmin([userId, into], admin.canSeeHidden === true)) throw new MergeError("not_found");
     const summary = await mergePlayers(userId, into, confirm);
     for (const { season } of summary.seasons) revalidateTag(seasonTag(season), { expire: 0 });
     return Response.json({ summary });

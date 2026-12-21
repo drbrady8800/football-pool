@@ -12,8 +12,8 @@ export type SeasonStandings = {
 
 export const seasonTag = (season: number): string => `standings-${season}`;
 
-async function computeSeasonStandings(season: number): Promise<SeasonStandings> {
-  const data = await loadSeasonScoringData(season);
+async function computeSeasonStandings(season: number, canSeeHidden: boolean): Promise<SeasonStandings> {
+  const data = await loadSeasonScoringData(season, canSeeHidden);
   const standings = computeStandings(data);
   const finished = data.games.some((g) => g.cfpSlot === CHAMPIONSHIP_SLOT && g.isComplete);
   return {
@@ -29,8 +29,9 @@ async function computeSeasonStandings(season: number): Promise<SeasonStandings> 
 }
 
 // Tagged so a route that changes results can expire it; 300s covers changes made outside the app.
-export function getSeasonStandings(season: number): Promise<SeasonStandings> {
-  return unstable_cache(() => computeSeasonStandings(season), ["season-standings", String(season)], {
+// The cache is keyed by who may see hidden players, so one audience never gets the other's numbers.
+export function getSeasonStandings(season: number, canSeeHidden: boolean): Promise<SeasonStandings> {
+  return unstable_cache(() => computeSeasonStandings(season, canSeeHidden), ["season-standings", String(season), canSeeHidden ? "with-hidden" : "public"], {
     tags: [seasonTag(season)],
     revalidate: 300
   })();

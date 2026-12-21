@@ -11,7 +11,8 @@ import { isSubmitted } from "@/db/utils/submissions";
 import { ingestPicks } from "@/db/utils/ingest-picks";
 import { PicksImportError } from "@/lib/picks-import";
 import { errorMessage } from "@/lib/server/error-message";
-import { getViewer, withAdmin, withPublic } from "@/lib/server/viewer";
+import { visibleUserId } from "@/db/utils/visibility";
+import { canViewHiddenPlayers, getViewer, withAdmin, withPublic } from "@/lib/server/viewer";
 import { loadPicksWindow } from "@/db/utils/pick-lock";
 import { canSeePicks } from "@/lib/pick-lock";
 import { isUuid } from "@/lib/utils";
@@ -47,7 +48,9 @@ export const GET = withPublic(async (request: NextRequest) => {
 
     // Build conditions array starting with the base condition
     // Drafts are private: only submitted sheets are ever listed.
-    const conditions = [eq(picks.season, year), isSubmitted(picks.userId, picks.season)];
+    // Hidden players' picks are filtered in the query, so they leave no trace in the response.
+    const canSeeHidden = await canViewHiddenPlayers();
+    const conditions = [eq(picks.season, year), isSubmitted(picks.userId, picks.season), visibleUserId(picks.userId, canSeeHidden)];
     
     // Add additional conditions based on search params
     if (searchParams.has('userId')) {
@@ -90,7 +93,7 @@ export const GET = withPublic(async (request: NextRequest) => {
   }
 });
 
-export const POST = withAdmin(async (request: Request) => {
+export const POST = withAdmin(async (request: Request, _context: unknown, user) => {
   try {
     const { searchParams } = new URL(request.url);
     const parsed = parseSeasonParam(searchParams.get('year'));
@@ -112,7 +115,7 @@ export const POST = withAdmin(async (request: Request) => {
 
     // Convert the file to text
     const text = await file.text();
-    const report = await ingestPicks({ year: year, csvContent: text });
+    const report = await ingestPicks({ year: year, csvContent: text, canSeeHidden: user.canSeeHidden === true });
     revalidateTag(seasonTag(year), { expire: 0 });
     
     return Response.json(

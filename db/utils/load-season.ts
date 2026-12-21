@@ -7,13 +7,17 @@ import scorePredictions from "@/db/schema/scorePredictions";
 import teams from "@/db/schema/teams";
 import users from "@/db/schema/users";
 import { isSubmitted } from "@/db/utils/submissions";
+import { visibleUserId, visibleUsers } from "@/db/utils/visibility";
 import { getSeasonConfig } from "@/config/seasons";
 import { toTeamBracket } from "@/lib/reach";
 import { type SeasonScoringData } from "@/lib/scoring";
 
-export async function loadSeasonScoringData(season: number): Promise<SeasonScoringData> {
+// `canSeeHidden` has no default on purpose: every caller must say whether hidden players may be included
+// (canViewHiddenPlayers() in lib/server/viewer.ts). Excluded players have no user row, picks or tiebreaker
+// guess in the result, so nothing downstream (tiebreak baseline, counts, ranks) can see them.
+export async function loadSeasonScoringData(season: number, canSeeHidden: boolean): Promise<SeasonScoringData> {
   const [userRows, gameRows, pickRows, scorePredictionRows] = await Promise.all([
-    db.select({ id: users.id, name: users.name }).from(users),
+    db.select({ id: users.id, name: users.name, isHidden: users.isHidden }).from(users).where(visibleUsers(canSeeHidden)),
     db
       .select({
         id: games.id,
@@ -39,11 +43,11 @@ export async function loadSeasonScoringData(season: number): Promise<SeasonScori
       })
       .from(picks)
       .innerJoin(games, eq(picks.gameId, games.id))
-      .where(and(eq(games.season, season), isSubmitted(picks.userId, season))),
+      .where(and(eq(games.season, season), isSubmitted(picks.userId, season), visibleUserId(picks.userId, canSeeHidden))),
     db
       .select({ userId: scorePredictions.userId, score: scorePredictions.score })
       .from(scorePredictions)
-      .where(and(eq(scorePredictions.season, season), isSubmitted(scorePredictions.userId, season)))
+      .where(and(eq(scorePredictions.season, season), isSubmitted(scorePredictions.userId, season), visibleUserId(scorePredictions.userId, canSeeHidden)))
   ]);
 
   return {

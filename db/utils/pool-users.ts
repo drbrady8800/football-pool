@@ -9,6 +9,7 @@ import scorePredictions from "@/db/schema/scorePredictions";
 import type { SheetStatus } from "@/db/utils/submissions";
 import users from "@/db/schema/users";
 import type { PlayerRow, PoolUser } from "@/lib/access";
+import { visibleUsers } from "@/db/utils/visibility";
 import { normalizePlayerName } from "@/lib/players";
 
 export type LinkValues = { clerkUserId: string; email: string | null; emailVerified?: boolean; isAdmin: boolean; easyMode?: boolean };
@@ -19,6 +20,7 @@ export type AdminPlayer = {
   email: string | null;
   emailVerified: boolean;
   isAdmin: boolean;
+  isHidden?: boolean; // only ever true for a viewer allowed to see hidden players
   linked: boolean;
   lastSeason: number | null;
   sheetStatus: SheetStatus; // for the season asked: submitted, a draft, or nothing saved
@@ -84,10 +86,12 @@ export async function findPoolUserByClerkId(clerkUserId: string): Promise<PoolUs
   return rows[0];
 }
 
+// Every player with their isHidden flag, for claiming only: claimablePlayers and decideClaim drop hidden ones
+// (a hidden name still counts as taken, since names are unique). Never send these rows to a client.
 export async function listPlayerRows(): Promise<PlayerRow[]> {
   const seasons = lastSeasons();
   return db
-    .select({ id: users.id, name: users.name, clerkUserId: users.clerkUserId, lastSeason: seasons.lastSeason })
+    .select({ id: users.id, name: users.name, clerkUserId: users.clerkUserId, lastSeason: seasons.lastSeason, isHidden: users.isHidden })
     .from(users)
     .leftJoin(seasons, eq(seasons.userId, users.id));
 }
@@ -105,7 +109,7 @@ export async function claimPlayer(playerId: string, values: LinkValues): Promise
     const rows = await db
       .update(users)
       .set(linkColumns(values))
-      .where(and(eq(users.id, playerId), isNull(users.clerkUserId)))
+      .where(and(eq(users.id, playerId), isNull(users.clerkUserId), eq(users.isHidden, false)))
       .returning({ id: users.id });
     if (rows.length === 1) return "ok";
     const [current] = await db
@@ -162,7 +166,7 @@ export async function setEasyMode(userId: string, on: boolean): Promise<void> {
 }
 
 // The only read that returns email and admin status: admin pages only.
-export async function listAdminPlayers(season: number): Promise<AdminPlayer[]> {
+export async function listAdminPlayers(season: number, canSeeHidden: boolean): Promise<AdminPlayer[]> {
   const seasons = lastSeasons();
   const statuses = new Map<string, SheetStatus>();
   const [subs, drafts, drafts2] = await Promise.all([
@@ -173,19 +177,20 @@ export async function listAdminPlayers(season: number): Promise<AdminPlayer[]> {
   for (const r of [...drafts, ...drafts2]) statuses.set(r.id, "draft");
   for (const r of subs) statuses.set(r.id, "submitted");
   const rows = await db
-    .select({ ...poolUserColumns, lastSeason: seasons.lastSeason })
+    .select({ ...poolUserColumns, isHidden: users.isHidden, lastSeason: seasons.lastSeason })
     .from(users)
     .leftJoin(seasons, eq(seasons.userId, users.id))
+    .where(visibleUsers(canSeeHidden))
     .orderBy(sql`lower(trim(${users.name}))`, users.id);
-  return rows.map(({ clerkUserId, ...row }) => ({ ...row, linked: clerkUserId !== null, sheetStatus: statuses.get(row.id) ?? "none" }));
+  return rows.map(({ clerkUserId, isHidden, ...row }) => ({ ...row, ...(isHidden ? { isHidden: true } : {}), linked: clerkUserId !== null, sheetStatus: statuses.get(row.id) ?? "none" }));
 }
 
-// Signed-up players whose row has no email: the ones the admin backfill looks up in Clerk.
+// Signed-up players whose row has no email (hidden players are skipped entirely): the ones the admin backfill looks up in Clerk.
 export async function listLinkedPlayersMissingEmail(): Promise<{ id: string; clerkUserId: string }[]> {
   const rows = await db
     .select({ id: users.id, clerkUserId: users.clerkUserId })
     .from(users)
-    .where(and(isNull(users.email), isNotNull(users.clerkUserId)));
+    .where(and(isNull(users.email), isNotNull(users.clerkUserId), eq(users.isHidden, false)));
   return rows.flatMap((r) => (r.clerkUserId === null ? [] : [{ id: r.id, clerkUserId: r.clerkUserId }]));
 }
 
@@ -206,11 +211,11 @@ export async function backfillPlayerEmail(id: string, email: string, verified: b
 }
 
 // Frees the row for a new claimant: no account, no address, not an admin, default text size.
-export async function unlinkPlayer(id: string): Promise<boolean> {
+export async function unlinkPlayer(id: string, canSeeHidden: boolean): Promise<boolean> {
   const rows = await db
     .update(users)
     .set({ clerkUserId: null, email: null, emailVerified: false, isAdmin: false, easyMode: false })
-    .where(eq(users.id, id))
+    .where(and(eq(users.id, id), visibleUsers(canSeeHidden)))
     .returning({ id: users.id });
   return rows.length === 1;
 }

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { MergePlayerDialog } from "@/components/admin/merge-player-dialog";
 import { StatusIcon } from "@/components/admin/status-icon";
+import { HiddenMark } from "@/components/hidden-mark";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -215,7 +216,7 @@ export function PlayersSection({ readOnly = false }: { readOnly?: boolean }) {
                   className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <TableCell className="align-middle">
-                    <p className="font-medium">{player.name.trim()}</p>
+                    <p className="flex flex-wrap items-center gap-2 font-medium">{player.name.trim()}{player.isHidden && <HiddenMark />}</p>
                     <p className="text-sm text-muted-foreground">
                       <span className="break-all">
                         {player.linked ? (player.email ? `${player.email}${player.emailVerified ? "" : " (unverified)"}` : "No email on file") : "Hasn't signed up"}
