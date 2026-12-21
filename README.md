@@ -59,7 +59,7 @@ Names only. Never commit values. `.env.example` lists the same names.
 | `CLERK_SECRET_KEY` | Clerk secret key. Server only. |
 | `ADMIN_EMAILS` | Comma-separated emails of pool admins (`lib/server/viewer.ts`). |
 | `VIEWER_EMAILS` | Comma-separated emails that get "Uncle Paul mode": the admin page with every write control hidden and every write route refused. Needs a verified email, like admin. Checked on each request, never stored; removing an address removes access at once. |
-| `HIDDEN_PLAYER_VIEWERS` | Optional. Comma-separated emails of people who can see hidden players (see Hidden players). Needs a verified email, like admin, and being an admin grants nothing here. Checked on each request, never stored; removing an address removes access at once. |
+| `HIDDEN_PLAYER_VIEWERS` | Optional. Comma-separated emails of people who can see hidden players (see Hidden players). Unlike admin, the stored email does not need to be verified, and being an admin grants nothing here. Checked on each request, never stored; removing an address removes access at once. |
 | `EMAIL_PROVIDER` | Optional, default `log`: receipts are printed to the server log and not sent. `resend` sends them; set it in Production only. |
 | `RESEND_API_KEY` | Resend API key (sending access for georgesfootballpool.com). Server only. Without it, `resend` falls back to `log`. |
 | `EMAIL_FROM` | Optional, default `George's Football Pool <picks@georgesfootballpool.com>`. |
@@ -112,7 +112,7 @@ Guarded routes answer 401 `signed_out`, 403 `no_player` or `not_admin`, and 503 
 A player can be hidden: a secret entry (for example an AI player) that only a chosen list of people can see. A hidden player is scored like everyone else, but the server leaves it out of every response for anyone not on the list: standings, trends, picks and pick counts, player lists and selectors, compare, the bracket, What if, the live scores strip, `/welcome`, and the admin pages, exports and reports. Signed-out visitors and admins who are not on the list never see it.
 
 - Mark a player hidden in the database: `update users set is_hidden = true where name = '...';` (and `false` to show them again). The column is `users.is_hidden`, added by the `0015_hidden-players` migration.
-- Set `HIDDEN_PLAYER_VIEWERS` to the emails that may see hidden players. The same rule as `VIEWER_EMAILS`: the address stored on the player must be verified, case and spaces are ignored, and it is checked on every request.
+- Set `HIDDEN_PLAYER_VIEWERS` to the emails that may see hidden players. Like `VIEWER_EMAILS`, case and spaces are ignored and it is checked on every request, but the address stored on the player does not need to be verified.
 - People on the list see the hidden player everywhere, with a small "Hidden" badge by the name (or "(hidden)" in menus).
 - Hidden players never change what anyone else sees. The tiebreaker's "closest to the real total" is decided among visible players only; a hidden player is scored against that baseline (full points if it is as close as the closest visible guess or closer), so visible players' points are the same for everyone. Ranks, pick counts and percentages for people not on the list leave the hidden player out entirely.
 - A hidden player is never offered on `/welcome` and cannot be claimed, receives no email receipts and is skipped by the email backfill. Its name still counts as taken, because names are unique.

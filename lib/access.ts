@@ -45,11 +45,11 @@ export function isVerifiedViewer(user: { email: string | null; emailVerified: bo
   return user.emailVerified && isViewerEmail(user.email, viewerEmails);
 }
 
-// Hidden players (the secret "AI" entry) are visible only to people in HIDDEN_PLAYER_VIEWERS. Same rule as
-// admin and viewer: a verified stored address, checked on every request, never stored. Being an admin
-// grants nothing here: only the list does.
-export function isVerifiedHiddenPlayerViewer(user: { email: string | null; emailVerified: boolean }, hiddenViewerEmails: string | undefined): boolean {
-  return user.emailVerified && isAdminEmail(user.email, hiddenViewerEmails);
+// Hidden players (the secret "AI" entry) are visible only to people in HIDDEN_PLAYER_VIEWERS, checked on
+// every request and never stored. Unlike admin and viewer, the stored address need not be verified: some
+// invited players never verified theirs. Being an admin grants nothing here: only the list does.
+export function isHiddenPlayerViewer(user: { email: string | null }, hiddenViewerEmails: string | undefined): boolean {
+  return isAdminEmail(user.email, hiddenViewerEmails);
 }
 
 // The one question every read of players or picks asks. Signed-out and unlinked visitors never see hidden players.

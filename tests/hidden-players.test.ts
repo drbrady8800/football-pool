@@ -19,16 +19,18 @@ const player = (o: Partial<a.PoolUser> = {}): a.Viewer => ({ state: "player", us
 
 test("hidden-viewer list: case-insensitive, trimmed, blanks ignored, empty list matches nobody", () => {
   const list = " Paul@X.com , ,other@x.com,";
-  assert.equal(a.isVerifiedHiddenPlayerViewer({ email: "paul@x.com", emailVerified: true }, list), true);
-  assert.equal(a.isVerifiedHiddenPlayerViewer({ email: "PAUL@x.COM", emailVerified: true }, list), true);
-  assert.equal(a.isVerifiedHiddenPlayerViewer({ email: "other@x.com", emailVerified: true }, list), true);
-  assert.equal(a.isVerifiedHiddenPlayerViewer({ email: "paul@x.co", emailVerified: true }, list), false);
-  for (const l of [undefined, "", " , "]) assert.equal(a.isVerifiedHiddenPlayerViewer({ email: "paul@x.com", emailVerified: true }, l), false);
-  assert.equal(a.isVerifiedHiddenPlayerViewer({ email: null, emailVerified: true }, list), false);
+  assert.equal(a.isHiddenPlayerViewer({ email: "paul@x.com" }, list), true);
+  assert.equal(a.isHiddenPlayerViewer({ email: "PAUL@x.COM" }, list), true);
+  assert.equal(a.isHiddenPlayerViewer({ email: "other@x.com" }, list), true);
+  assert.equal(a.isHiddenPlayerViewer({ email: "paul@x.co" }, list), false);
+  for (const l of [undefined, "", " , "]) assert.equal(a.isHiddenPlayerViewer({ email: "paul@x.com" }, l), false);
+  assert.equal(a.isHiddenPlayerViewer({ email: null }, list), false);
 });
 
-test("an unverified stored address never grants access to hidden players", () => {
-  assert.equal(a.isVerifiedHiddenPlayerViewer({ email: "paul@x.com", emailVerified: false }, "paul@x.com"), false);
+test("an unverified stored address still grants access to hidden players when listed", () => {
+  const unverified = { email: "paul@x.com", emailVerified: false };
+  assert.equal(a.isHiddenPlayerViewer(unverified, "paul@x.com"), true);
+  assert.equal(a.isHiddenPlayerViewer({ ...unverified, email: "other@x.com" }, "paul@x.com"), false);
 });
 
 test("canSeeHiddenPlayers: only a player flagged by the list; admin and viewer grant nothing", () => {

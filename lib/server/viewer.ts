@@ -4,7 +4,7 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { cache } from "react";
 
 import { findPoolUserByClerkId, promoteToAdmin } from "@/db/utils/pool-users";
-import { canSeeHiddenPlayers, isVerifiedAdmin, isVerifiedHiddenPlayerViewer, isVerifiedViewer, primaryEmail, type AccountEmail, type Viewer } from "@/lib/access";
+import { canSeeHiddenPlayers, isVerifiedAdmin, isHiddenPlayerViewer, isVerifiedViewer, primaryEmail, type AccountEmail, type Viewer } from "@/lib/access";
 import { createGuards } from "@/lib/server/guards";
 
 export { AccessError, type Handler } from "@/lib/server/guards";
@@ -18,7 +18,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
   const user = await findPoolUserByClerkId(userId);
   if (!user) return { state: "unlinked", clerkUserId: userId };
   // Seeing hidden players follows HIDDEN_PLAYER_VIEWERS on every request and is never stored. Admin grants nothing here.
-  const canSeeHidden = isVerifiedHiddenPlayerViewer(user, process.env.HIDDEN_PLAYER_VIEWERS);
+  const canSeeHidden = isHiddenPlayerViewer(user, process.env.HIDDEN_PLAYER_VIEWERS);
   if (!user.isAdmin && isVerifiedAdmin(user, process.env.ADMIN_EMAILS)) {
     await promoteToAdmin(user);
     return { state: "player", user: { ...user, isAdmin: true, canSeeHidden } };
