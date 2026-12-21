@@ -1,10 +1,11 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import db from "@/db/db";
 import users from "@/db/schema/users";
 import { publicUserColumns } from "@/db/types";
 import { errorMessage } from "@/lib/server/error-message";
-import { withPublic } from "@/lib/server/viewer";
+import { visibleUsers } from "@/db/utils/visibility";
+import { canViewHiddenPlayers, withPublic } from "@/lib/server/viewer";
 import { isUuid } from "@/lib/utils";
 
 export const dynamic = 'force-dynamic';
@@ -18,9 +19,11 @@ export const GET = withPublic(async (
     if (!isUuid(userId)) {
       return Response.json({ error: "That player isn't in the pool. Go back to the leaderboard." }, { status: 404 });
     }
+    // A hidden player answers exactly like a player who does not exist.
+    const canSeeHidden = await canViewHiddenPlayers();
     const user = await db.query.users.findFirst({
       columns: publicUserColumns,
-      where: eq(users.id, userId)
+      where: and(eq(users.id, userId), visibleUsers(canSeeHidden))
     });
 
     return Response.json(

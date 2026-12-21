@@ -11,6 +11,7 @@ import { cardSplit, pickHighlights, summarizePicks } from '@/lib/pick-summary';
 import { InfoGameCard } from '@/components/game-card';
 import { PickSplit } from '@/components/pick-split';
 import { PicksHiddenPage } from '@/components/picks-hidden';
+import { HiddenMark } from '@/components/hidden-mark';
 import SeasonLink from '@/components/season-link';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
@@ -68,9 +69,10 @@ export default function AnalysisPage() {
   const countFor = (gameId: string, teamId: string) => summaries[gameId]?.teams.find((t) => t.teamId === teamId)?.count ?? 0;
   const nameLinks = (ids: string[]) =>
     ids.map((id, i) => {
-      const name = data.users.find((u) => u.id === id)?.name ?? 'Someone';
+      const who = data.users.find((u) => u.id === id);
+      const name = who?.name ?? 'Someone';
       const sep = i === 0 ? '' : i === ids.length - 1 ? ' and ' : ', ';
-      return <React.Fragment key={id}>{sep}<SeasonLink href={`/leaderboard/${id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{name}</SeasonLink></React.Fragment>;
+      return <React.Fragment key={id}>{sep}<SeasonLink href={`/leaderboard/${id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{name}</SeasonLink>{who?.isHidden && <> <HiddenMark /></>}</React.Fragment>;
     });
 
   const all = [...(gamesQuery.data ?? [])].sort(

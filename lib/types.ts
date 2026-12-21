@@ -9,6 +9,7 @@ export type Standing = {
   predictionDifference?: number;
   maxPoints?: number;
   predictedTotal?: number | null; // the player's championship total guess
+  isHidden?: boolean; // a hidden player, sent only to viewers allowed to see them
 }
 
 export type StandingChartRow = TimelineRow & { game: string }; // game: "ABBR vs ABBR" or "Tie Breaker"

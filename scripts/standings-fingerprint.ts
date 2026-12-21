@@ -7,7 +7,7 @@ async function main(): Promise<void> {
   const { loadSeasonScoringData } = await import("@/db/utils/load-season");
   const out: Record<number, unknown> = {};
   for (const season of seasons) {
-    const rows = computeStandings(await loadSeasonScoringData(season));
+    const rows = computeStandings(await loadSeasonScoringData(season, false));
     out[season] = rows.map((r) => ({ ...r })).sort((a, b) => a.userId.localeCompare(b.userId));
   }
   console.log(JSON.stringify(out, null, 1));

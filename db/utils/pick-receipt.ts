@@ -28,12 +28,15 @@ export async function sendPickReceipt(userId: string, season: number, opts: { fo
         source: pickSubmissions.source,
         receiptSentAt: pickSubmissions.receiptSentAt,
         name: users.name,
-        email: users.email
+        email: users.email,
+        isHidden: users.isHidden
       })
       .from(pickSubmissions)
       .innerJoin(users, eq(users.id, pickSubmissions.userId))
       .where(and(eq(pickSubmissions.userId, userId), eq(pickSubmissions.season, season)));
     if (!row) return "not_submitted";
+    // Hidden players are never emailed, by any path (site submit, admin resend, backfill).
+    if (row.isHidden) return "not_submitted";
     if (row.source === "csv" && !opts.force) return "not_submitted";
     if (row.receiptSentAt && !opts.force) return "already_sent";
     if (!row.email) {

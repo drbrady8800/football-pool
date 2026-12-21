@@ -2,7 +2,7 @@ import { CHAMPIONSHIP_SLOT, type BracketSlot } from "@/lib/cfp";
 import { actualSlotWinners, canWinSlot, possibleEntrants, type ReachContext } from "@/lib/reach";
 import type { Prediction, Standing } from "@/lib/types";
 
-export type ScoringUser = { id: string; name: string };
+export type ScoringUser = { id: string; name: string; isHidden?: boolean };
 export type ScoringGame = {
   id: string;
   name: string | null;
@@ -61,9 +61,14 @@ export function reachContext(games: ScoringGame[], bracket: BracketSlot[] | null
   };
 }
 
+// "Closest to the real total" is decided among visible players only. A hidden player never moves
+// anyone's points: it is scored against the visible baseline, earning the top points when it is as
+// close as the closest visible guess or closer, and the 5/10 bands otherwise. So every visible
+// player's tiebreak points are the same whether or not the viewer may see the hidden player.
 export function getTiebreakResults(
   predictions: Prediction[],
-  actualTotal: number
+  actualTotal: number,
+  hiddenUserIds: ReadonlySet<string> = new Set()
 ): Record<string, TiebreakResult> {
   const withDiff = predictions.map((p) => ({
     userId: p.userId,
@@ -71,16 +76,21 @@ export function getTiebreakResults(
   }));
   // Ascending by difference: when a user has several guesses, the worst one is applied last and wins.
   const ordered = [...withDiff].sort((a, b) => a.difference - b.difference);
-  const closest = ordered[0]?.difference;
+  const visibleClosest = ordered.find((p) => !hiddenUserIds.has(p.userId))?.difference ?? Infinity;
   const results: Record<string, TiebreakResult> = {};
   for (const { userId, difference } of ordered) {
     let points = 0;
-    if (difference === closest) points = TIEBREAK_MAX_POINTS;
+    const isClosest = hiddenUserIds.has(userId) ? difference <= visibleClosest : difference === visibleClosest;
+    if (isClosest) points = TIEBREAK_MAX_POINTS;
     else if (difference <= 5) points = 3;
     else if (difference <= 10) points = 2;
     results[userId] = { points, difference };
   }
   return results;
+}
+
+export function hiddenUserIds(users: ScoringUser[]): Set<string> {
+  return new Set(users.filter((u) => u.isHidden === true).map((u) => u.id));
 }
 
 export function getMaxPoints(args: {
@@ -141,7 +151,8 @@ export function computeStandings(
   const finalTotalKnown = getChampionshipTotal(games) !== null;
   const guessers = new Set(scorePredictions.map((p) => p.userId));
   const tiebreakTotal = hypothetical?.totalScore ?? getChampionshipTotal(games);
-  const tiebreak = tiebreakTotal === null ? {} : getTiebreakResults(scorePredictions, tiebreakTotal);
+  const hiddenIds = hiddenUserIds(users);
+  const tiebreak = tiebreakTotal === null ? {} : getTiebreakResults(scorePredictions, tiebreakTotal, hiddenIds);
 
   const standings: Standing[] = [];
   for (const user of users) {
@@ -173,7 +184,9 @@ export function computeStandings(
       points,
       predictionPoints,
       predictionDifference: tiebreak[user.id]?.difference ?? NO_PREDICTION_DIFFERENCE,
-      predictedTotal: scorePredictions.find((p) => p.userId === user.id)?.score ?? null
+      predictedTotal: scorePredictions.find((p) => p.userId === user.id)?.score ?? null,
+      // Only ever present for a viewer who may see hidden players: everyone else never receives the row.
+      ...(user.isHidden ? { isHidden: true } : {})
     };
     if (!hypothetical) {
       standing.maxPoints = getMaxPoints({
@@ -244,7 +257,7 @@ export function computeTimeline(data: SeasonScoringData): TimelineRow[] {
   const last = rows.at(-1);
   const final = data.games.find((g) => g.cfpSlot === CHAMPIONSHIP_SLOT);
   if (total !== null && last && final) {
-    const tiebreak = getTiebreakResults(data.scorePredictions, total);
+    const tiebreak = getTiebreakResults(data.scorePredictions, total, hiddenUserIds(data.users));
     if (Object.keys(totals).some((id) => id in tiebreak)) {
       const points: Record<string, number> = {};
       for (const id of Object.keys(totals)) points[id] = last.points[id] + (tiebreak[id]?.points ?? 0);

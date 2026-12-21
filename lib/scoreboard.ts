@@ -22,7 +22,7 @@ export type ScoreboardGame = {
   away: ScoreboardTeam;
   picks: { total: number; home: number; away: number } | null;
 };
-export type ProjectedRow = { userId: string; name: string; points: number; rank: number; tied: boolean; move: number };
+export type ProjectedRow = { userId: string; name: string; points: number; rank: number; tied: boolean; move: number; isHidden?: boolean };
 export type ScoreboardSnapshot = {
   season: number;
   games: ScoreboardGame[];
@@ -103,7 +103,8 @@ function projectStandings(
     points: s.points,
     rank: ranks[s.userId].rank,
     tied: ranks[s.userId].tied,
-    move: (current[s.userId]?.rank ?? ranks[s.userId].rank) - ranks[s.userId].rank
+    move: (current[s.userId]?.rank ?? ranks[s.userId].rank) - ranks[s.userId].rank,
+    ...(s.isHidden ? { isHidden: true } : {})
   }));
 }
 

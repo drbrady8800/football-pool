@@ -8,7 +8,7 @@ import { loadSeasonScoringData } from "@/db/utils/load-season";
 import { computeTimeline, TIEBREAK_ROW_ID } from "@/lib/scoring";
 import { parseSeasonParam } from "@/lib/server/season-param";
 import { type StandingChartRow } from "@/lib/types";
-import { withPublic } from "@/lib/server/viewer";
+import { canViewHiddenPlayers, withPublic } from "@/lib/server/viewer";
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +23,7 @@ export const GET = withPublic(async (request: Request) => {
     const awayTeam = alias(teams, 'awayTeam');
 
     const [timeline, labels] = await Promise.all([
-      loadSeasonScoringData(season).then(computeTimeline),
+      canViewHiddenPlayers().then((canSeeHidden) => loadSeasonScoringData(season, canSeeHidden)).then(computeTimeline),
       db
         .select({
           gameId: games.id,

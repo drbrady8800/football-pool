@@ -24,6 +24,7 @@ import { useGames } from "@/lib/api/hooks/use-games";
 import { useScoreboard } from "@/lib/api/hooks/use-scoreboard";
 import { useUsers } from "@/lib/api/hooks/use-users";
 import { type User } from "@/db/types";
+import { labelPlayer } from "@/lib/players";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states/empty-state";
 import { PicksCta } from "@/components/picks/picks-cta"
@@ -69,7 +70,7 @@ export default function HomePage() {
               </SelectTrigger>
               <SelectContent>
                 {users.map(user => (
-                  <SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>
+                  <SelectItem key={user.id} value={user.id}>{labelPlayer(user.name, user.isHidden)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
